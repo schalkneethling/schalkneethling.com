@@ -3,9 +3,10 @@ title: "Introducing jev-lint: An Experimental Semantic Code Linter"
 pubDate: 2026-11-28
 description: jev-lint is an experimental command line linter for HTML, JavaScript and TypeScript that reports where a comment, a name or a test title says something the code does not do. This post covers what it reports, how it works, and how often its findings are correct.
 author: Schalk Neethling
-tags: [ai, tooling, open-source]
+tags: [ ai, tooling, open-source ]
 standardSite:
   publish: true
+  documentAtUri: at://did:plc:brimpw7k46xczmr4pqst45df/site.standard.document/3n3fpvhu7ac2e
 ---
 
 The comment in this code says the items are sorted cheapest first. The last line sorts the most expensive item to the top.

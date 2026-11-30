@@ -167,6 +167,16 @@ a:visited {
     color: var(--color-link-visited);
 }
 
+/*
+ * The minimalist blockquote sets a border and padding but not a margin, so
+ * the browser's default 40px inline margins indented every quote and
+ * narrowed its lines. The border and padding already set a quote apart, so
+ * its text starts in line with the surrounding paragraphs.
+ */
+blockquote {
+    margin-inline: 0;
+}
+
 /* Table body text color */
 tbody {
     color: var(--table-tbody-color);

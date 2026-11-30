@@ -2,8 +2,8 @@
 /**
  * Compares two registered <color> properties that differ only in `inherits`.
  * A parent sets both to amber, and the reader chooses what the child
- * declares: nothing, a valid colour, an invalid value, or a valid colour
- * followed by an invalid one. The child shows the colour it computes and why,
+ * declares: nothing, a valid color, an invalid value, or a valid color
+ * followed by an invalid one. The child shows the color it computes and why,
  * which covers both the inheritance boundary and the invalid-value fallback.
  */
 import DemoPanel from "./DemoPanel.astro";
@@ -43,11 +43,11 @@ const takeaways: Record<Declaration, { title: string; text: string }> = {
   },
   valid: {
     title: "Valid value:",
-    text: "a colour declared on the child itself wins in both cases, whatever inherits says.",
+    text: "a color declared on the child itself wins in both cases, whatever inherits says.",
   },
   invalid: {
     title: "Invalid at computed-value time:",
-    text: "12px is not a colour, so each property behaves as if it were set to unset. The one that inherits takes the parent's amber, and the other takes its initial slate.",
+    text: "12px is not a color, so each property behaves as if it were set to unset. The one that inherits takes the parent's amber, and the other takes its initial slate.",
   },
   "valid-then-invalid": {
     title: "The earlier valid value is already gone:",
@@ -282,7 +282,7 @@ const rule = `@property --demo-accent {
   type Declaration = "unset" | "valid" | "invalid" | "valid-then-invalid";
 
   // Registered <color> values compute to rgb() in every engine tested for the
-  // post, so the computed value maps straight back to a colour name.
+  // post, so the computed value maps straight back to a color name.
   const COLOR_NAMES: Record<string, string> = {
     "rgb(255, 209, 102)": "amber (#ffd166)",
     "rgb(142, 202, 230)": "sky (#8ecae6)",
@@ -296,12 +296,12 @@ const rule = `@property --demo-accent {
         "Nothing is declared on the child, and the property does not inherit, so it takes the initial slate.",
     },
     valid: {
-      inherits: "The child declares a valid colour, so it uses sky.",
-      local: "The child declares a valid colour, so it uses sky.",
+      inherits: "The child declares a valid color, so it uses sky.",
+      local: "The child declares a valid color, so it uses sky.",
     },
     invalid: {
-      inherits: "12px is not a colour, so the property falls back to the parent's amber.",
-      local: "12px is not a colour, so the property falls back to the initial slate.",
+      inherits: "12px is not a color, so the property falls back to the parent's amber.",
+      local: "12px is not a color, so the property falls back to the initial slate.",
     },
     "valid-then-invalid": {
       inherits:

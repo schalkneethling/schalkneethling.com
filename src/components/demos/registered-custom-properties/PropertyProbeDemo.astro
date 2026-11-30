@@ -291,7 +291,7 @@ const presets = [
 
   /**
    * Builds a probe for a rule the reader edited. The value to probe follows
-   * the syntax the rule mentions: an integer, a colour, or a length.
+   * the syntax the rule mentions: an integer, a color, or a length.
    */
   function customCase(css: string): ProbeCase {
     const name = css.match(/--[\w-]+/)?.[0] ?? "--p";

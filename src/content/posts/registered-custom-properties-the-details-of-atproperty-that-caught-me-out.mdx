@@ -23,7 +23,7 @@ Registered custom properties have been Baseline Newly available since July 2024 
 
 ## Where a Registered Value Is Computed
 
-Let's start with the detail that surprised me first. An [`@property`](https://developer.mozilla.org/en-US/docs/Web/CSS/@property) rule tells the browser three things about a custom property: what kind of value it holds (`syntax`), whether children inherit it (`inherits`), and what it falls back to (`initial-value`). I thought of `syntax` as validation and not much more. It also changes when the browser works out the value.
+Let's start with the detail that surprised me first. An [`@property`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@property) rule tells the browser three things about a custom property: what kind of value it holds (`syntax`), whether children inherit it (`inherits`), and what it falls back to (`initial-value`). I thought of `syntax` as validation and not much more. It also changes when the browser works out the value.
 
 With an ordinary custom property, the browser treats the value as text. Set `--gap: 1.5em` on a section, and every descendant inherits the text `1.5em` and resolves it against its own font size when it uses `var(--gap)`. Once `--gap` is registered as a `<length>`, the browser resolves `1.5em` right there on the section, and descendants inherit the result in pixels.
 
@@ -120,8 +120,6 @@ section {
   border: 1rem solid var(--accent-secondary);
 
   > .heading {
-    --accent: hotpink;
-
     color: var(--accent-secondary);
     padding: 1rem;
   }
@@ -132,7 +130,7 @@ The `section` border is black, because the `section` both declares and uses `--a
 
 This is the part I found most useful in the whole session. With `inherits: false`, you get something close to a value scoped to a single element: no descendant sees it unless it declares the property itself.
 
-That has two practical consequences. The element that uses a non-inheriting property has to declare it as well. And if you write a test to prove that a value does not inherit, give the parent a value that differs from the initial value. Otherwise the inherited and initial values look the same, and the test proves nothing.
+That has two practical consequences. The element that uses a non-inheriting property has to declare it as well, unless the initial value is the one it needs. And if you write a test to prove that a value does not inherit, give the parent a value that differs from the initial value. Otherwise the inherited and initial values look the same, and the test proves nothing.
 
 <CascadeFallbackDemo />
 
@@ -169,7 +167,7 @@ I measured both cases in all three engines, with an invalid value on its own and
 
 It took me two attempts to get this right. My first answer to the challenge was correct: the parent's value when the property inherits, and the initial value when it does not. Then I talked myself out of it, reasoning that `inherits` should not matter for an invalid value, and changed my answer to the initial value in both cases. The browsers agreed with my first answer, not my second.
 
-> **Note**: The Editor's Draft of CSS Properties and Values API Level 1, in section 4.1, says such a property "becomes invalid at computed-value time (and thus resets to the registered initial value)". All three engines I tested take the parent's value when `inherits: true`, not the initial value. I could not find the normative definition of "invalid at computed-value time" in the parts of CSS Variables Level 1 and 2 or CSS Values Level 5 that I read, so I am reporting this as unresolved, not as a conflict between specification and engines. The post follows what the engines do.
+> **Note**: The Editor's Draft of CSS Properties and Values API Level 1 says, in section 4.1, that such a property "becomes invalid at computed-value time (and thus resets to the registered initial value)". That aside sits in the section about `registerProperty()` and simplifies the rule. The normative definition is the [Invalid Substitution](https://drafts.csswg.org/css-values-5/#invalid-substitution) section of CSS Values and Units Level 5: a registered custom property whose syntax is not `"*"` computes to its inherited value or its initial value, depending on whether it inherits, as if it had been set to `unset`. That is what all three engines I tested do.
 
 ### One Registration per Document
 
@@ -185,7 +183,7 @@ If a later `@property` rule for the same name is complete, it replaces the earli
   </p>
 </BcdCompatTable>
 
-My next idea was cascade layers. In Chromium 157, a second `@property` rule inside an `@layer` lost to the unlayered first rule. I only checked this in Chromium 157 and have not checked it against the specification. Either way, layers cannot give you two behaviors at once, because there is only ever one registration per name.
+My next idea was cascade layers. In Chromium 157, a second `@property` rule inside an `@layer` lost to the unlayered first rule. That matches [CSS Cascade Level 5](https://drafts.csswg.org/css-cascade-5/), which says name-defining at-rules such as `@property` follow layer order, and unlayered styles win over layered ones. Even so, layers cannot give you two behaviors at once, because there is only ever one registration per name.
 
 The way to get both is to use two names. That is why the theme challenge has `--accent` with `inherits: true` and `--accent-secondary` with `inherits: false`. The specification also says that registrations are not scoped to a tree scope, so shadow trees share the document's registrations too.
 
@@ -235,7 +233,7 @@ The third challenge is a dial: a `conic-gradient()` whose filled angle comes fro
 }
 ```
 
-On the registered dial, hovering starts one transition, which you can see in `document.getAnimations()`. To check the values in between, I paused the transition and set its `currentTime`. With `linear` timing, the quarter points gave 0, 45, 90, 135, and 180 degrees. With the default `ease`, the angle at 500ms was about 144.4 degrees, which is a useful reminder that halfway in time is not halfway in value.
+On the registered dial, hovering starts one transition, which you can see in `document.getAnimations()`. To check the values in between, I paused the transition and set its `currentTime`. With the timing function set to `linear` for the test, the quarter points gave 0, 45, 90, 135, and 180 degrees. With the default `ease`, the angle at 500ms was about 144.4 degrees, which is a useful reminder that halfway in time is not halfway in value.
 
 On the unregistered dial, no transition starts at all. `getAnimations()` returns nothing, `transitionrun` and `transitionend` never fire, and the angle jumps straight to 180 degrees. All three engines behave the same way.
 
@@ -251,13 +249,13 @@ While working through the challenges, I came across the shorthand and found that
 
 Three things change. Every descriptor becomes optional, with defaults of `syntax: "*"`, `inherits: true`, and a guaranteed-invalid `initial-value`. A new shorthand, `@property --foo <integer>: 0;`, declares the type and initial value on one line, with more complex types wrapped in `type()`; it declares one name at a time, and you still need the block form to set `inherits`. And the prelude can now take several names, as in `@property --a, --b { ... }`.
 
-If you are wondering when this happened, the timeline below is approximate, because I could only confirm parts of it. According to [Roma Komarov's write-up of four TPAC 2026 resolutions](https://blog.kizu.dev/four-tpac2026-csswg-resolutions/), published November 6, 2026, the CSS Working Group resolved the optional-descriptors issue ([csswg-drafts issue #13211](https://github.com/w3c/csswg-drafts/issues/13211), opened December 12, 2025) "this March", which places it in March 2026. I have not found the exact date. The shorthand is being worked out in [csswg-drafts issue #14442](https://github.com/w3c/csswg-drafts/issues/14442), where the most recent comments describing it date from November 6, 2026, and the write-up says it is not fully resolved yet. The multi-name prelude goes back to [csswg-drafts issue #7523](https://github.com/w3c/csswg-drafts/issues/7523), which the write-up says was resolved around a year earlier.
+If you are wondering when this happened, the timeline below is approximate, because I could only confirm parts of it. According to [Roma Komarov's write-up of four TPAC 2026 resolutions](https://blog.kizu.dev/four-tpac2026-csswg-resolutions/), published November 6, 2026, the CSS Working Group resolved the optional-descriptors issue ([csswg-drafts issue #13211](https://github.com/w3c/csswg-drafts/issues/13211), opened December 3, 2025) "this March", which places it in March 2026. I have not found the exact date. The shorthand was worked out in [csswg-drafts issue #14442](https://github.com/w3c/csswg-drafts/issues/14442). The write-up says it was not fully resolved yet, but the issue has since been closed, on November 3, 2026, with the label "Closed Accepted by CSSWG Resolution". The multi-name prelude goes back to [csswg-drafts issue #7523](https://github.com/w3c/csswg-drafts/issues/7523), which the write-up says was resolved around a year earlier.
 
-My understanding is that the shorthand came out of the work on CSS mixins. [Issue #14442](https://github.com/w3c/csswg-drafts/issues/14442) is filed under `css-mixins` and is about giving types to private custom properties in mixins and to locals in `@function` bodies, which an outer `@property` registration does not reach. Roma Komarov's write-up also mentions that one idea behind the shorthand was consistency with the typed argument lists of functions and mixins. I also believe more of the newer CSS functions will depend on typed, registered custom properties, though I have not confirmed that beyond [issue #14442](https://github.com/w3c/csswg-drafts/issues/14442).
+My understanding is that the shorthand came out of the work on CSS mixins. [Issue #14442](https://github.com/w3c/csswg-drafts/issues/14442) is filed under `css-mixins` and is about giving types to private custom properties in mixins and to locals in `@function` bodies, which an outer `@property` registration does not reach. Roma Komarov's write-up also mentions that one idea behind the shorthand was consistency with the argument lists of functions and mixins. I also believe more of the newer CSS functions will depend on typed, registered custom properties, though I have not confirmed that beyond [issue #14442](https://github.com/w3c/csswg-drafts/issues/14442).
 
 ### What Engines Do Today
 
-So what do browsers do with these new forms today? I measured it. To detect whether a rule registered a property, I read computed values rather than relying on an API: a registered `<length>` computes `calc(1px + 2px)` to `3px`, while an unregistered property keeps the text as written. Every run included a complete rule as a positive control and no rule at all as a negative control. Here are two of the cases from the measurement script:
+So what do browsers do with these new forms today? I measured it. To detect whether a rule registered a property, I read computed values rather than relying on `CSS.registerProperty()` throwing: a registered `<length>` computes `calc(1px + 2px)` to `3px`, while an unregistered property keeps the text as written. Every run included a complete rule as a positive control and no rule at all as a negative control. Here are two of the cases from the measurement script:
 
 ```js
 {
@@ -288,7 +286,7 @@ I checked a handful of common values against a `<length-percentage>` registratio
 | --- | --- | --- |
 | `10px`, `1in`, `calc(1in + 2px)` | Registered | Absolute lengths need no context |
 | `10%` | Registered | A percentage stays a percentage at computed-value time |
-| `10vw` | Registered | Not checked against the specification |
+| `10vw` | Registered | Fits the specification's definition, which does not name viewport units |
 | `3em`, `1ch`, `calc(1em + 2px)` | Whole rule ignored | Depends on the element's font |
 | `1rem` | Whole rule ignored | Depends on the root font size, which CSS can change |
 | `var(--x)` | Whole rule ignored | Depends on another custom property |
@@ -297,7 +295,7 @@ The `rem` result surprised me most, because a rem looks global. The root font si
 
 That leaves you with three sources that disagree. MDN's descriptor prose describes the established rules: `syntax` and `inherits` are required, and `initial-value` is required unless the syntax is `"*"`. [MDN's formal syntax](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@property#formal_syntax) (page last modified May 1, 2026) already lists the shorthand and multi-name forms, but no prose explains them. The Editor's Draft makes every descriptor optional. The engines match MDN's prose, and so does this post, because that is what a stylesheet you write today has to work with.
 
-What about Chrome? A Chromium implementation page for [Chromium issue 491802759](https://static.januschka.com/i-491802759/) gives a target of M156 and says to try the feature with `--enable-blink-features=CSSPropertyDescriptorsOptional`. The [ChromeStatus entry for optional descriptors](https://chromestatus.com/feature/5168674259468288) (last updated October 16, 2026) is more current. It lists the feature as proposed and not yet released, with a plan to ship it enabled by default in Chrome 159. In Chromium 157, the feature did not turn on with `--enable-blink-features=CSSPropertyDescriptorsOptional`, `--enable-features=CSSPropertyDescriptorsOptional`, or `--enable-experimental-web-platform-features`. That suggests the implementation is not in that build. The Chromium 159 build I tested, 159.0.8154.6, also ignored every new form, so as of November 30, 2026, I have not seen optional descriptors work in any build I could run.
+What about Chrome? The implementer's personal tracking page for [Chromium issue 491802759](https://static.januschka.com/i-491802759/) gives a target of M156 and says to try the feature with `--enable-blink-features=CSSPropertyDescriptorsOptional`. The [ChromeStatus entry for optional descriptors](https://chromestatus.com/feature/5168674259468288) (last updated November 30, 2026) is more current. It lists the feature as proposed and not yet released, with a plan to ship it enabled by default in Chrome 163. An earlier version of the entry planned Chrome 159. In Chromium 157, the feature did not turn on with `--enable-blink-features=CSSPropertyDescriptorsOptional`, `--enable-features=CSSPropertyDescriptorsOptional`, or `--enable-experimental-web-platform-features`. That suggests the implementation is not in that build. The Chromium 159 build I tested, 159.0.8154.6, also ignored every new form, so as of November 29, 2026, I have not seen optional descriptors work in any build I could run.
 
 This change matters to me for a specific reason. I maintain [css-property-type-validator](https://github.com/schalkneethling/css-property-type-validator), which reports `@property` rules that are missing required descriptors, because engines silently drop those rules today. From my understanding so far, if every descriptor becomes optional, most of what the validator reports as an error becomes valid CSS. That is why I am unsure about this change, and [issue #255](https://github.com/schalkneethling/css-property-type-validator/issues/255) is where I am working out what the validator should do next.
 
@@ -314,7 +312,7 @@ test("registered --gap resolves em against parent", async ({ page }) => {
   const registeredArticles = page.locator("[data-registered]");
   await expect(registeredArticles).toHaveCount(3);
 
-  for (const article of await page.locator("[data-registered]").all()) {
+  for (const article of await registeredArticles.all()) {
     const articleMetrics = await readMetrics(article);
     expect(articleMetrics.padding).toBe(20 * 1.5);
   }
@@ -396,7 +394,7 @@ Claude's first measurement script treated `CSS.registerProperty()` throwing as a
 
 If you take one thing from this post, I would make it this: registering a custom property turns it from text into a typed value, and nearly everything that surprised me follows from that. A typed value is computed where it is declared, so descendants inherit a result rather than text. It can be interpolated, so it can be animated. And it is checked against its type when the value is computed, not when the stylesheet is parsed, which is why an earlier valid declaration cannot rescue an invalid one.
 
-The traps I fell into were a parent value that a non-inheriting child never sees, a control element with the same font size as its parent, a test that could not fail, and assertions that ruled out something that was no longer on the page. The block form of `@property` is ready to use, and it becomes Baseline Widely available on January 9, 2027. The optional descriptors, the shorthand, and the multi-name prelude are in the Editor's Draft but not in any engine I tested as of November 29, 2026, so if you use them today, the browser will drop those rules.
+The traps I fell into were a parent value that a non-inheriting child never sees, a test that could not fail because the registered articles shared the section's font size, and assertions that ruled out something that was no longer on the page. The block form of `@property` is ready to use, and it becomes Baseline Widely available on January 9, 2027. The optional descriptors, the shorthand, and the multi-name prelude are in the Editor's Draft but not in any engine I tested as of November 29, 2026, so if you use them today, the browser will drop those rules.
 
 I have not tested any of this in Safari or Safari Technology Preview. If you do, I would like to know what you see, especially for the optional-descriptor cases in [issue #255](https://github.com/schalkneethling/css-property-type-validator/issues/255).
 
@@ -404,11 +402,11 @@ I have not tested any of this in Safari or Safari Technology Preview. If you do,
 
 ## Further Reading
 
-- [`@property` on MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/@property), whose descriptor prose matches what engines do today, while its formal syntax already includes the shorthand and multi-name forms.
+- [`@property` on MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@property), whose descriptor prose matches what engines do today, while its formal syntax already includes the shorthand and multi-name forms.
 - [`CSS.registerProperty()` on MDN](https://developer.mozilla.org/en-US/docs/Web/API/CSS/registerProperty_static), the JavaScript route to the same registration, which wins over any `@property` rule for the same name.
 - [CSS Properties and Values API Level 1, Editor's Draft](https://drafts.css-houdini.org/css-properties-values-api-1/), dated November 27, 2026, with optional descriptors, the shorthand, and multi-name preludes; section 4.1 is where the "resets to the registered initial value" wording appears.
 - [CSS Properties and Values API Level 1, Working Draft of March 26, 2024](https://www.w3.org/TR/css-properties-values-api-1/), the last published snapshot, written before the descriptor changes.
 - [css-property-type-validator issue #255](https://github.com/schalkneethling/css-property-type-validator/issues/255), with the full cross-engine tables behind the measurements in this post.
 - [Four TPAC 2026 CSSWG resolutions](https://blog.kizu.dev/four-tpac2026-csswg-resolutions/) by Roma Komarov, the source for the timeline and for the open questions about the shorthand.
-- [Chromium implementation page for issue 491802759](https://static.januschka.com/i-491802759/), which names the `CSSPropertyDescriptorsOptional` flag; its M156 target is older than the ChromeStatus plan for Chrome 159.
-- [ChromeStatus: Optional descriptors for registered custom properties](https://chromestatus.com/feature/5168674259468288), the most current record of Chrome's plans for this feature, last updated October 16, 2026.
+- [The implementer's tracking page for Chromium issue 491802759](https://static.januschka.com/i-491802759/), which names the `CSSPropertyDescriptorsOptional` flag; its M156 target is older than the ChromeStatus plan for Chrome 163.
+- [ChromeStatus: Optional descriptors for registered custom properties](https://chromestatus.com/feature/5168674259468288), the most current record of Chrome's plans for this feature, last updated November 30, 2026.

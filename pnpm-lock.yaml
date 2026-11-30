@@ -70,8 +70,8 @@ importers:
         specifier: ^26.6.11
         version: 26.6.11
       '@varlock/1password-plugin':
-        specifier: ^2.0.4
-        version: 2.0.4(varlock@1.23.0)
+        specifier: ^2.0.5
+        version: 2.0.5(varlock@1.23.0)
       axe-core:
         specifier: ^4.14.0
         version: 4.14.0
@@ -1233,11 +1233,11 @@ packages:
   '@upsetjs/venn.js@2.0.0':
     resolution: {integrity: sha512-WbBhLrooyePuQ1VZxrJjtLvTc4NVfpOyKx0sKqioq9bX1C1m7Jgykkn8gLrtwumBioXIqam8DLxp88Adbue6Hw==}
 
-  '@varlock/1password-plugin@2.0.4':
-    resolution: {integrity: sha512-/+oM5v4NnN6KBxeJAAVCZt9UvHgLq1LxvLEgTM/CnuCjPBXQtvFCaB1qoYU/FgabebsIsHonjLV9HAorKQYLgA==}
+  '@varlock/1password-plugin@2.0.5':
+    resolution: {integrity: sha512-QmthT9YxOocsp6J/EerOdeIwsm4DzKgnDoF7RdSiL8vDBy8Y0O0wSL0TWwp+3VxRfWjA7V7qGIzQkWRabu1e1Q==}
     engines: {node: '>=22'}
     peerDependencies:
-      varlock: ^1.17.1
+      varlock: ^1.22.0
 
   '@varlock/native-helper-darwin@1.23.0':
     resolution: {integrity: sha512-BdDfoQvsfDOiMMneU8NjIsPA0d6vfkSXl9F1qHtiL0Cht1Qn5u4EWKhK5atDF4iYDwI/IXjaWVZ9xIKqQb1XOA==}
@@ -4193,7 +4193,7 @@ snapshots:
       d3-selection: 3.0.0
       d3-transition: 3.0.1(d3-selection@3.0.0)
 
-  '@varlock/1password-plugin@2.0.4(varlock@1.23.0)':
+  '@varlock/1password-plugin@2.0.5(varlock@1.23.0)':
     dependencies:
       varlock: 1.23.0
 

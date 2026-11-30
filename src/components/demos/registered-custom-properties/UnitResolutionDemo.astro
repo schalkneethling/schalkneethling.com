@@ -85,10 +85,10 @@ const rule = `@property --demo-gap {
             style={`font-size: ${card.fontSize}px`}
           >
             <div class="card-body">
-              <p class="card-title" id={`unit-resolution-card-${index}`}>
+              <div class="card-title" id={`unit-resolution-card-${index}`}>
                 {card.name}
-              </p>
-              <p class="card-tag" data-tag />
+              </div>
+              <span class="card-tag" data-tag />
               <dl class="readout">
                 <dt>Font size</dt>
                 <dd data-font-size>{card.fontSize}px</dd>
@@ -110,10 +110,8 @@ const rule = `@property --demo-gap {
     </div>
 
     <p class="demo-takeaway">
-      <strong>Resolved on the section:</strong> <code data-takeaway-gap /> at
-      <code data-takeaway-size /> becomes <strong data-takeaway-computed />, and the registered
-      cards inherit that length. The unregistered cards inherit the text
-      <code data-takeaway-gap-plain /> and resolve it against their own font size.
+      <strong>Resolved on the section:</strong> <code data-takeaway-gap /> at <code data-takeaway-size /> becomes <strong data-takeaway-computed />, and the registered
+      cards inherit that length. The unregistered cards inherit the text <code data-takeaway-gap-plain /> and resolve it against their own font size.
     </p>
   </unit-resolution-demo>
 </DemoPanel>

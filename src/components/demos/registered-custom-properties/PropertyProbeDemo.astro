@@ -22,8 +22,7 @@ const presets = [
 
 <DemoPanel title="Rules your browser accepts">
   <p slot="lead">
-    Choose a preset or edit the rule, and the probe tests it in your browser. A registered
-    <code>&lt;length&gt;</code> computes <code>calc(1px + 2px)</code> to <code>3px</code>, while
+    Choose a preset or edit the rule, and the probe tests it in your browser. A registered <code>&lt;length&gt;</code> computes <code>calc(1px + 2px)</code> to <code>3px</code>, while
     an unregistered property keeps the expression as written.
   </p>
 
@@ -54,10 +53,10 @@ const presets = [
       </div>
 
       <div class="result">
-        <p class="result-head" aria-live="polite">
+        <div class="result-head" aria-live="polite">
           <strong>Result in this browser:</strong>
           <span class="badge" data-badge></span>
-        </p>
+        </div>
         <dl class="readout">
           <dt>CSSOM rules</dt>
           <dd data-cssom></dd>

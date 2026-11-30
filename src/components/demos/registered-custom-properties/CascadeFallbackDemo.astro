@@ -104,9 +104,9 @@ const rule = `@property --demo-accent {
       {
         columns.map((column) => (
           <div class="parent">
-            <p class="parent-title">
+            <div class="parent-title">
               <code>inherits: {String(column.inherits)}</code> (<code>{column.property}</code>)
-            </p>
+            </div>
             <p class="parent-meta">The parent sets amber.</p>
             <div
               class="child"
@@ -114,11 +114,11 @@ const rule = `@property --demo-accent {
               data-inherits={String(column.inherits)}
               data-declares={DEFAULT_DECLARATION}
             >
-              <p class="child-result">
+              <div class="child-result">
                 Child box:
                 <span class="swatch" data-swatch />
                 <output data-color-name />
-              </p>
+              </div>
               <p class="child-reason" data-reason />
             </div>
           </div>

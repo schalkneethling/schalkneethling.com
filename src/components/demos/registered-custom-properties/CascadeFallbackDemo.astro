@@ -1,0 +1,366 @@
+---
+/**
+ * Compares two registered <color> properties that differ only in `inherits`.
+ * A parent sets both to amber, and the reader chooses what the child
+ * declares: nothing, a valid colour, an invalid value, or a valid colour
+ * followed by an invalid one. The child shows the colour it computes and why,
+ * which covers both the inheritance boundary and the invalid-value fallback.
+ */
+import DemoPanel from "./DemoPanel.astro";
+
+type Declaration = "unset" | "valid" | "invalid" | "valid-then-invalid";
+type ColorProperty = "--demo-accent" | "--demo-accent-local";
+
+interface Choice {
+  value: Declaration;
+  label: string;
+  code?: string;
+}
+
+interface Column {
+  property: ColorProperty;
+  inherits: boolean;
+}
+
+const DEFAULT_DECLARATION: Declaration = "unset";
+
+const choices: Choice[] = [
+  { value: "unset", label: "Nothing" },
+  { value: "valid", label: "Only sky", code: "#8ecae6" },
+  { value: "invalid", label: "Only an invalid value", code: "12px" },
+  { value: "valid-then-invalid", label: "Sky, then an invalid value", code: "12px" },
+];
+
+const columns: Column[] = [
+  { property: "--demo-accent", inherits: true },
+  { property: "--demo-accent-local", inherits: false },
+];
+
+const takeaways: Record<Declaration, { title: string; text: string }> = {
+  unset: {
+    title: "Inheritance boundary:",
+    text: "with nothing declared on the child, the property that inherits takes the parent's amber, and the property that does not inherit takes its initial slate.",
+  },
+  valid: {
+    title: "Valid value:",
+    text: "a colour declared on the child itself wins in both cases, whatever inherits says.",
+  },
+  invalid: {
+    title: "Invalid at computed-value time:",
+    text: "12px is not a colour, so each property behaves as if it were set to unset. The one that inherits takes the parent's amber, and the other takes its initial slate.",
+  },
+  "valid-then-invalid": {
+    title: "The earlier valid value is already gone:",
+    text: "12px is the last declaration, so it wins the cascade before the type check runs. Sky never applies, and the result is the same as an invalid value on its own.",
+  },
+};
+
+const rule = `@property --demo-accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #566384;
+}
+
+@property --demo-accent-local {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #566384;
+}`;
+---
+
+<DemoPanel title="Inheritance and invalid values" rule={rule}>
+  <p slot="lead">
+    Both properties expect a <code>&lt;color&gt;</code> and start as slate
+    (<code>#566384</code>). The parent box sets both to amber (<code>#ffd166</code>). Choose
+    what the child box declares to see how <code>inherits</code> decides which value the child
+    gets.
+  </p>
+
+  <cascade-fallback-demo>
+    <fieldset class="choices">
+      <legend>The child box declares</legend>
+      {
+        choices.map((choice) => (
+          <label>
+            <input
+              type="radio"
+              name="cascade-fallback-declaration"
+              value={choice.value}
+              checked={choice.value === DEFAULT_DECLARATION}
+            />
+            {choice.label}
+            {choice.code && (
+              <>
+                {" "}
+                (<code>{choice.code}</code>)
+              </>
+            )}
+          </label>
+        ))
+      }
+    </fieldset>
+
+    <div class="columns">
+      {
+        columns.map((column) => (
+          <div class="parent">
+            <p class="parent-title">
+              <code>inherits: {String(column.inherits)}</code> (<code>{column.property}</code>)
+            </p>
+            <p class="parent-meta">The parent sets amber.</p>
+            <div
+              class="child"
+              data-property={column.property}
+              data-inherits={String(column.inherits)}
+              data-declares={DEFAULT_DECLARATION}
+            >
+              <p class="child-result">
+                Child box:
+                <span class="swatch" data-swatch />
+                <output data-color-name />
+              </p>
+              <p class="child-reason" data-reason />
+            </div>
+          </div>
+        ))
+      }
+    </div>
+
+    <div aria-live="polite">
+      {
+        Object.entries(takeaways).map(([declaration, takeaway]) => (
+          <p
+            class="demo-takeaway"
+            data-takeaway={declaration}
+            hidden={declaration !== DEFAULT_DECLARATION}
+          >
+            <strong>{takeaway.title}</strong> {takeaway.text}
+          </p>
+        ))
+      }
+    </div>
+  </cascade-fallback-demo>
+</DemoPanel>
+
+<style>
+  @property --demo-accent {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #566384;
+  }
+
+  @property --demo-accent-local {
+    syntax: "<color>";
+    inherits: false;
+    initial-value: #566384;
+  }
+
+  cascade-fallback-demo {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .choices {
+    background-color: var(--demo-surface-raised);
+    border: 1px solid var(--demo-border);
+    border-radius: 0.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.4rem;
+    margin: 0;
+    padding: 0.85rem 1.1rem;
+  }
+
+  .choices legend {
+    color: var(--demo-text-muted);
+    font-size: 0.825rem;
+    font-weight: 700;
+    padding-inline: 0.35rem;
+  }
+
+  .choices label {
+    align-items: center;
+    cursor: pointer;
+    display: inline-flex;
+    font-size: 0.875rem;
+    gap: 0.45rem;
+  }
+
+  .columns {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  }
+
+  .parent {
+    --demo-accent: #ffd166;
+    --demo-accent-local: #ffd166;
+
+    background-color: var(--demo-surface-sunken);
+    border: 3px solid var(--demo-amber);
+    border-radius: 0.75rem;
+    display: grid;
+    gap: 0.5rem;
+    padding: 1rem;
+  }
+
+  .parent-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .parent-meta {
+    color: var(--demo-text-muted);
+    font-size: 0.825rem;
+    margin: 0;
+  }
+
+  .child {
+    background-color: var(--demo-surface);
+    border-radius: 0.6rem;
+    display: grid;
+    gap: 0.45rem;
+    margin-block-start: 0.25rem;
+    padding: 0.9rem;
+  }
+
+  .child[data-property="--demo-accent"] {
+    border: 4px solid var(--demo-accent);
+  }
+
+  .child[data-property="--demo-accent-local"] {
+    border: 4px solid var(--demo-accent-local);
+  }
+
+  .child[data-declares="valid"] {
+    --demo-accent: #8ecae6;
+    --demo-accent-local: #8ecae6;
+  }
+
+  .child[data-declares="invalid"] {
+    --demo-accent: 12px;
+    --demo-accent-local: 12px;
+  }
+
+  .child[data-declares="valid-then-invalid"] {
+    --demo-accent: #8ecae6;
+    --demo-accent: 12px;
+    --demo-accent-local: #8ecae6;
+    --demo-accent-local: 12px;
+  }
+
+  .child-result {
+    align-items: center;
+    display: flex;
+    font-size: 0.9rem;
+    gap: 0.5rem;
+    margin: 0;
+  }
+
+  .swatch {
+    block-size: 1rem;
+    border: 1px solid var(--demo-text);
+    border-radius: 50%;
+    flex-shrink: 0;
+    inline-size: 1rem;
+  }
+
+  .child output {
+    font-family: ui-monospace, monospace;
+    font-weight: 700;
+  }
+
+  .child-reason {
+    color: var(--demo-text-muted);
+    font-size: 0.8rem;
+    margin: 0;
+  }
+</style>
+
+<script>
+  type Declaration = "unset" | "valid" | "invalid" | "valid-then-invalid";
+
+  // Registered <color> values compute to rgb() in every engine tested for the
+  // post, so the computed value maps straight back to a colour name.
+  const COLOR_NAMES: Record<string, string> = {
+    "rgb(255, 209, 102)": "amber (#ffd166)",
+    "rgb(142, 202, 230)": "sky (#8ecae6)",
+    "rgb(86, 99, 132)": "slate (#566384)",
+  };
+
+  const REASONS: Record<Declaration, { inherits: string; local: string }> = {
+    unset: {
+      inherits: "Nothing is declared on the child, so it inherits the parent's amber.",
+      local:
+        "Nothing is declared on the child, and the property does not inherit, so it takes the initial slate.",
+    },
+    valid: {
+      inherits: "The child declares a valid colour, so it uses sky.",
+      local: "The child declares a valid colour, so it uses sky.",
+    },
+    invalid: {
+      inherits: "12px is not a colour, so the property falls back to the parent's amber.",
+      local: "12px is not a colour, so the property falls back to the initial slate.",
+    },
+    "valid-then-invalid": {
+      inherits:
+        "12px wins the cascade and then fails the type check, so the property falls back to the parent's amber. Sky was already discarded.",
+      local:
+        "12px wins the cascade and then fails the type check, so the property falls back to the initial slate. Sky was already discarded.",
+    },
+  };
+
+  function isDeclaration(value: string): value is Declaration {
+    return value in REASONS;
+  }
+
+  class CascadeFallbackDemo extends HTMLElement {
+    connectedCallback() {
+      const radios = [...this.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
+      const children = [...this.querySelectorAll<HTMLElement>(".child")];
+      const takeaways = [...this.querySelectorAll<HTMLElement>("[data-takeaway]")];
+
+      const update = (declaration: Declaration) => {
+        for (const child of children) {
+          child.dataset.declares = declaration;
+
+          const property = child.dataset.property ?? "";
+          const computed = getComputedStyle(child).getPropertyValue(property).trim();
+          const reasons = REASONS[declaration];
+          const swatch = child.querySelector<HTMLElement>("[data-swatch]");
+          const colorName = child.querySelector<HTMLOutputElement>("[data-color-name]");
+          const reason = child.querySelector<HTMLElement>("[data-reason]");
+
+          if (swatch) {
+            swatch.style.backgroundColor = computed;
+          }
+          if (colorName) {
+            colorName.value = COLOR_NAMES[computed] ?? computed;
+          }
+          if (reason) {
+            reason.textContent =
+              child.dataset.inherits === "true" ? reasons.inherits : reasons.local;
+          }
+        }
+
+        for (const takeaway of takeaways) {
+          takeaway.hidden = takeaway.dataset.takeaway !== declaration;
+        }
+      };
+
+      for (const radio of radios) {
+        radio.addEventListener("change", () => {
+          if (isDeclaration(radio.value)) {
+            update(radio.value);
+          }
+        });
+      }
+
+      const checked = radios.find((radio) => radio.checked);
+      update(checked && isDeclaration(checked.value) ? checked.value : "unset");
+    }
+  }
+
+  customElements.define("cascade-fallback-demo", CascadeFallbackDemo);
+</script>

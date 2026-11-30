@@ -1,0 +1,372 @@
+---
+/**
+ * Two conic-gradient dials declare the same transition on a custom property.
+ * The registered <angle> interpolates, so its dial sweeps; the unregistered
+ * property is text, so its dial jumps to the end. The dials respond to hover,
+ * keyboard focus and pressing, and the transitions only exist when the reader
+ * has not asked for reduced motion. A checkbox simulates that preference.
+ */
+import DemoPanel from "./DemoPanel.astro";
+
+const DEFAULT_TARGET_DEGREES = 180;
+const DEFAULT_DURATION_SECONDS = 1;
+
+const dials = [
+  {
+    registered: true,
+    title: "Registered",
+    property: "--demo-angle",
+    note: "Typed as an angle, so it sweeps through the values in between.",
+  },
+  {
+    registered: false,
+    title: "Unregistered",
+    property: "--demo-angle-plain",
+    note: "Plain text, so it jumps straight to the end.",
+  },
+];
+
+const rule = `@property --demo-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}`;
+---
+
+<DemoPanel title="Animating a custom property" rule={rule}>
+  <p slot="lead">
+    Hover over a dial, move focus to it with the keyboard, or press it. Use
+    <strong>Sweep both dials</strong> to move them together. Both dials declare the same <code>transition</code>, but only the
+    registered <code>&lt;angle&gt;</code> passes through the angles in between.
+  </p>
+
+  <gradient-dial-demo>
+    <div class="demo-controls" role="group" aria-label="Dial settings">
+      <label class="demo-field">
+        <span class="demo-field-label">
+          Target angle
+          <output data-target-output>{DEFAULT_TARGET_DEGREES}deg</output>
+        </span>
+        <input
+          type="range"
+          min="45"
+          max="360"
+          step="15"
+          value={DEFAULT_TARGET_DEGREES}
+          data-target
+        />
+      </label>
+
+      <label class="demo-field">
+        <span class="demo-field-label">
+          Duration
+          <output data-duration-output>{DEFAULT_DURATION_SECONDS.toFixed(1)}s</output>
+        </span>
+        <input
+          type="range"
+          min="0.3"
+          max="2"
+          step="0.1"
+          value={DEFAULT_DURATION_SECONDS}
+          data-duration
+        />
+      </label>
+
+      <button type="button" class="demo-button demo-button-primary" data-sweep>
+        Sweep both dials
+      </button>
+
+      <label class="reduce-motion">
+        <input type="checkbox" data-reduce-motion />
+        Simulate reduced motion
+      </label>
+    </div>
+
+    <div class="stage">
+      {
+        dials.map((dial) => (
+          <div class="dial-unit">
+            <button
+              type="button"
+              class="dial"
+              aria-pressed="false"
+              data-registered={dial.registered ? "" : undefined}
+              data-property={dial.property}
+            >
+              <span class="dial-face">
+                <span class="dial-title">{dial.title}</span>
+                <span class="dial-property">{dial.property}</span>
+                <span class="dial-value" data-value>
+                  0deg
+                </span>
+              </span>
+            </button>
+            <p class="dial-note">{dial.note}</p>
+          </div>
+        ))
+      }
+    </div>
+
+    <p class="status" aria-live="polite" data-status></p>
+  </gradient-dial-demo>
+</DemoPanel>
+
+<style>
+  @property --demo-angle {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+  }
+
+  gradient-dial-demo {
+    --demo-target: 180deg;
+    --demo-duration: 1s;
+
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .reduce-motion {
+    align-items: center;
+    color: var(--demo-text-muted);
+    cursor: pointer;
+    display: inline-flex;
+    font-size: 0.85rem;
+    gap: 0.45rem;
+    padding-block-end: 0.3rem;
+  }
+
+  .stage {
+    background-color: var(--demo-surface-sunken);
+    border: 1px solid var(--demo-border);
+    border-radius: 0.75rem;
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    justify-items: center;
+    padding: 1.5rem 1rem;
+  }
+
+  .dial-unit {
+    display: grid;
+    gap: 0.75rem;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .dial {
+    --demo-angle: 0deg;
+    --demo-angle-plain: 0deg;
+
+    background: conic-gradient(var(--demo-amber) var(--demo-angle), var(--demo-slate) 0);
+    block-size: 11rem;
+    border: 0;
+    border-radius: 50%;
+    color: var(--demo-text);
+    cursor: pointer;
+    display: grid;
+    font: inherit;
+    inline-size: 11rem;
+    padding: 0.9rem;
+    place-items: stretch;
+  }
+
+  /*
+   * Without its own starting value, var(--demo-angle-plain) would have nothing
+   * to substitute, the background would be invalid at computed-value time,
+   * and the gradient would disappear.
+   */
+  .dial:not([data-registered]) {
+    background: conic-gradient(var(--demo-amber) var(--demo-angle-plain), var(--demo-slate) 0);
+  }
+
+  .dial:is(:hover, :focus-visible, [aria-pressed="true"]) {
+    --demo-angle: var(--demo-target);
+    --demo-angle-plain: var(--demo-target);
+  }
+
+  .dial:focus-visible {
+    outline-color: var(--demo-text);
+    outline-offset: 6px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    gradient-dial-demo:not([data-reduced-motion]) .dial {
+      transition: --demo-angle var(--demo-duration) ease;
+    }
+
+    gradient-dial-demo:not([data-reduced-motion]) .dial:not([data-registered]) {
+      transition: --demo-angle-plain var(--demo-duration) ease;
+    }
+  }
+
+  .dial-face {
+    align-content: center;
+    background-color: var(--demo-surface-sunken);
+    border-radius: 50%;
+    display: grid;
+    gap: 0.15rem;
+    text-align: center;
+  }
+
+  .dial-title {
+    font-size: 0.98rem;
+    font-weight: 700;
+  }
+
+  .dial-property {
+    color: var(--demo-sky);
+    font-family: ui-monospace, monospace;
+    font-size: 0.78rem;
+  }
+
+  .dial-value {
+    color: var(--demo-amber);
+    font-family: ui-monospace, monospace;
+    font-size: 1.05rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+  }
+
+  .dial-note {
+    color: var(--demo-text-muted);
+    font-size: 0.825rem;
+    margin: 0;
+    max-inline-size: 26ch;
+  }
+
+  .status {
+    color: var(--demo-text-muted);
+    font-size: 0.85rem;
+    margin: 0;
+  }
+</style>
+
+<script>
+  function requireElement<T extends Element>(root: ParentNode, selector: string): T {
+    const element = root.querySelector<T>(selector);
+    if (!element) {
+      throw new Error(`gradient-dial-demo: missing ${selector}`);
+    }
+    return element;
+  }
+
+  function formatDegrees(value: string): string {
+    const degrees = parseFloat(value);
+    return Number.isNaN(degrees) ? value || "0deg" : `${Math.round(degrees * 10) / 10}deg`;
+  }
+
+  class GradientDialDemo extends HTMLElement {
+    #frame: number | null = null;
+
+    connectedCallback() {
+      const targetInput = requireElement<HTMLInputElement>(this, "[data-target]");
+      const targetOutput = requireElement<HTMLOutputElement>(this, "[data-target-output]");
+      const durationInput = requireElement<HTMLInputElement>(this, "[data-duration]");
+      const durationOutput = requireElement<HTMLOutputElement>(this, "[data-duration-output]");
+      const sweepButton = requireElement<HTMLButtonElement>(this, "[data-sweep]");
+      const reduceMotion = requireElement<HTMLInputElement>(this, "[data-reduce-motion]");
+      const status = requireElement<HTMLElement>(this, "[data-status]");
+      const dials = [...this.querySelectorAll<HTMLButtonElement>(".dial")];
+      const systemReducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+      const showValues = () => {
+        for (const dial of dials) {
+          const value = getComputedStyle(dial)
+            .getPropertyValue(dial.dataset.property ?? "")
+            .trim();
+          requireElement(dial, "[data-value]").textContent = formatDegrees(value);
+        }
+      };
+
+      // Reads the values on every frame until the transition has had time to
+      // finish and no animation is still running on either dial.
+      const followTransition = () => {
+        if (this.#frame !== null) {
+          return;
+        }
+
+        const until = performance.now() + Number(durationInput.value) * 1000 + 200;
+        const tick = (now: number) => {
+          showValues();
+          const isAnimating = dials.some((dial) => dial.getAnimations().length > 0);
+          this.#frame = now < until || isAnimating ? requestAnimationFrame(tick) : null;
+        };
+        this.#frame = requestAnimationFrame(tick);
+      };
+
+      const allPressed = () => dials.every((dial) => dial.getAttribute("aria-pressed") === "true");
+
+      // The sweep button's label follows the dials, so it stays right after a
+      // reader presses a single dial.
+      const setPressed = (dial: HTMLButtonElement, pressed: boolean) => {
+        dial.setAttribute("aria-pressed", String(pressed));
+        sweepButton.textContent = allPressed() ? "Reset both dials" : "Sweep both dials";
+      };
+
+      const updateStatus = () => {
+        if (systemReducedMotion.matches) {
+          status.textContent =
+            "Your system asks for reduced motion, so both dials change without animating.";
+        } else if (reduceMotion.checked) {
+          status.textContent =
+            "Reduced motion is simulated, so both dials jump straight to the target angle.";
+        } else {
+          status.textContent =
+            "Motion is on: the registered dial sweeps, and the unregistered dial jumps.";
+        }
+      };
+
+      const updateSettings = () => {
+        const target = `${targetInput.value}deg`;
+        const duration = `${Number(durationInput.value).toFixed(1)}s`;
+
+        targetOutput.value = target;
+        durationOutput.value = duration;
+        this.style.setProperty("--demo-target", target);
+        this.style.setProperty("--demo-duration", duration);
+        followTransition();
+      };
+
+      for (const dial of dials) {
+        for (const type of ["pointerenter", "pointerleave", "focus", "blur"]) {
+          dial.addEventListener(type, followTransition);
+        }
+
+        dial.addEventListener("click", () => {
+          setPressed(dial, dial.getAttribute("aria-pressed") !== "true");
+          followTransition();
+        });
+      }
+
+      sweepButton.addEventListener("click", () => {
+        const shouldSweep = !allPressed();
+        for (const dial of dials) {
+          setPressed(dial, shouldSweep);
+        }
+        followTransition();
+      });
+
+      reduceMotion.addEventListener("change", () => {
+        this.toggleAttribute("data-reduced-motion", reduceMotion.checked);
+        updateStatus();
+      });
+
+      systemReducedMotion.addEventListener("change", updateStatus);
+      targetInput.addEventListener("input", updateSettings);
+      durationInput.addEventListener("input", updateSettings);
+
+      updateSettings();
+      updateStatus();
+    }
+
+    disconnectedCallback() {
+      if (this.#frame !== null) {
+        cancelAnimationFrame(this.#frame);
+        this.#frame = null;
+      }
+    }
+  }
+
+  customElements.define("gradient-dial-demo", GradientDialDemo);
+</script>

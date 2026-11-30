@@ -12,3 +12,9 @@ reviews:
       instructions: |
         These files are Playwright browser tests and run on Chromium. Require
         the custom axe-core fixture only when a spec is accessibility-focused.
+  path_filters:
+    - "!.claude/skills/**"
+    - "!.agents/skills/**"
+    - "!.agents/agents/claude-code/**"
+    - "!.calavera/packages/**"
+    - "!pnpm-lock.yaml"

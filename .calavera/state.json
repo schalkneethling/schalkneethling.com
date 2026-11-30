@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "profile": "default",
+  "integrations": [
+    "editorconfig",
+    "varlock",
+    "stylelint",
+    "stylelint-standard",
+    "stylelint-order",
+    "stylelint-baseline",
+    "css-property-type-validator"
+  ],
+  "files": [
+    ".editorconfig",
+    ".stylelintrc.json"
+  ],
+  "managedFiles": [
+    {
+      "path": ".editorconfig",
+      "hash": "3a15156"
+    },
+    {
+      "path": ".stylelintrc.json",
+      "hash": "9f5c6a7"
+    }
+  ],
+  "aiArtifacts": [
+    {
+      "type": "skill",
+      "name": "frontend-engineering",
+      "source": "skill-frontend-engineering",
+      "path": ".agents/skills/frontend-engineering",
+      "hash": "c4b98ee"
+    },
+    {
+      "type": "skill",
+      "name": "css-tokens",
+      "source": "skill-css-tokens",
+      "path": ".agents/skills/css-tokens",
+      "hash": "685a645"
+    },
+    {
+      "type": "skill",
+      "name": "frontend-testing",
+      "source": "skill-frontend-testing",
+      "path": ".agents/skills/frontend-testing",
+      "hash": "6a9da71"
+    },
+    {
+      "type": "skill",
+      "name": "frontend-security",
+      "source": "skill-frontend-security",
+      "path": ".agents/skills/frontend-security",
+      "hash": "d96b494"
+    },
+    {
+      "type": "skill",
+      "name": "more-secure-dependabot-config",
+      "source": "skill-more-secure-dependabot-config",
+      "path": ".agents/skills/more-secure-dependabot-config",
+      "hash": "43c7f11"
+    },
+    {
+      "type": "skill",
+      "name": "code-review",
+      "source": "skill-code-review",
+      "path": ".agents/skills/code-review",
+      "hash": "8bbc11e"
+    }
+  ],
+  "aiWiring": [],
+  "gitignoreBlocks": [
+    {
+      "integration": "artifact-cache",
+      "lines": [
+        ".calavera/cache/"
+      ]
+    }
+  ],
+  "qualityScript": "pnpm lint:styles && pnpm env:load"
+}

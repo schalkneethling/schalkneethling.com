@@ -31,3 +31,13 @@ test-results/
 
 # Standard.site transient recovery state
 .standard-site/
+# calavera:artifact-cache:start
+.calavera/cache/
+# calavera:artifact-cache:end
+
+# Varlock
+# Varlock recommends committing non-local .env.* files.
+# Review broader existing ignore rules before opting into that convention.
+!.env.schema
+.env.local
+.env.*.local

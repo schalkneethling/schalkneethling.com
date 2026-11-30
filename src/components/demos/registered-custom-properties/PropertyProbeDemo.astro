@@ -1,0 +1,504 @@
+---
+/**
+ * Tests whether the reader's browser registers an @property rule. Each run
+ * loads the rule into a fresh, sandboxed document in a hidden iframe, sets
+ * the property to an expression such as calc(1px + 2px), and reads the
+ * computed value: a registered <length> computes it to 3px, while an
+ * unregistered property keeps the text as written. The presets are the cases
+ * measured for the post.
+ */
+import DemoPanel from "./DemoPanel.astro";
+
+const presets = [
+  { id: "complete", label: "Complete rule" },
+  { id: "no-rule", label: "No rule" },
+  { id: "inherits-missing", label: "inherits missing" },
+  { id: "initial-value-missing", label: "initial-value missing" },
+  { id: "initial-value-em", label: "initial-value: 3em" },
+  { id: "shorthand", label: "Shorthand" },
+  { id: "multi-name", label: "Several names" },
+];
+---
+
+<DemoPanel title="Rules your browser accepts">
+  <p slot="lead">
+    Choose a preset or edit the rule, and the probe tests it in your browser. A registered <code>&lt;length&gt;</code> computes <code>calc(1px + 2px)</code> to <code>3px</code>, while
+    an unregistered property keeps the expression as written.
+  </p>
+
+  <property-probe-demo>
+    <div class="presets" role="group" aria-label="Presets">
+      {
+        presets.map((preset, index) => (
+          <button
+            type="button"
+            class="demo-button"
+            aria-pressed={index === 0 ? "true" : "false"}
+            data-preset={preset.id}
+          >
+            {preset.label}
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="workspace">
+      <div class="editor">
+        <label for="property-probe-rule">Edit the <code>@property</code> rule</label>
+        <textarea id="property-probe-rule" spellcheck="false" data-rule></textarea>
+        <div class="actions">
+          <button type="button" class="demo-button demo-button-primary" data-run>Run probe</button>
+          <span class="target" data-target></span>
+        </div>
+      </div>
+
+      <div class="result">
+        <div class="result-head" aria-live="polite">
+          <strong>Result in this browser:</strong>
+          <span class="badge" data-badge></span>
+        </div>
+        <dl class="readout">
+          <dt>CSSOM rules</dt>
+          <dd data-cssom></dd>
+          <dt>Probe value</dt>
+          <dd data-probe></dd>
+          <dt>No value set</dt>
+          <dd data-unset></dd>
+          <dt>Child of probe</dt>
+          <dd data-child></dd>
+        </dl>
+        <p class="note" data-note></p>
+      </div>
+    </div>
+
+    <iframe
+      class="frame"
+      title="Isolated document for the @property probe"
+      sandbox="allow-same-origin"
+      aria-hidden="true"
+      tabindex="-1"
+      data-frame></iframe>
+  </property-probe-demo>
+</DemoPanel>
+
+<style>
+  property-probe-demo {
+    display: grid;
+    gap: 1.15rem;
+    position: relative;
+  }
+
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .presets .demo-button[aria-pressed="true"] {
+    background-color: var(--demo-sky);
+    border-color: var(--demo-sky);
+    color: var(--demo-on-accent);
+  }
+
+  .workspace {
+    align-items: start;
+    display: grid;
+    gap: 1.15rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+
+  .editor {
+    display: grid;
+    gap: 0.65rem;
+  }
+
+  .editor label {
+    color: var(--demo-text-muted);
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  .editor textarea {
+    background-color: var(--demo-surface-sunken);
+    border: 1px solid var(--demo-border);
+    border-radius: 0.6rem;
+    color: var(--demo-text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.84rem;
+    inline-size: 100%;
+    line-height: 1.5;
+    min-block-size: 8.5rem;
+    padding: 0.7rem 0.85rem;
+    resize: vertical;
+  }
+
+  .actions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .target {
+    color: var(--demo-text-muted);
+    font-family: ui-monospace, monospace;
+    font-size: 0.78rem;
+  }
+
+  .result {
+    background-color: var(--demo-surface-sunken);
+    border: 1px solid var(--demo-border);
+    border-radius: 0.75rem;
+    display: grid;
+    gap: 0.85rem;
+    padding: 1rem 1.15rem;
+  }
+
+  .result-head {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: space-between;
+    margin: 0;
+  }
+
+  .badge {
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    font-family: ui-monospace, monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.18rem 0.6rem;
+  }
+
+  .badge[data-state="registered"] {
+    background-color: rgb(110 231 183 / 0.12);
+    color: #6ee7b7;
+  }
+
+  .badge[data-state="not-registered"] {
+    background-color: rgb(252 165 165 / 0.12);
+    color: #fca5a5;
+  }
+
+  .badge[data-state="not-probed"] {
+    color: var(--demo-text-muted);
+  }
+
+  .readout {
+    display: grid;
+    font-size: 0.84rem;
+    gap: 0.35rem 1rem;
+    grid-template-columns: max-content 1fr;
+    margin: 0;
+  }
+
+  .readout dt {
+    color: var(--demo-text-muted);
+  }
+
+  .readout dd {
+    font-family: ui-monospace, monospace;
+    font-weight: 700;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .note {
+    border-block-start: 1px solid var(--demo-border);
+    color: var(--demo-text-muted);
+    font-size: 0.84rem;
+    margin: 0;
+    padding-block-start: 0.65rem;
+  }
+
+  /*
+   * The probe document must render for getComputedStyle to report values, so
+   * the iframe is shrunk and made transparent instead of display: none.
+   */
+  .frame {
+    block-size: 1px;
+    border: 0;
+    inline-size: 1px;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    opacity: 0;
+    pointer-events: none;
+    position: absolute;
+  }
+</style>
+
+<script>
+  interface ProbeCase {
+    css: string;
+    /** The custom property names the rule declares. The first is probed. */
+    names: string[];
+    /** The value set on the probe element. */
+    value: string;
+    /** What the value computes to when the property is registered. */
+    registeredValue: string;
+    note: string;
+  }
+
+  const PRESETS: Record<string, ProbeCase> = {
+    complete: {
+      css: `@property --p {\n  syntax: "<length>";\n  inherits: false;\n  initial-value: 0px;\n}`,
+      names: ["--p"],
+      value: "calc(1px + 2px)",
+      registeredValue: "3px",
+      note: "The positive control: a complete rule. Any browser that supports @property registers it.",
+    },
+    "no-rule": {
+      css: "/* No @property rule. */",
+      names: ["--p"],
+      value: "calc(1px + 2px)",
+      registeredValue: "3px",
+      note: "The negative control: without a rule, the probe value stays calc(1px + 2px).",
+    },
+    "inherits-missing": {
+      css: `@property --p {\n  syntax: "<length>";\n  initial-value: 0px;\n}`,
+      names: ["--p"],
+      value: "calc(1px + 2px)",
+      registeredValue: "3px",
+      note: "The established rules require inherits, so browsers have ignored this rule. The Editor's Draft makes it optional, with a default of true.",
+    },
+    "initial-value-missing": {
+      css: `@property --p {\n  syntax: "<length>";\n  inherits: false;\n}`,
+      names: ["--p"],
+      value: "calc(1px + 2px)",
+      registeredValue: "3px",
+      note: 'The established rules require initial-value for any syntax other than "*", so browsers have ignored this rule. The Editor\'s Draft makes it optional.',
+    },
+    "initial-value-em": {
+      css: `@property --p {\n  syntax: "<length>";\n  inherits: false;\n  initial-value: 3em;\n}`,
+      names: ["--p"],
+      value: "calc(1px + 2px)",
+      registeredValue: "3px",
+      note: "An initial-value must be computationally independent. 3em depends on the font size of the element that uses it, so the rule is invalid under both the established rules and the Editor's Draft.",
+    },
+    shorthand: {
+      css: "@property --p <integer>: 5;",
+      names: ["--p"],
+      value: "calc(2 + 3)",
+      registeredValue: "5",
+      note: "The one-line shorthand from the Editor's Draft. A registered <integer> computes calc(2 + 3) to 5.",
+    },
+    "multi-name": {
+      css: `@property --a, --b {\n  syntax: "<length>";\n  inherits: false;\n  initial-value: 0px;\n}`,
+      names: ["--a", "--b"],
+      value: "calc(1px + 2px)",
+      registeredValue: "3px",
+      note: "A prelude with several names, from the Editor's Draft. The probe checks --a.",
+    },
+  };
+
+  interface SyntaxProbe {
+    syntax: string;
+    value: string;
+    registeredValue: string;
+  }
+
+  interface UnsupportedCase {
+    unsupported: true;
+    note: string;
+  }
+
+  // Each probe value is an expression that only a registered property of that
+  // type simplifies, so the computed value shows whether the rule registered.
+  const SYNTAX_PROBES: SyntaxProbe[] = [
+    { syntax: "<length>", value: "calc(1px + 2px)", registeredValue: "3px" },
+    { syntax: "<integer>", value: "calc(2 + 3)", registeredValue: "5" },
+    { syntax: "<number>", value: "calc(1.5 + 1)", registeredValue: "2.5" },
+    { syntax: "<angle>", value: "calc(10deg + 20deg)", registeredValue: "30deg" },
+    { syntax: "<color>", value: "rgb(10 20 30)", registeredValue: "rgb(10, 20, 30)" },
+  ];
+
+  const SUPPORTED_SYNTAXES = SYNTAX_PROBES.map((probe) => probe.syntax).join(", ");
+
+  /** Comments supply no tokens, so they are removed before reading the rule. */
+  function stripComments(css: string): string {
+    return css.replace(/\/\*[\s\S]*?\*\//g, "");
+  }
+
+  /** The syntax from a `syntax` descriptor, or from the one-line shorthand. */
+  function declaredSyntax(css: string): string | undefined {
+    const descriptor = css.match(/syntax\s*:\s*(["'])(.*?)\1/);
+    if (descriptor) {
+      return descriptor[2].trim();
+    }
+    return css.match(/@property\s+--[\w-]+\s+(<[\w-]+>)\s*:/)?.[1];
+  }
+
+  /**
+   * Builds a probe for a rule the reader edited. The name comes from the
+   * @property prelude, and the probe value from the declared syntax. A syntax
+   * without a probe is reported as such, not as a failed registration.
+   */
+  function customCase(css: string): ProbeCase | UnsupportedCase {
+    const rule = stripComments(css);
+    const name = rule.match(/@property\s+(--[\w-]+)/)?.[1];
+    if (!name) {
+      return { unsupported: true, note: "The probe could not find an @property rule to test." };
+    }
+
+    const syntax = declaredSyntax(rule);
+    const probe = SYNTAX_PROBES.find((candidate) => candidate.syntax === syntax);
+    if (!probe) {
+      return {
+        unsupported: true,
+        note: `The probe has no test value for ${syntax ? `the syntax ${syntax}` : "a rule without a syntax"}. It can test ${SUPPORTED_SYNTAXES}.`,
+      };
+    }
+
+    return {
+      css,
+      names: [name],
+      value: probe.value,
+      registeredValue: probe.registeredValue,
+      note: `Your rule, probed with ${probe.value}. A registered ${probe.syntax} computes it to ${probe.registeredValue}.`,
+    };
+  }
+
+  function isUnsupported(probeCase: ProbeCase | UnsupportedCase): probeCase is UnsupportedCase {
+    return "unsupported" in probeCase;
+  }
+
+  function requireElement<T extends Element>(root: ParentNode, selector: string): T {
+    const element = root.querySelector<T>(selector);
+    if (!element) {
+      throw new Error(`property-probe-demo: missing ${selector}`);
+    }
+    return element;
+  }
+
+  class PropertyProbeDemo extends HTMLElement {
+    connectedCallback() {
+      const editor = requireElement<HTMLTextAreaElement>(this, "[data-rule]");
+      const runButton = requireElement<HTMLButtonElement>(this, "[data-run]");
+      const target = requireElement<HTMLElement>(this, "[data-target]");
+      const badge = requireElement<HTMLElement>(this, "[data-badge]");
+      const cssom = requireElement<HTMLElement>(this, "[data-cssom]");
+      const probe = requireElement<HTMLElement>(this, "[data-probe]");
+      const unset = requireElement<HTMLElement>(this, "[data-unset]");
+      const child = requireElement<HTMLElement>(this, "[data-child]");
+      const note = requireElement<HTMLElement>(this, "[data-note]");
+      const frame = requireElement<HTMLIFrameElement>(this, "[data-frame]");
+      const presetButtons = [...this.querySelectorAll<HTMLButtonElement>("[data-preset]")];
+
+      let activePreset: string | null = "complete";
+      // The load handler of the latest run. Removing it before the next run
+      // means a run never reads a document that a later run is loading.
+      let pendingLoad: (() => void) | null = null;
+
+      const currentCase = (): ProbeCase | UnsupportedCase => {
+        const preset = activePreset ? PRESETS[activePreset] : undefined;
+        return preset && preset.css === editor.value ? preset : customCase(editor.value);
+      };
+
+      const showResult = (probeCase: ProbeCase) => {
+        const doc = frame.contentDocument;
+        // The frame's own globals, so instanceof checks use its constructors.
+        const win = frame.contentWindow as (Window & typeof globalThis) | null;
+        if (!doc || !win) {
+          return;
+        }
+
+        // The rule goes in as text content, so nothing the reader types can
+        // add markup to the probe document. The sandbox also blocks scripts.
+        const style = doc.createElement("style");
+        style.textContent = probeCase.css;
+        doc.head.append(style);
+
+        const [primary] = probeCase.names;
+        const probeElement = doc.createElement("div");
+        const childElement = doc.createElement("div");
+        const unsetElement = doc.createElement("div");
+        probeElement.style.setProperty(primary, probeCase.value);
+        probeElement.append(childElement);
+        doc.body.append(probeElement, unsetElement);
+
+        const read = (element: Element) =>
+          win.getComputedStyle(element).getPropertyValue(primary).trim() || "(empty)";
+
+        const propertyRuleNames = [...(style.sheet?.cssRules ?? [])]
+          .filter((rule) => "CSSPropertyRule" in win && rule instanceof win.CSSPropertyRule)
+          .map((rule) => (rule as CSSPropertyRule).name);
+
+        const probeValue = read(probeElement);
+        const isRegistered = probeValue === probeCase.registeredValue;
+
+        badge.textContent = isRegistered ? "Registered" : "Not registered";
+        badge.dataset.state = isRegistered ? "registered" : "not-registered";
+        cssom.textContent = propertyRuleNames.length ? propertyRuleNames.join(", ") : "(none)";
+        probe.textContent = probeValue;
+        unset.textContent = read(unsetElement);
+        child.textContent = read(childElement);
+        note.textContent = probeCase.note;
+      };
+
+      const showUnsupported = (unsupportedCase: UnsupportedCase) => {
+        target.textContent = "";
+        badge.textContent = "Not probed";
+        badge.dataset.state = "not-probed";
+        for (const readout of [cssom, probe, unset, child]) {
+          readout.textContent = "-";
+        }
+        note.textContent = unsupportedCase.note;
+      };
+
+      const runProbe = () => {
+        if (pendingLoad) {
+          frame.removeEventListener("load", pendingLoad);
+          pendingLoad = null;
+        }
+
+        const probeCase = currentCase();
+        if (isUnsupported(probeCase)) {
+          showUnsupported(probeCase);
+          return;
+        }
+
+        target.textContent = `Probing ${probeCase.names[0]} with ${probeCase.value}`;
+
+        // A fresh document for every run, so no earlier rule stays registered.
+        const handleLoad = () => {
+          pendingLoad = null;
+          showResult(probeCase);
+        };
+        pendingLoad = handleLoad;
+        frame.addEventListener("load", handleLoad, { once: true });
+        frame.srcdoc = '<!doctype html><html><head></head><body style="font-size: 10px"></body></html>';
+      };
+
+      const selectPreset = (id: string | null) => {
+        activePreset = id;
+        for (const button of presetButtons) {
+          button.setAttribute("aria-pressed", String(button.dataset.preset === id));
+        }
+      };
+
+      for (const button of presetButtons) {
+        button.addEventListener("click", () => {
+          const id = button.dataset.preset ?? "";
+          const preset = PRESETS[id];
+          if (!preset) {
+            return;
+          }
+          selectPreset(id);
+          editor.value = preset.css;
+          runProbe();
+        });
+      }
+
+      // Once the reader edits the rule, it is no longer a preset.
+      editor.addEventListener("input", () => selectPreset(null));
+      runButton.addEventListener("click", runProbe);
+
+      editor.value = PRESETS.complete.css;
+      runProbe();
+    }
+  }
+
+  customElements.define("property-probe-demo", PropertyProbeDemo);
+</script>

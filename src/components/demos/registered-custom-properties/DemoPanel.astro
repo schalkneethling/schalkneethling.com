@@ -1,0 +1,192 @@
+---
+/**
+ * The shared frame for the interactive demos in the post about registered
+ * custom properties. It renders a figure whose caption is the demo's title,
+ * followed by an introduction, the @property rule the demo registers, and
+ * the demo itself.
+ *
+ * The panel also owns the styles every demo shares: the color tokens, the
+ * control bar, buttons, inline code and the closing takeaway. Those rules use
+ * :global() inside .demo-panel because the slotted markup belongs to the
+ * demo component, so it does not carry this component's scoping attribute.
+ *
+ * The demos use a dark palette in both site themes, which matches the Dracula
+ * code blocks around them in the post.
+ */
+interface Props {
+  /** The demo's title. It is the figure's caption and accessible name. */
+  title: string;
+  /** The @property rule or rules the demo registers, shown as code. */
+  rule?: string;
+}
+
+const { title, rule } = Astro.props;
+---
+
+<figure class="demo-panel">
+  <figcaption class="demo-title">{title}</figcaption>
+  <div class="demo-lead">
+    <slot name="lead" />
+  </div>
+  {rule && <pre class="demo-rule"><code>{rule}</code></pre>}
+  <slot />
+</figure>
+
+<style>
+  .demo-panel {
+    --demo-surface: #161b26;
+    --demo-surface-raised: #1e2534;
+    --demo-surface-sunken: #0c0f16;
+    --demo-border: #334059;
+    --demo-text: #f4f1ea;
+    --demo-text-muted: #c2ccdf;
+    --demo-amber: #ffd166;
+    --demo-sky: #8ecae6;
+    --demo-slate: #566384;
+    --demo-on-accent: #0d1017;
+
+    background-color: var(--demo-surface);
+    border: 1px solid var(--demo-border);
+    border-radius: 1rem;
+    color: var(--demo-text);
+    color-scheme: dark;
+    display: grid;
+    gap: 1rem;
+    font-family: system-ui, -apple-system, sans-serif;
+    line-height: 1.55;
+    margin-block: var(--size-32, 2rem);
+    max-inline-size: none;
+    padding: clamp(1.25rem, 3vw, 2rem);
+  }
+
+  .demo-title {
+    background-color: transparent;
+    color: var(--demo-text);
+    font-size: clamp(1.25rem, 2.5vw, 1.5rem);
+    font-weight: 700;
+    line-height: 1.25;
+    padding: 0;
+  }
+
+  .demo-lead :global(p) {
+    color: var(--demo-text-muted);
+    font-size: 0.95rem;
+    margin: 0;
+    max-inline-size: 65ch;
+  }
+
+  .demo-rule {
+    background-color: var(--demo-surface-sunken);
+    border: 1px solid var(--demo-border);
+    border-radius: 0.5rem;
+    margin: 0;
+    overflow-x: auto;
+    padding: 0.75rem 1rem;
+  }
+
+  .demo-rule code {
+    color: var(--demo-text-muted);
+    font-size: 0.82rem;
+    line-height: 1.45;
+  }
+
+  .demo-panel :global(*),
+  .demo-panel :global(*::before),
+  .demo-panel :global(*::after) {
+    box-sizing: border-box;
+  }
+
+  .demo-panel :global(:focus-visible) {
+    outline: 3px solid var(--demo-amber);
+    outline-offset: 3px;
+  }
+
+  .demo-panel :global(code) {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  .demo-panel :global(:not(pre) > code) {
+    color: var(--demo-sky);
+    font-size: 0.9em;
+  }
+
+  .demo-panel :global(.demo-controls) {
+    align-items: end;
+    background-color: var(--demo-surface-raised);
+    border: 1px solid var(--demo-border);
+    border-radius: 0.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 1.5rem;
+    padding: 0.9rem 1.1rem;
+  }
+
+  .demo-panel :global(.demo-field) {
+    display: grid;
+    gap: 0.3rem;
+    min-inline-size: 11rem;
+  }
+
+  .demo-panel :global(.demo-field-label) {
+    color: var(--demo-text-muted);
+    display: flex;
+    font-size: 0.85rem;
+    font-weight: 600;
+    gap: 0.75rem;
+    justify-content: space-between;
+  }
+
+  .demo-panel :global(.demo-field output) {
+    color: var(--demo-amber);
+    font-family: ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .demo-panel :global(input[type="range"]),
+  .demo-panel :global(input[type="checkbox"]),
+  .demo-panel :global(input[type="radio"]) {
+    accent-color: var(--demo-amber);
+    cursor: pointer;
+  }
+
+  .demo-panel :global(input[type="range"]) {
+    inline-size: 100%;
+  }
+
+  .demo-panel :global(.demo-button) {
+    background-color: var(--demo-surface-sunken);
+    border: 1px solid var(--demo-border);
+    border-radius: 0.5rem;
+    color: var(--demo-text);
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.825rem;
+    font-weight: 600;
+    padding: 0.45rem 0.8rem;
+  }
+
+  .demo-panel :global(.demo-button:hover) {
+    border-color: var(--demo-amber);
+  }
+
+  .demo-panel :global(.demo-button-primary) {
+    background-color: var(--demo-amber);
+    border-color: var(--demo-amber);
+    color: var(--demo-on-accent);
+    font-weight: 700;
+  }
+
+  .demo-panel :global(.demo-takeaway) {
+    background-color: var(--demo-surface-sunken);
+    border-inline-start: 3px solid var(--demo-amber);
+    border-radius: 0.4rem;
+    color: var(--demo-text-muted);
+    font-size: 0.875rem;
+    margin: 0;
+    padding: 0.8rem 1rem;
+  }
+
+  .demo-panel :global(.demo-takeaway strong) {
+    color: var(--demo-text);
+  }
+</style>

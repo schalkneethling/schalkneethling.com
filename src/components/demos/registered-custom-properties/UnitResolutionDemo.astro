@@ -1,0 +1,314 @@
+---
+/**
+ * Shows where a registered <length> resolves an em value. A section declares
+ * the same em value on a registered and an unregistered custom property.
+ * Cards with their own font sizes read one or the other as padding: the
+ * registered value is resolved once on the section and inherited as pixels,
+ * while the unregistered value is inherited as text and resolved against each
+ * card's own font size.
+ */
+import DemoPanel from "./DemoPanel.astro";
+
+type GapMode = "registered" | "unregistered";
+
+interface Card {
+  name: string;
+  fontSize: number;
+  mode: GapMode;
+}
+
+const DEFAULT_SECTION_FONT_SIZE = 20;
+const DEFAULT_GAP_EM = 1.5;
+
+// The font sizes match the cards in the post: 1rem, 1.375rem, 1.5rem, and a
+// 0.75rem control that reads the unregistered property.
+const cards: Card[] = [
+  { name: "Ada Lovelace", fontSize: 16, mode: "registered" },
+  { name: "Grace Hopper", fontSize: 22, mode: "registered" },
+  { name: "Annie Easley", fontSize: 24, mode: "registered" },
+  { name: "Mary Allen Wilkes", fontSize: 12, mode: "unregistered" },
+];
+
+const rule = `@property --demo-gap {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}`;
+---
+
+<DemoPanel title="Where em gets resolved" rule={rule}>
+  <p slot="lead">
+    The section sets <code>--demo-gap</code>, registered as a <code>&lt;length&gt;</code>, and
+    the unregistered <code>--demo-gap-plain</code> to the same <code>em</code> value. Each card
+    uses one of them as its padding, shown as the tinted band. Change the section's font size
+    or the gap, or switch a card between the two properties.
+  </p>
+
+  <unit-resolution-demo
+    data-default-section-font-size={DEFAULT_SECTION_FONT_SIZE}
+    data-default-gap={DEFAULT_GAP_EM}
+  >
+    <div class="demo-controls" role="group" aria-label="Section settings">
+      <label class="demo-field">
+        <span class="demo-field-label">
+          Section font size
+          <output data-section-size-output>{DEFAULT_SECTION_FONT_SIZE}px</output>
+        </span>
+        <input
+          type="range"
+          min="12"
+          max="32"
+          step="1"
+          value={DEFAULT_SECTION_FONT_SIZE}
+          data-section-size
+        />
+      </label>
+
+      <label class="demo-field">
+        <span class="demo-field-label">
+          Gap value
+          <output data-gap-output>{DEFAULT_GAP_EM}em</output>
+        </span>
+        <input type="range" min="0.5" max="2.5" step="0.25" value={DEFAULT_GAP_EM} data-gap />
+      </label>
+
+      <button type="button" class="demo-button" data-reset>Reset</button>
+    </div>
+
+    <div class="stage" data-stage>
+      {
+        cards.map((card, index) => (
+          <div
+            class="card"
+            data-mode={card.mode}
+            data-default-mode={card.mode}
+            style={`font-size: ${card.fontSize}px`}
+          >
+            <div class="card-body">
+              <div class="card-title" id={`unit-resolution-card-${index}`}>
+                {card.name}
+              </div>
+              <span class="card-tag" data-tag />
+              <dl class="readout">
+                <dt>Font size</dt>
+                <dd data-font-size>{card.fontSize}px</dd>
+                <dt>Inherited value</dt>
+                <dd data-inherited />
+                <dt>Padding</dt>
+                <dd data-padding />
+              </dl>
+              <button
+                type="button"
+                class="demo-button card-toggle"
+                aria-describedby={`unit-resolution-card-${index}`}
+                data-toggle
+              />
+            </div>
+          </div>
+        ))
+      }
+    </div>
+
+    <p class="demo-takeaway">
+      <strong>Resolved on the section:</strong> <code data-takeaway-gap /> at <code data-takeaway-size /> becomes <strong data-takeaway-computed />, and the registered
+      cards inherit that length. The unregistered cards inherit the text <code data-takeaway-gap-plain /> and resolve it against their own font size.
+    </p>
+  </unit-resolution-demo>
+</DemoPanel>
+
+<style>
+  @property --demo-gap {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 0px;
+  }
+
+  unit-resolution-demo {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .stage {
+    --demo-gap: 1.5em;
+    --demo-gap-plain: 1.5em;
+
+    display: grid;
+    font-size: 20px;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr));
+  }
+
+  /* The padding band is tinted; the content box keeps the panel surface. */
+  .card {
+    background:
+      linear-gradient(var(--demo-surface), var(--demo-surface)) content-box,
+      rgb(255 209 102 / 0.35);
+    border: 1px solid rgb(255 209 102 / 0.55);
+    border-radius: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    padding: var(--demo-gap);
+  }
+
+  .card[data-mode="unregistered"] {
+    background:
+      linear-gradient(var(--demo-surface), var(--demo-surface)) content-box,
+      rgb(142 202 230 / 0.35);
+    border-color: rgb(142 202 230 / 0.65);
+    padding: var(--demo-gap-plain);
+  }
+
+  .card-body {
+    align-content: start;
+    display: grid;
+    flex: 1;
+    font-size: 0.9rem;
+    gap: 0.55rem;
+    padding: 0.8rem;
+  }
+
+  .card-title {
+    font-size: 1rem;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .card-tag {
+    background-color: var(--demo-amber);
+    border-radius: 999px;
+    color: var(--demo-on-accent);
+    font-family: ui-monospace, monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+    justify-self: start;
+    margin: 0;
+    padding: 0.15rem 0.5rem;
+  }
+
+  .card[data-mode="unregistered"] .card-tag {
+    background-color: var(--demo-sky);
+  }
+
+  .readout {
+    display: grid;
+    font-size: 0.8rem;
+    gap: 0.15rem 0.65rem;
+    grid-template-columns: max-content 1fr;
+    margin: 0;
+  }
+
+  .readout dt {
+    color: var(--demo-text-muted);
+  }
+
+  .readout dd {
+    font-family: ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .card-toggle {
+    font-size: 0.75rem;
+    justify-self: start;
+    margin-block-start: 0.25rem;
+    padding: 0.3rem 0.6rem;
+  }
+</style>
+
+<script>
+  type GapMode = "registered" | "unregistered";
+
+  const PROPERTY_FOR_MODE: Record<GapMode, string> = {
+    registered: "--demo-gap",
+    unregistered: "--demo-gap-plain",
+  };
+
+  function requireElement<T extends Element>(root: ParentNode, selector: string): T {
+    const element = root.querySelector<T>(selector);
+    if (!element) {
+      throw new Error(`unit-resolution-demo: missing ${selector}`);
+    }
+    return element;
+  }
+
+  function isGapMode(value: string | undefined): value is GapMode {
+    return value === "registered" || value === "unregistered";
+  }
+
+  class UnitResolutionDemo extends HTMLElement {
+    connectedCallback() {
+      const stage = requireElement<HTMLElement>(this, "[data-stage]");
+      const sizeInput = requireElement<HTMLInputElement>(this, "[data-section-size]");
+      const sizeOutput = requireElement<HTMLOutputElement>(this, "[data-section-size-output]");
+      const gapInput = requireElement<HTMLInputElement>(this, "[data-gap]");
+      const gapOutput = requireElement<HTMLOutputElement>(this, "[data-gap-output]");
+      const resetButton = requireElement<HTMLButtonElement>(this, "[data-reset]");
+      const takeawayGap = requireElement<HTMLElement>(this, "[data-takeaway-gap]");
+      const takeawayGapPlain = requireElement<HTMLElement>(this, "[data-takeaway-gap-plain]");
+      const takeawaySize = requireElement<HTMLElement>(this, "[data-takeaway-size]");
+      const takeawayComputed = requireElement<HTMLElement>(this, "[data-takeaway-computed]");
+      const cards = [...this.querySelectorAll<HTMLElement>(".card")];
+
+      const update = () => {
+        const sectionFontSize = `${sizeInput.value}px`;
+        const gap = `${gapInput.value}em`;
+
+        sizeOutput.value = sectionFontSize;
+        gapOutput.value = gap;
+
+        stage.style.fontSize = sectionFontSize;
+        stage.style.setProperty("--demo-gap", gap);
+        stage.style.setProperty("--demo-gap-plain", gap);
+
+        for (const card of cards) {
+          const mode = isGapMode(card.dataset.mode) ? card.dataset.mode : "registered";
+          const property = PROPERTY_FOR_MODE[mode];
+          const isRegistered = mode === "registered";
+          const style = getComputedStyle(card);
+
+          requireElement(card, "[data-tag]").textContent = `${isRegistered ? "Registered" : "Unregistered"} (${property})`;
+          requireElement(card, "[data-font-size]").textContent = style.fontSize;
+          requireElement(card, "[data-inherited]").textContent = style
+            .getPropertyValue(property)
+            .trim();
+          requireElement(card, "[data-padding]").textContent =
+            `${parseFloat(style.paddingBlockStart)}px`;
+          requireElement(card, "[data-toggle]").textContent = isRegistered
+            ? "Switch to unregistered"
+            : "Switch to registered";
+        }
+
+        takeawayGap.textContent = `--demo-gap: ${gap}`;
+        takeawayGapPlain.textContent = gap;
+        takeawaySize.textContent = sectionFontSize;
+        takeawayComputed.textContent = getComputedStyle(stage)
+          .getPropertyValue("--demo-gap")
+          .trim();
+      };
+
+      sizeInput.addEventListener("input", update);
+      gapInput.addEventListener("input", update);
+
+      for (const card of cards) {
+        requireElement(card, "[data-toggle]").addEventListener("click", () => {
+          card.dataset.mode = card.dataset.mode === "registered" ? "unregistered" : "registered";
+          update();
+        });
+      }
+
+      resetButton.addEventListener("click", () => {
+        sizeInput.value = this.dataset.defaultSectionFontSize ?? "20";
+        gapInput.value = this.dataset.defaultGap ?? "1.5";
+        for (const card of cards) {
+          card.dataset.mode = card.dataset.defaultMode;
+        }
+        update();
+      });
+
+      update();
+    }
+  }
+
+  customElements.define("unit-resolution-demo", UnitResolutionDemo);
+</script>

@@ -182,6 +182,10 @@ const presets = [
     color: #fca5a5;
   }
 
+  .badge[data-state="not-probed"] {
+    color: var(--demo-text-muted);
+  }
+
   .readout {
     display: grid;
     font-size: 0.84rem;
@@ -289,40 +293,75 @@ const presets = [
     },
   };
 
-  /**
-   * Builds a probe for a rule the reader edited. The value to probe follows
-   * the syntax the rule mentions: an integer, a color, or a length.
-   */
-  function customCase(css: string): ProbeCase {
-    const name = css.match(/--[\w-]+/)?.[0] ?? "--p";
+  interface SyntaxProbe {
+    syntax: string;
+    value: string;
+    registeredValue: string;
+  }
 
-    if (/<integer>/i.test(css)) {
-      return {
-        css,
-        names: [name],
-        value: "calc(2 + 3)",
-        registeredValue: "5",
-        note: "Your rule, probed with calc(2 + 3). A registered <integer> computes it to 5.",
-      };
+  interface UnsupportedCase {
+    unsupported: true;
+    note: string;
+  }
+
+  // Each probe value is an expression that only a registered property of that
+  // type simplifies, so the computed value shows whether the rule registered.
+  const SYNTAX_PROBES: SyntaxProbe[] = [
+    { syntax: "<length>", value: "calc(1px + 2px)", registeredValue: "3px" },
+    { syntax: "<integer>", value: "calc(2 + 3)", registeredValue: "5" },
+    { syntax: "<number>", value: "calc(1.5 + 1)", registeredValue: "2.5" },
+    { syntax: "<angle>", value: "calc(10deg + 20deg)", registeredValue: "30deg" },
+    { syntax: "<color>", value: "rgb(10 20 30)", registeredValue: "rgb(10, 20, 30)" },
+  ];
+
+  const SUPPORTED_SYNTAXES = SYNTAX_PROBES.map((probe) => probe.syntax).join(", ");
+
+  /** Comments supply no tokens, so they are removed before reading the rule. */
+  function stripComments(css: string): string {
+    return css.replace(/\/\*[\s\S]*?\*\//g, "");
+  }
+
+  /** The syntax from a `syntax` descriptor, or from the one-line shorthand. */
+  function declaredSyntax(css: string): string | undefined {
+    const descriptor = css.match(/syntax\s*:\s*(["'])(.*?)\1/);
+    if (descriptor) {
+      return descriptor[2].trim();
+    }
+    return css.match(/@property\s+--[\w-]+\s+(<[\w-]+>)\s*:/)?.[1];
+  }
+
+  /**
+   * Builds a probe for a rule the reader edited. The name comes from the
+   * @property prelude, and the probe value from the declared syntax. A syntax
+   * without a probe is reported as such, not as a failed registration.
+   */
+  function customCase(css: string): ProbeCase | UnsupportedCase {
+    const rule = stripComments(css);
+    const name = rule.match(/@property\s+(--[\w-]+)/)?.[1];
+    if (!name) {
+      return { unsupported: true, note: "The probe could not find an @property rule to test." };
     }
 
-    if (/<color>/i.test(css)) {
+    const syntax = declaredSyntax(rule);
+    const probe = SYNTAX_PROBES.find((candidate) => candidate.syntax === syntax);
+    if (!probe) {
       return {
-        css,
-        names: [name],
-        value: "rgb(10 20 30)",
-        registeredValue: "rgb(10, 20, 30)",
-        note: "Your rule, probed with rgb(10 20 30). A registered <color> computes it to rgb(10, 20, 30), with commas.",
+        unsupported: true,
+        note: `The probe has no test value for ${syntax ? `the syntax ${syntax}` : "a rule without a syntax"}. It can test ${SUPPORTED_SYNTAXES}.`,
       };
     }
 
     return {
       css,
       names: [name],
-      value: "calc(1px + 2px)",
-      registeredValue: "3px",
-      note: "Your rule, probed with calc(1px + 2px). A registered <length> computes it to 3px.",
+      value: probe.value,
+      registeredValue: probe.registeredValue,
+      note: `Your rule, probed with ${probe.value}. A registered ${probe.syntax} computes it to ${probe.registeredValue}.`,
     };
+  }
+
+  function isUnsupported(probeCase: ProbeCase | UnsupportedCase): probeCase is UnsupportedCase {
+    return "unsupported" in probeCase;
   }
 
   function requireElement<T extends Element>(root: ParentNode, selector: string): T {
@@ -348,8 +387,11 @@ const presets = [
       const presetButtons = [...this.querySelectorAll<HTMLButtonElement>("[data-preset]")];
 
       let activePreset: string | null = "complete";
+      // The load handler of the latest run. Removing it before the next run
+      // means a run never reads a document that a later run is loading.
+      let pendingLoad: (() => void) | null = null;
 
-      const currentCase = (): ProbeCase => {
+      const currentCase = (): ProbeCase | UnsupportedCase => {
         const preset = activePreset ? PRESETS[activePreset] : undefined;
         return preset && preset.css === editor.value ? preset : customCase(editor.value);
       };
@@ -395,12 +437,37 @@ const presets = [
         note.textContent = probeCase.note;
       };
 
+      const showUnsupported = (unsupportedCase: UnsupportedCase) => {
+        target.textContent = "";
+        badge.textContent = "Not probed";
+        badge.dataset.state = "not-probed";
+        for (const readout of [cssom, probe, unset, child]) {
+          readout.textContent = "-";
+        }
+        note.textContent = unsupportedCase.note;
+      };
+
       const runProbe = () => {
+        if (pendingLoad) {
+          frame.removeEventListener("load", pendingLoad);
+          pendingLoad = null;
+        }
+
         const probeCase = currentCase();
+        if (isUnsupported(probeCase)) {
+          showUnsupported(probeCase);
+          return;
+        }
+
         target.textContent = `Probing ${probeCase.names[0]} with ${probeCase.value}`;
 
         // A fresh document for every run, so no earlier rule stays registered.
-        frame.addEventListener("load", () => showResult(probeCase), { once: true });
+        const handleLoad = () => {
+          pendingLoad = null;
+          showResult(probeCase);
+        };
+        pendingLoad = handleLoad;
+        frame.addEventListener("load", handleLoad, { once: true });
         frame.srcdoc = '<!doctype html><html><head></head><body style="font-size: 10px"></body></html>';
       };
 

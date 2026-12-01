@@ -37,7 +37,7 @@
     "@atproto/lex": "^0.7.1",
     "@atproto/lex-password-session": "^0.3.8",
     "@atproto/syntax": "^0.7.9",
-    "@lucide/astro": "^1.59.0",
+    "@lucide/astro": "^1.83.0",
     "@schalkneethling/bcd-embed": "0.1.0-beta.0",
     "@schalkneethling/masonry-gridlanes-wc": "^0.1.0",
     "astro": "^7.4.7",

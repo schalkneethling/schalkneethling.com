@@ -10,15 +10,15 @@ standardSite:
 
 If you use a coding agent, you have watched it search. It looks for a name, finds three files, reads part of each, and builds its answer from what it read. That works well when the evidence for an answer sits in one or two places. It works less well for a question such as "where in this entire codebase does the code deviate from its own rules and standards?" because the answer depends on every place in the codebase, and a codebase is often larger than the agent's context window. The agent cannot read all of it, so it has to choose what to read, and its answer leaves out whatever could not fit into the available context window.
 
-SubQ Savant is a model with a context window of 4 million tokens, which is large enough to hold an entire mid-sized codebase in a single prompt. I had early access and a credit, so I ran an experiment on one of my own projects: put all of it into one prompt, ask a series of focused questions, and check every answer against the real files. This post covers how the experiment was built, what came back, what a review of 28 of the findings showed, what it cost, and the parts that went wrong.
+SubQ Savant is a model with a context window of 4 million tokens, which is large enough to hold an entire mid-sized codebase in a single prompt. I had early access and an API credit to spend, so I ran an experiment on one of my own projects: put all of it into one prompt, ask a series of focused questions, and check every answer against the real files. This post covers how the experiment was built, what came back, what a review of 28 of the findings showed, what it cost, and the parts that went wrong.
 
-> **Note**: A quick word on what I tested before going further. The model is `subq-savant-1.4`. [SubQ's models page](https://docs.subq.ai/using-the-api/models/) lists it as in preview, with a 4M token context window (page read December 2, 2026). SubQ announced the model publicly in [Introducing SubQ Savant](https://subq.ai/introducing-subq-savant) (dated December 2, 2026). I had access before that announcement, so every run in this post happened before it. The codebase is one of my open-source projects, written in JavaScript and TypeScript. The main run on November 21, 2026, packed 761 files, which the API counted as about 1.68 million input tokens. Later runs on November 27 and 28 packed 795 files, about 2.36 million tokens. I sent 33 requests in total. I did not send the same questions to a smaller model with search tools, so nothing in this post compares the two approaches. I removed project, file, and function names from every excerpt because some findings describe security-related problems that aren't fixed yet. For the same reason, this post shows none of the findings from the `untrusted-input` pass, which looks for security problems.
+> **Note**: A quick word on what I tested before going further. The model is `subq-savant-1.4`. [SubQ's models page](https://docs.subq.ai/using-the-api/models/) lists it as in preview, with a 4M token context window (page read December 2, 2026). SubQ announced the model publicly in [Introducing SubQ Savant](https://subq.ai/introducing-subq-savant) (dated December 2, 2026). I had access before that announcement, so every run in this post happened before it. The codebase is one of my open-source projects, written in JavaScript and TypeScript. The main run on November 21, 2026, put 761 files into the prompt, which the API counted as about 1.68 million input tokens. Later runs on November 27 and 28 put 795 files into the prompt, about 2.36 million tokens. I sent 33 requests in total. I did not send the same questions to a smaller model with search tools, so nothing in this post compares the two approaches. I removed project, file, and function names from every excerpt because some findings describe security-related problems that aren't fixed yet. For the same reason, this post shows none of the findings from the `untrusted-input` pass, which looks for security problems.
 
 ## One Question per Request
 
 What do you ask a model that has read all the code in the codebase? The first instinct might be to simply send the prompt, "review this codebase", but a request like that would be too broad and ambiguous. It gives the model no reason to go deep on any one kind of problem. I did not test that assumption against a single large prompt, so treat it as a design choice.
 
-I asked Claude to brainstorm kinds of question that need evidence from many files at once, and it proposed ten. I added two about tests. Later I added a thirteenth, the broken windows pass. Each kind of question became one request, which I call a pass.
+I asked Claude to brainstorm kinds of question that need evidence from many files at once, and it proposed ten. I added two about tests. Later I added a thirteenth, the broken windows pass. Each kind of question is asked on its own, in a separate request, and I call each one a pass.
 
 | Pass | Question |
 | --- | --- |
@@ -69,7 +69,7 @@ codebase → pack    every text file, each line prefixed with its line number
 
 The check step is a quote check. The model must answer in JSON that follows a schema, and every finding must quote the lines it cites, with a file path and a line number. The harness then looks for each quote in that file. A quote that is not there marks the finding as likely invented. A quote that is there proves only that the cited code exists, and says nothing about whether the reasoning built on that code is right.
 
-Each pass runs twice because SubQ's models page says Savant always samples at temperature 1, so two runs of the same question differ. SubQ's [Chat Completions reference](https://docs.subq.ai/endpoints/chat-completions-api/) (read December 2, 2026) rejects any other temperature, but it lists two controls I did not use: `seed`, which aims for the same output when a request is repeated and is described as best-effort, and `top_p`, which narrows the choices the model samples from. A seed for each sample should make a run repeatable, although two samples with different seeds would still differ. The report counts how many samples reported each finding. The assumption built into the report was that a finding both samples reported is more likely to be real.
+Each pass runs twice because SubQ's models page says Savant always samples at temperature 1. Temperature is the setting that controls how much randomness goes into the model's choice of each next word, and at 1 that choice is partly random, so two runs of the same question differ. SubQ's [Chat Completions reference](https://docs.subq.ai/endpoints/chat-completions-api/) (read December 2, 2026) rejects any other temperature, but it lists two controls I did not use: `seed`, which aims for the same output when a request is repeated and is described as best-effort, and `top_p`, which narrows the choices the model samples from. A seed for each sample should make a run repeatable, although two samples with different seeds would still differ. The report counts how many samples reported each finding. The assumption built into the report was that a finding both samples reported is more likely to be real.
 
 Does a model recall the middle of a very long prompt as well as the ends? To measure that, the harness can place small marker files at even intervals through the bundle, each holding a random value, and ask the model to return all of them.
 
@@ -79,7 +79,7 @@ Every request starts with the same system prompt and the same bundle, and only t
 
 ## What Came Back
 
-The twelve passes returned 117 findings, 35 predicted mutants, and 8 lifecycle descriptions.
+The twelve passes returned 117 findings, 35 predicted mutants, and 8 lifecycle descriptions. A mutant is a small change to the code, such as `>=` turned into `>`, that the model predicts no test would catch. The term comes from mutation testing.
 
 | Pass | Findings | Reported by both samples |
 | --- | --- | --- |
@@ -96,9 +96,11 @@ The twelve passes returned 117 findings, 35 predicted mutants, and 8 lifecycle d
 | `architecture` | 16 | 5 |
 | Total | 117 | 15 |
 
+The `contract-mismatches` row is the exception to two samples per pass. It combines one sample at `max` effort with two at `high` effort, because of the failed requests described under What Went Wrong.
+
 The `mutants` pass is not in the table because it returns predictions, not findings: 35 of them, 3 predicted by both samples.
 
-The model rarely invented the code it pointed at. For 112 of the 117 findings, every quoted line was in the cited file at or near the cited line. The other 5 had at least one quote the script could not find.
+The model rarely invented the code it pointed at. For 112 of the 117 findings, every quoted line was in the cited file. The other 5 had at least one quote the script could not find.
 
 The marker files came back complete. I placed five, at 0%, 25%, 50%, 75%, and 100% of the way through the prompt, and both samples returned all five with the right values. That is ten correct recalls out of ten at 1.68 million tokens, which is a small test and says nothing about a prompt twice that size.
 
@@ -106,7 +108,7 @@ The agreement number is the low one. Only 15 of 117 findings were reported by bo
 
 ## Reviewing 28 Findings Against the Code
 
-The thirteenth pass came from a rule I work by: leave no broken windows. The idea is not mine. It comes from [The Pragmatic Programmer](https://pragprog.com/titles/tpp20/the-pragmatic-programmer-20th-anniversary-edition/) by David Thomas and Andrew Hunt, tip 5: "Don't Live with Broken Windows." A broken window is a small lapse that sits below the standard of the code around it, such as a lint suppression with no reason given, a stale comment, or one module that handles an edge case its siblings ignore. I asked how feasible such a pass would be; Claude wrote the task text, and I raised its limit from 25 findings to 50 to see how much noise that would produce, and the pass returned 28 findings, just over the old limit and well under the new one.
+The thirteenth pass came from a rule I work by: leave no broken windows. The idea is not mine. It comes from [The Pragmatic Programmer](https://pragprog.com/titles/tpp20/the-pragmatic-programmer-20th-anniversary-edition/) by David Thomas and Andrew Hunt, tip 5: "Don't Live with Broken Windows." A broken window is a small lapse that sits below the standard of the code around it, such as a lint suppression with no reason given, a stale comment, or one module that handles an edge case its siblings ignore. I asked Claude how feasible such a pass would be, and it wrote the task text. I raised its limit from 25 findings to 50 to see how much noise that would produce. The pass returned 28 findings, just over the old limit and well under the new one.
 
 I then asked for every one of the 28 to be checked against the code. Three Claude agents with file access did this, each instructed to try to disprove the findings it was given.
 
@@ -155,7 +157,7 @@ If you read my post on [semantic-lint](https://schalkneethling.com/posts/introdu
 
 ### Reasoning Used the Whole Output Limit
 
-Savant reasons before it answers, and reasoning is billed and counted as output. At the highest effort setting, `max`, nearly everything the model wrote was reasoning: on nine of the twelve passes, 96% or more of the output tokens. The answer itself was often only a few thousand tokens at the end.
+Savant reasons before it answers, and reasoning is billed and counted as output. At the highest effort setting, `max`, nearly everything the model wrote was reasoning: on eight of the twelve passes, 96% or more of the output tokens. The answer itself was often only a few thousand tokens at the end.
 
 That makes the output limit easy to hit. In the main run I set it to 200,000 tokens, and two of 24 requests failed. One was cut off in the middle of its answer. The other used all 200,000 tokens on reasoning and never started answering. I raised the limit to 400,000 and reran both passes. One succeeded. The `contract-mismatches` pass failed again: its second sample used all 400,000 tokens on reasoning, which cost $0.20 in output for no answer.
 
@@ -169,21 +171,21 @@ In the last run it did not. The first sample took 20 minutes, and the second sam
 
 ### Requests Are Slow
 
-The main run of 24 requests took just under two hours, so a request averaged a little under five minutes. On the larger prompt, one request took 20 minutes, and another took about an hour to stream roughly 100,000 output tokens before it ended normally. Plan to start a run and come back when it is done.
+The main run of 24 requests took just under two hours, so a request averaged a little under five minutes. On the larger prompt, one request took 20 minutes, and another took about 45 minutes to stream roughly 100,000 output tokens before it ended normally. Plan to start a run and come back when it is done.
 
 ### The Report Mixes Two Snapshots
 
-Between the main run and the reruns, the project gained 497 commits and 34 files. Ten passes in the report read the November 21 code, and three read the later code. Each rerun section carries a note saying so, but the totals at the top add findings about two different states of the codebase. A cleaner version would run every pass against one commit and record its hash in the report.
+Between the main run and the reruns, the project gained 497 commits and 34 files. Nine passes and the marker check read the November 21 code, and three passes read the later code. Each rerun section carries a note saying so, but the totals at the top add findings about two different states of the codebase. A cleaner version would run every pass against one commit and record its hash in the report.
 
 ### A False Claim
 
-When the hour-long request finished, Claude told me the harness had no timeout, so a request that stalled would wait forever. I asked it to fix that. While writing the fix, it measured what Node's built-in `fetch` does with a response that goes silent, and found that `fetch` ends the response after 300 seconds on its own, with an error the harness already retried.
+When that 45-minute request finished, Claude told me the harness had no timeout, so a request that stalled would wait forever. I asked it to fix that. While writing the fix, it measured what Node's built-in `fetch` does with a response that goes silent, and found that `fetch` ends the response after 300 seconds on its own, with an error the harness already retried.
 
 The fix stayed, because the old behavior was implicit, untested, and reported only the word "terminated". The harness now retries after 240 seconds of silence with a message that says so. It took one five-minute measurement to disprove a statement about code that Claude had written itself.
 
 ## What It Cost
 
-The whole experiment cost about $3.51 across 33 requests, at the prices on SubQ's models page: $0.10 per million input tokens, $0.01 per million cached input tokens, and $0.50 per million output tokens.
+The whole experiment cost about $3.50 across 33 requests, at the prices on SubQ's models page: $0.10 per million input tokens, $0.01 per million cached input tokens, and $0.50 per million output tokens.
 
 | Run | Requests | Cost |
 | --- | --- | --- |
@@ -192,17 +194,19 @@ The whole experiment cost about $3.51 across 33 requests, at the prices on SubQ'
 | Rerun of two passes at a 400,000-token limit | 4 | $0.70 |
 | Rerun of one pass at `high` effort | 2 | $0.39 |
 | The broken windows pass | 2 | $0.58 |
-| Total | 33 | $3.51 |
+| Total | 33 | $3.50 |
+
+The rows are rounded to the cent, which is why they add up to one cent more than the total.
 
 How does a 1.68-million-token prompt cost so little per request? The first request pays full price for the input, about $0.17. Every later request that reads the same bundle from the cache pays about $0.02 for it. After that, output is the larger cost: 100,000 to 200,000 tokens of reasoning is $0.05 to $0.10 per request. This is why the main run cost $1.61 for 24 requests, about $0.07 each, while the last run cost $0.58 for only two, about $0.29 each. The last run used a larger prompt, and neither of its requests read the bundle from the cache.
 
-That total leaves out the review. The three Claude agents that checked the 28 findings used about 330,000 tokens between them, which I have not priced here. It also leaves out my own time, and one thing I measured along the way: estimating tokens at four characters each came out about 11% low for this codebase.
+That total leaves out the review. The three Claude agents that checked the 28 findings used about 330,000 tokens between them, which I have not priced here. It also leaves out my own time, and one thing I measured along the way: estimating tokens at four characters each came out about 10% low for this codebase.
 
 ## What This Experiment Does Not Show
 
 I set out to test one claim: that a model with all the code in the codebase in context answers questions that a smaller model with search tools tends to miss. The experiment does not settle it.
 
-There is no baseline. I never gave the same twelve questions to an agent with search tools on the same code, so I cannot say which findings it would have missed, what it would have cost to get them, or how long it would have taken. In places the review suggests the opposite: reviewers with a smaller context and file access found two files, two selectors, and one rendering bug that Savant did not report.
+There is no baseline. I never gave the same twelve questions to an agent with search tools on the same code, so I cannot say which findings it would have missed, what it would have cost to get them, or how long it would have taken. In places the review suggests the opposite: reviewers with a smaller context and file access found two files and one rendering bug that Savant did not report.
 
 Only 28 of the 117 findings were reviewed, and all 28 come from one pass, the one that looks for low-stakes problems. I do not know how the passes on security, state, and failure handling would hold up under the same review. The reviewers were models too, so the verdicts measure agreement between models, and I have not checked them by hand.
 
@@ -218,7 +222,7 @@ If you take one thing from this post, I would make it this: a prompt that holds 
 
 Four things tripped me up. At `max` effort, reasoning can use the entire output limit and return nothing, so lower the effort before raising the limit. The cache discount depends on requests following each other closely. Two samples of the same question mostly return different findings, so a single sample misses much of what a second one finds. And anything excluded from the bundle is invisible, which is easy to forget when the premise is that the model has read all the code in the codebase.
 
-Is it worth $3.51? For a list of 117 places to look in one of my own projects, including findings I was glad to have, yes. As evidence that a 4-million-token window beats an agent with search tools, no, because I did not run that comparison.
+Is it worth $3.50? For a list of 117 places to look in one of my own projects, including findings I was glad to have, yes. As evidence that a 4-million-token window beats an agent with search tools, no, because I did not run that comparison.
 
 If you have run the same questions through both a prompt that holds all the code in the codebase and an agent with search tools on the same code, I would like to know what you measured.
 

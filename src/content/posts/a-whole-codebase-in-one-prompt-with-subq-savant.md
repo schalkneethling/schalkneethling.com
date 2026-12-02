@@ -6,6 +6,7 @@ author: Schalk Neethling
 tags: [ ai, tooling ]
 standardSite:
   publish: true
+  documentAtUri: at://did:plc:brimpw7k46xczmr4pqst45df/site.standard.document/3n3pu7eibt22v
 ---
 
 If you use a coding agent, you have watched it search. It looks for a name, finds three files, reads part of each, and builds its answer from what it read. That works well when the evidence for an answer sits in one or two places. It works less well for a question such as "where in this entire codebase does the code deviate from its own rules and standards?" because the answer depends on every place in the codebase, and a codebase is often larger than the agent's context window. The agent cannot read all of it, so it has to choose what to read, and its answer leaves out whatever could not fit into the available context window.

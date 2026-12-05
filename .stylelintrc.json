@@ -1,0 +1,30 @@
+{
+  "extends": [
+    "stylelint-config-standard"
+  ],
+  "ignoreFiles": [
+    "coverage/**",
+    "dist/**",
+    "**/dist/**",
+    "**/dist-types/**",
+    "dist-web/**",
+    "node_modules/**",
+    ".claude/worktrees/**"
+  ],
+  "plugins": [
+    "stylelint-order",
+    "stylelint-plugin-use-baseline",
+    "@schalkneethling/stylelint-plugin-css-property-type-validator"
+  ],
+  "rules": {
+    "order/properties-alphabetical-order": true,
+    "plugin/use-baseline": [
+      true,
+      {
+        "available": "newly",
+        "severity": "warning"
+      }
+    ],
+    "css-property-type-validator/valid-property-types": true
+  }
+}

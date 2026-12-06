@@ -1,0 +1,3 @@
+# CLAUDE.md marks src/styles/minimalist/ as do not edit, so Stylelint neither reports
+# nor autofixes it.
+src/styles/minimalist/

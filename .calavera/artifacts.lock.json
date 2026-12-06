@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "artifacts": [
+    {
+      "id": "skill-frontend-engineering",
+      "type": "skill",
+      "package": "@schalkneethling/calavera-skill-frontend-engineering",
+      "version": "0.2.2",
+      "resolved": "https://registry.npmjs.org/@schalkneethling/calavera-skill-frontend-engineering/-/calavera-skill-frontend-engineering-0.2.2.tgz",
+      "integrity": "sha512-Mk06mmKcEFd95/GNNOyYpoOO90a8Vmn8pdobMt/W8qPPcj8gn50+C1NUan/8WthXGqImR7+LTuyPeN2HxQOSzA==",
+      "tag": "latest",
+      "manifestVersion": 1,
+      "destination": ".agents/skills/frontend-engineering",
+      "payloadHash": "151843e8029247b93439bea3de7f3fbe93a7f41e20764098f77e2b700b2b2fca"
+    },
+    {
+      "id": "skill-css-tokens",
+      "type": "skill",
+      "package": "@schalkneethling/calavera-skill-css-tokens",
+      "version": "0.2.1",
+      "resolved": "https://registry.npmjs.org/@schalkneethling/calavera-skill-css-tokens/-/calavera-skill-css-tokens-0.2.1.tgz",
+      "integrity": "sha512-EdSRm3BXJ/kZlnwmXIneNzS47NIA0Tlq9tr/eEBRTwtu2cqRQHtTYqA9d9zZp+FA5cZgVbv8+gkEmuaJ8q4+LA==",
+      "tag": "latest",
+      "manifestVersion": 1,
+      "destination": ".agents/skills/css-tokens",
+      "payloadHash": "ecafe186ce9e7169980ee6fcc0cee69b672a2b074cc1999076f752077d24a59d"
+    },
+    {
+      "id": "skill-frontend-testing",
+      "type": "skill",
+      "package": "@schalkneethling/calavera-skill-frontend-testing",
+      "version": "0.2.2",
+      "resolved": "https://registry.npmjs.org/@schalkneethling/calavera-skill-frontend-testing/-/calavera-skill-frontend-testing-0.2.2.tgz",
+      "integrity": "sha512-Rez1B5/MM0leoSBDy4dHiyAmJpSpHzr58usKwI/CZtjP50DBzdcH73Lal3UdUq0NlLXyiMSPsDdBkMoQ821ZmA==",
+      "tag": "latest",
+      "manifestVersion": 1,
+      "destination": ".agents/skills/frontend-testing",
+      "payloadHash": "4a2ea9c7c746447add68540380b403503247735e6b2511c6139bce86cd050a6a"
+    },
+    {
+      "id": "skill-frontend-security",
+      "type": "skill",
+      "package": "@schalkneethling/calavera-skill-frontend-security",
+      "version": "0.2.3",
+      "resolved": "https://registry.npmjs.org/@schalkneethling/calavera-skill-frontend-security/-/calavera-skill-frontend-security-0.2.3.tgz",
+      "integrity": "sha512-yYjKso8TfQvc9Xvq3KnYyTrBAAZ6Lm9oQPPv0CKzZ46fqExuy6IFxIBhiYVsjfPfh/viUjg8ktKszR+fApB/SQ==",
+      "tag": "latest",
+      "manifestVersion": 1,
+      "destination": ".agents/skills/frontend-security",
+      "payloadHash": "df6161dbd22f829f6bb1623c4c66aaf94fdadfa1a09c832a47b89265cce9ae3a"
+    },
+    {
+      "id": "skill-more-secure-dependabot-config",
+      "type": "skill",
+      "package": "@schalkneethling/calavera-skill-more-secure-dependabot-config",
+      "version": "0.2.2",
+      "resolved": "https://registry.npmjs.org/@schalkneethling/calavera-skill-more-secure-dependabot-config/-/calavera-skill-more-secure-dependabot-config-0.2.2.tgz",
+      "integrity": "sha512-9FD+7D5yxCVnlwvd7j6rzk80yXfSvOeCZEu36UJgMNx5C9cgZE+iiwfQwaThq59mXSa1T63us1IsXecWykcFJQ==",
+      "tag": "latest",
+      "manifestVersion": 1,
+      "destination": ".agents/skills/more-secure-dependabot-config",
+      "payloadHash": "056d408eb7c824fdc5eff4bad0ea14b76c31bfe6d1c2cd225ff9286f998a0050"
+    },
+    {
+      "id": "skill-code-review",
+      "type": "skill",
+      "package": "@schalkneethling/calavera-skill-code-review",
+      "version": "0.4.0",
+      "resolved": "https://registry.npmjs.org/@schalkneethling/calavera-skill-code-review/-/calavera-skill-code-review-0.4.0.tgz",
+      "integrity": "sha512-RtSBZ9jHMORGBNOBu0ajB1zLoUBah/ZK1V/S17Ouk/ZpvvzCAEy+sXwfAl8VzA3VmQDyjRQWHxOWMVX6hL4+XQ==",
+      "tag": "latest",
+      "manifestVersion": 1,
+      "destination": ".agents/skills/code-review",
+      "payloadHash": "be7ddd0fd219f109c629d11be3f2c523677e74b506222b28573d467ab48b1a24"
+    }
+  ]
+}

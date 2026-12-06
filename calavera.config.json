@@ -1,0 +1,46 @@
+{
+  "$schema": "https://calavera.schalkneethling.com/calavera.config.schema.json",
+  "version": 1,
+  "profile": "default",
+  "packageManager": "pnpm",
+  "integrations": [
+    "editorconfig",
+    "varlock",
+    "stylelint",
+    "stylelint-standard",
+    "stylelint-order",
+    "stylelint-baseline",
+    "css-property-type-validator"
+  ],
+  "scripts": {
+    "lint": true,
+    "lint:fix": true,
+    "quality": true
+  },
+  "ai": [
+    {
+      "id": "skill-frontend-engineering"
+    },
+    {
+      "id": "skill-css-tokens"
+    },
+    {
+      "id": "skill-frontend-testing"
+    },
+    {
+      "id": "skill-frontend-security"
+    },
+    {
+      "id": "skill-more-secure-dependabot-config"
+    },
+    {
+      "id": "skill-code-review"
+    }
+  ],
+  "integrationOptions": {
+    "stylelint-baseline": {
+      "available": "newly",
+      "severity": "warning"
+    }
+  }
+}

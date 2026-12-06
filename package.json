@@ -34,7 +34,7 @@
     "quality": "pnpm lint:styles && pnpm env:load"
   },
   "dependencies": {
-    "@astrojs/check": "^0.9.10",
+    "@astrojs/check": "^0.9.12",
     "@astrojs/mdx": "^8.1.6",
     "@astrojs/rss": "^4.0.19",
     "@atproto/common-web": "^0.5.20",

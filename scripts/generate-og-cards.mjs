@@ -5,7 +5,7 @@ import {
 } from "@schalkneethling/opengraph-cards-maker";
 
 const outputDir = path.resolve("public/og/posts");
-const background = path.resolve("src/assets/open-graph/post-card-template.png");
+const background = path.resolve("src/assets/open-graph/post-card-template-2026.webp");
 
 const cards = await createCardsFromContentFiles({
   contentDir: "src/content/posts",
@@ -16,7 +16,6 @@ const cards = await createCardsFromContentFiles({
     background: {
       src: background,
     },
-    contentAlign: "align-end",
     theme: {
       accent: "#89C2D9",
       foreground: "#F7FBFE",

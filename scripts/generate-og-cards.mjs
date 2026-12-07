@@ -17,7 +17,10 @@ const cards = await createCardsFromContentFiles({
       src: background,
     },
     theme: {
-      accent: "#89C2D9",
+      // The default template uses the accent only for the bar along the top
+      // edge and the status label. Post cards have no status, so a transparent
+      // accent removes the bar, which would otherwise cover the lights.
+      accent: "transparent",
       foreground: "#F7FBFE",
       muted: "#EAF7FC",
     },

@@ -1,0 +1,296 @@
+---
+title: "Property-Based UI Testing With Bombadil: Letting a Browser Look for Bugs"
+pubDate: 2026-12-07
+description: "What property-based testing is, how Bombadil applies it to a running web UI, and how it compares to Playwright, mutation testing, and fast-check."
+author: "Schalk Neethling"
+tags: ["testing", "javascript", "frontend-engineering-explained"]
+---
+
+import PostScreenshot from "../../components/PostScreenshot.astro";
+import inspectViolation from "../../assets/posts/property-based-ui-testing-with-bombadil/inspect-violation.png";
+
+If you write end-to-end tests with Playwright, you know the routine. You decide what a user will do, script those steps, and assert on the result. The test can only be as thorough as the scenarios you think of. I wanted to see what happens when a tool comes up with the scenarios instead, so I tried [Bombadil](https://antithesishq.github.io/bombadil/) on Calavera, my project setup tool, which has two small web apps.
+
+The first run used none of my own rules, only Bombadil's defaults. Thirty-two seconds in, it had found a bug in the Composer, the app that builds a Calavera recipe. Turn on the GitHub repository controls integration, leave the Repository field empty, and click Download. The page throws an uncaught `TypeError`, nothing downloads, and the only explanation is the error text in the recipe preview. None of the Composer's existing tests cover that sequence.
+
+This post explains what property-based testing is, how Bombadil applies it to a running web UI, and how it compares to Playwright, mutation testing, and fast-check. It ends with the mistakes made while setting it up, including a property that could never fail.
+
+> **Note**: A quick word on what I tested before going further. At my request, Claude Code installed Bombadil 0.8.1 (the current release as of December 6, 2026), wrote the specifications quoted in this post, and ran them. All runs were headless, on macOS on Apple silicon, against the production builds of the Composer and the Baseline Explorer served with `vite preview`. Bombadil drives Chrome, so nothing here says how Firefox or Safari behave. Bombadil's exploration is random, so a second run of the same specification takes different actions and can report different results.
+
+## Rules Instead of Examples
+
+So what is property-based testing? Most tests you and I write are example-based: one specific input, one expected output. Here is an example-based test for a sort function:
+
+```js
+// One input, one expected output, both chosen by me.
+assert.deepEqual(sortNumbers([3, 1, 2]), [1, 2, 3]);
+```
+
+The test passes, but it doesn't cover an empty array, an array with duplicates, or an array of negative numbers unless I write those too. A property-based test states a rule that holds for every input instead, and the tool generates the inputs:
+
+```js
+// For any array of numbers, the result is in ascending order
+// and has the same length as the input.
+for (const input of generatedArrays) {
+  const result = sortNumbers(input);
+  assert.equal(result.length, input.length);
+  assert.ok(result.every((value, index) => index === 0 || result[index - 1] <= value));
+}
+```
+
+The loop is a simplification. A real property-based testing library generates hundreds of arrays, leans toward the inputs that tend to break code (empty, a single item, duplicates, very large and very small numbers), and when one fails, it reduces the failing input to the smallest version that still fails. That reduction is called shrinking. You get a two-item array as the counterexample, not a 400-item one.
+
+The same idea works for a user interface, with two changes. The input is no longer a value: it is a sequence of user actions, such as clicks, typing, scrolling, and pressing the browser's back button. The rule is no longer about a return value: it is about every state the page passes through. One of the rules in the Composer's specification reads, in plain words: "the integration count in the recipe summary always matches the number of checked integration boxes". No single test scenario states that. It holds after every action, whatever the user did before.
+
+## How Bombadil Explores a Page
+
+Bombadil is an open-source tool from Antithesis, released under the MIT license. You install it from npm, and the package includes the binary for macOS on Apple silicon and for Linux:
+
+```bash
+npm install --save-dev @antithesishq/bombadil
+```
+
+Pointed at a URL, it opens Chrome and repeats one loop until a time limit runs out or a rule fails. It reads the state of the page, checks every property against that state, picks one action at random from the actions that are possible right now, performs it, and waits for the page to react: a navigation, a change to the DOM, or a timeout. Then it reads the state again.
+
+```mermaid
+---
+title: Bombadil checks every property after every action
+---
+flowchart LR
+    accTitle: Bombadil's exploration loop
+    accDescr: Four steps repeat in a loop. Read the state, where extract runs. Check properties, such as always and eventually. Take an action, picked at random with weights. Wait for the page, until the DOM changes or a timeout passes. Then the loop returns to reading the state, and repeats until the time limit. Bombadil then exits with code 0 if every property held, or code 2 if any property failed. If a property fails during the check and the exit on violation flag is set, Bombadil stops at once, writes the trace with screenshots, and exits with code 2.
+    read["Read the state<br>extract() runs"] --> check["Check properties<br>always, eventually"]
+    check --> act["Take an action<br>random, weighted"]
+    act --> wait["Wait for the page<br>DOM change, timeout"]
+    wait -- "repeat until the time limit, then exit<br>with code 0, or 2 if a property failed" --> read
+    check -- "a property fails, with<br>--exit-on-violation" --> stop["Stop and write the trace<br>exit code 2, with screenshots"]
+```
+
+The loop stops in one of two ways: the time limit runs out, or a property fails and `--exit-on-violation` is set. The exit code does not depend on which of the two happened. It is 0 when every property held and 2 when any property failed, even if the run kept going until the time limit.
+
+Without a specification, Bombadil checks four default properties: no uncaught exceptions, no unhandled promise rejections, no errors logged to the console, and no HTTP responses with a 4xx or 5xx status. Its default actions are clicks, typing into inputs, scrolling, the browser's back, forward, and reload, and waiting. It stays on the origin you give it (the scheme, host, and port) unless you allow more with `--allow-url`.
+
+```bash
+npx bombadil browser test --headless --time-limit 2m --exit-on-violation http://127.0.0.1:4173/
+```
+
+The first Composer run was this command without `--exit-on-violation`. To give a sense of scale, a separate two-minute run against the Baseline Explorer, the other app, took about 2,950 actions: 1,814 clicks, 967 scrolls, 171 reloads, and a few waits. That is more than anyone would script by hand. The [Bombadil manual](https://antithesishq.github.io/bombadil/) (version 0.8.1) describes the choice of action as random. It also instruments the page's JavaScript to track coverage, but it does not say that coverage steers which action comes next.
+
+When a property has failed, the run ends with exit code 2, and the trace file Bombadil writes has a screenshot of every state. `bombadil browser inspect <trace>` opens the trace in a browser, so you can step through the actions that led to the failure. A `--reproduce` flag replays a trace. The manual calls that replay best-effort, because a page that behaves differently on the second run cannot follow the same path.
+
+<PostScreenshot src={inspectViolation} alt="Bombadil's inspect view of the Composer run. The action list on the left shows actions 1650 to 1666, including a fillRepository action and two Type actions with long random Unicode strings. Action 1666, Click button on Download JSON at 01:11.902, is selected. The State Before panel shows the Composer's recipe section with the click target on the Download JSON button. The State After panel shows the same page unchanged, and below it, Violations (1): noUncaughtExceptions, with Uncaught Error: github-repository-controls.repository must use owner/name." />
+
+## Writing a Property
+
+The defaults find crashes. To find a page that is wrong without crashing, you write your own properties in a specification: a TypeScript or JavaScript module that Bombadil loads. Claude Code wrote the Composer's specification at my request. Here is the property from the previous section, as it appears there:
+
+```ts
+import { always } from "@antithesishq/bombadil";
+import { extract } from "@antithesishq/bombadil/browser";
+
+// 1. Runs in the browser on every state and returns plain JSON.
+const integrationCounts = extract((state) => {
+  const document = state.document;
+  const checked = document.querySelectorAll('input[name="integration"]:checked').length;
+  const chips = [...document.querySelectorAll("#recipe-summary li")].map(
+    (chip) => chip.textContent ?? "",
+  );
+  return {
+    checked,
+    summaryChip: chips.find((text) => /\bintegrations?\b/.test(text)) ?? null,
+  };
+});
+
+// 2. A rule over that value, checked after every action.
+export const summaryCountsCheckedIntegrations = always(() => {
+  const { checked, summaryChip } = integrationCounts.current;
+  return summaryChip !== null && summaryChip.startsWith(`${checked} integration`);
+});
+```
+
+The property has two parts. `extract` (comment 1) is a function that Bombadil runs inside the page each time it reads the state. It returns plain data, here the number of checked boxes and the text of the summary chip. `always` (comment 2) wraps a rule over that data, which Bombadil checks on every state. You read the latest extracted value through `.current`.
+
+`always` is one of a small set of operators for rules about time. `eventually(...)` says that something must become true at some point, and `.within(5, "seconds")` puts a deadline on it. The Baseline Explorer's specification uses that pair to say the header must show the bundled dataset within five seconds of any state, so a reload that leaves the placeholder dashes in the header fails. `next(...)` says something about the very next state. The manual describes these operators as a flavor of linear temporal logic, the formal name for this kind of statement about sequences of states.
+
+A specification can also add actions. Random typing almost never produces a valid repository name such as `my-org/my.repo`, so the Composer's specification adds an action that fills the Repository field with valid, invalid, and empty values:
+
+```ts
+import { weighted } from "@antithesishq/bombadil";
+import { actions, extract, registerCustomAction } from "@antithesishq/bombadil/browser";
+import { defaultActions } from "@antithesishq/bombadil/browser/defaults";
+
+const repositoryFieldShown = extract((state) => {
+  const field = state.document.querySelector("#repository-controls-repository");
+  return field instanceof HTMLInputElement && field.closest("[hidden]") === null;
+});
+
+const fillRepository = registerCustomAction(
+  "fillRepository",
+  async (document, _window, value: string) => {
+    const field = document.querySelector("#repository-controls-repository");
+    if (!(field instanceof HTMLInputElement) || field.closest("[hidden]")) return;
+    field.value = value;
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+    field.dispatchEvent(new Event("change", { bubbles: true }));
+  },
+);
+
+const repositoryValues = actions(() =>
+  ["", "  ", "owner", "owner/", "/name", "owner/name", "my-org/my.repo", "a/b/c"].map((value) =>
+    fillRepository(value),
+  ),
+).when(() => repositoryFieldShown.current);
+
+// Nine parts default actions to one part repository values.
+export const composerActions = weighted([
+  [9, defaultActions],
+  [1, repositoryValues],
+]);
+```
+
+These eight values are not the only text that reaches the field. Bombadil's default typing action still types into whichever input has focus, and in the Composer runs it typed long random Unicode strings with emoji and zero-width characters. The fixed list adds the boundary cases, such as `owner/` and `a/b/c`, that random text almost never produces.
+
+`.when()` offers the action only while the field is visible, so Bombadil does not spend actions on a hidden input. `weighted` sets how often each kind of action is picked. With the first version of this specification, which did not yet limit the action to a visible field, a two-minute run reached the Download bug seven times, compared with twice for the defaults alone. Both numbers come from single runs, so take the difference as a direction, not a measurement.
+
+The weights are relative. Before each action, Bombadil picks from the default actions about nine times in ten and from the repository values about one time in ten. Typing is only one of the default actions, next to clicks, scrolling, back, forward, reload, and waiting, and it types into whichever input has focus. So the fixed values reach the Repository field far more often than random text does. In the two-minute run with the first version of the specification, `fillRepository` ran 260 times, while typing ran 34 times across every input on the page.
+
+A second custom action goes into the same `weighted` array. Each step takes exactly one action, so a new entry takes its share from the others rather than adding to them: `[9, defaultActions]`, `[1, repositoryValues]`, and `[1, otherValues]` give the default actions nine steps in eleven. The exception is `.when()`. While its condition is false, that entry offers nothing, and the other entries take its steps. That is why a 90-second run with `.when()` reached the field 46 times, about 3 percent of its actions, rather than 10 percent.
+
+## Bombadil and Playwright
+
+If both tools drive a browser, do you need both? The difference is who writes the scenario. In a Playwright test, you write the steps and the expected result:
+
+```js
+// I choose the steps.
+await page.getByLabel("GitHub repository controls").check();
+await page.getByLabel("Repository (owner/name)").fill("owner");
+await page.getByRole("button", { name: "Download" }).click();
+// I choose the expected result: the message is attached to the field.
+// Until the bug is fixed, this line fails.
+await expect(page.getByLabel("Repository (owner/name)")).toHaveAccessibleDescription(
+  /must use owner\/name format/,
+);
+```
+
+In Bombadil, you write the rule, and Bombadil writes the steps. Playwright confirms the paths you thought of, and Bombadil looks for the paths you did not think of. The Download bug is an example of the second kind: the Composer already had Playwright tests, and none of them clicks Download with repository controls turned on.
+
+|                            | Playwright                     | Bombadil                                        |
+| -------------------------- | ------------------------------ | ----------------------------------------------- |
+| Who writes the steps       | You                            | Bombadil, at random, from the actions you allow |
+| What a test checks         | The result of one scenario     | A rule on every state of every scenario         |
+| Same result every run      | Yes, if the test is not flaky  | No: each run explores a different path          |
+| Browsers                   | Chromium, Firefox, and WebKit  | Chrome                                          |
+| Best place in the workflow | Every pull request             | A time-boxed or scheduled run                   |
+
+The two tools work best together. When Bombadil finds a failing path, the trace shows the actions that led to it. You turn that path into a Playwright test, so the bug stays fixed on every pull request. That is the plan for the Download bug: the issue that tracks the fix asks for a Playwright test of both buttons with an empty and an `owner`-only repository value.
+
+Because each run is different, Bombadil is not part of the checks that run on every pull request in Calavera. A check that passes on one run and fails on the next for the same code teaches people to ignore it. A scheduled job, or one you start by hand before a release, fits better.
+
+## Not Mutation Testing for the UI
+
+When I first read about Bombadil, it sounded to me like mutation testing for the UI. Both make many small changes and report the ones that break something. The difference is what they change, and so what they test.
+
+Mutation testing, which Calavera already uses through [Stryker](https://stryker-mutator.io/), changes your code. It flips a `>` to `>=`, removes a condition, or replaces a string with an empty one, then runs your tests against each changed version. If the tests still pass, the change "survived", which means no test notices that the code is different. Mutation testing checks your tests.
+
+Property-based testing changes the inputs and leaves the code alone. Bombadil never modifies the Composer. It acts as a very persistent user and checks whether the code keeps its rules. Property-based testing checks your code.
+
+|                 | Mutation testing (Stryker)           | Property-based testing (Bombadil, fast-check) |
+| --------------- | ------------------------------------ | --------------------------------------------- |
+| What it changes | The source code                      | The inputs: values or user actions            |
+| What it runs    | Your existing tests, once per change | Your properties, once per generated input     |
+| A failure means | A test is missing or too weak        | The code breaks a rule                        |
+| What it checks  | The tests                            | The code                                      |
+
+The two work together too. While adding the Bombadil runner, Claude Code ran Stryker on its argument parsing. Five of those changes survived. Four of them showed missing tests, which Claude Code then added. The fifth removed a check that a later check already covers, so it could not change the result.
+
+## Bombadil and fast-check
+
+If you have used [fast-check](https://fast-check.dev/), a property-based testing library for JavaScript and TypeScript, you might wonder whether Bombadil does the same thing. It is the same idea applied at a different level. fast-check runs inside your unit tests and generates values for a function. Here is the sort property from earlier, written with fast-check:
+
+```js
+import fc from "fast-check";
+
+fc.assert(
+  fc.property(fc.array(fc.integer()), (input) => {
+    const result = sortNumbers(input);
+    return (
+      result.length === input.length &&
+      result.every((value, index) => index === 0 || result[index - 1] <= value)
+    );
+  }),
+);
+```
+
+`fc.array(fc.integer())` is an arbitrary: fast-check's name for a generator of values paired with a way to shrink them. When the property returns `false`, `fc.assert` throws with the smallest failing array it could find.
+
+Bombadil drives a real browser instead. Its inputs are sequences of user actions, and its rules are about how the page changes over time, which is what `always`, `eventually`, and `.within()` express. Shrinking is where fast-check is further along: Bombadil 0.8.1 has a `bombadil browser shrink` command, but the manual marks it as experimental.
+
+|                 | fast-check                                | Bombadil                           |
+| --------------- | ----------------------------------------- | ---------------------------------- |
+| Runs            | Inside a unit test runner                 | Against a running page in Chrome   |
+| Generates       | Values: numbers, strings, objects, arrays | Sequences of user actions          |
+| Rules are about | A function's result                       | Every state of the page, over time |
+| Shrinking       | Built in                                  | Experimental                       |
+
+The two meet at one point. fast-check's [model-based testing](https://fast-check.dev/docs/advanced/model-based-testing/) (page last updated October 4, 2026) generates sequences of commands with `fc.commands` and runs them with `fc.modelRun` or `fc.asyncModelRun`. That is the same "sequence of actions" input that Bombadil uses. The fast-check documentation does not cover driving a browser this way, so you would connect it to Playwright yourself, and that connection is the work Bombadil already does.
+
+For Calavera, I see them as complements. fast-check suits projects with logic-heavy code, such as a parser or a validator. Bombadil suits projects with a user interface.
+
+## What Tripped Us Up
+
+Claude Code made these mistakes while setting up the specifications, and a separate review agent caught the third one. They are worth knowing because each one is easy to repeat.
+
+### A Specification Needs at Least One Action
+
+To check that the properties were reading the page at all, Claude Code wrote a small specification with three rules that were false on purpose: the sticky bar is empty, the summary has no integration chip, and the page has no tabs. The Composer's sticky bar always shows a pack count, the summary always has an integration chip, and the page has three tabs, so all three rules should fail in the first state.
+
+It exported the rules and nothing else, and Bombadil refused to start with `Error: specification exports no action generators`. A specification that only adds properties must still export actions, even if they are just the defaults. The line goes in the specification file itself, the TypeScript or JavaScript module whose path you pass to Bombadil on the command line, next to the exported properties. Bombadil has no separate configuration file:
+
+```ts
+export { defaultActions } from "@antithesishq/bombadil/browser/defaults";
+```
+
+### One Failing Rule Reports Every State
+
+With the defaults added, that same check ran for 15 seconds and reported 789 violations. Without `--exit-on-violation`, Bombadil keeps exploring after a rule fails, and a rule that is false on every state is reported on every state. The flag stops the run at the first failure, which is what you want in a script or in continuous integration (CI).
+
+### A Property That Could Never Fail
+
+The deliberately false rules did their job for the Composer: all three failed on the first state, which showed that its properties read real data from the page. That check did not cover the Baseline Explorer, and one of its properties could never fail.
+
+The property said the header must show the dataset's feature count and version, and it checked that the text was not empty. The page's HTML ships an em dash as a placeholder in both fields, so the text was never empty, even before the script ran. The review agent found it by reading the property next to the HTML. The fixed version checks for the real values, a number and `web-features` followed by a version:
+
+```ts
+export const datasetHeaderLoads = always(
+  eventually(
+    () =>
+      /^\d/.test(header.current.featureCount) &&
+      header.current.datasetVersion.startsWith("web-features "),
+  ).within(5, "seconds"),
+);
+```
+
+If you write properties, test each one by breaking it on purpose: invert the rule, or point it at a page where it should fail, and confirm that it does. A property that passes from the first state is not evidence of anything.
+
+### A Reproduce Command Names Its Port
+
+The runner script serves each app on a port the operating system picks, so that two checkouts can run at once. At the end of a run, Bombadil prints a `--reproduce` command that includes the URL, and therefore that port. To replay a trace, serve the same build on the same port first.
+
+## Wrapping Up
+
+If you take one thing from this post, make it this: you write a rule that must hold after every action, and Bombadil decides which clicks, keystrokes, and navigation to try to break it. Playwright tests the scenarios you considered. Bombadil looks for the ones you did not, and its default properties alone found a real bug in an app that already had a test suite.
+
+The traps were all about trusting the setup too early. A specification needs an action generator. A failing rule repeats on every state unless the run stops at the first failure. And a property that passes from the first state may not be checking anything, so break each one on purpose before you rely on it.
+
+Is it ready? As of December 6, 2026, Bombadil is at version 0.8.1. It drives Chrome only, ships binaries for macOS on Apple silicon and for Linux, but not for macOS on Intel, and marks shrinking as experimental. Because every run takes a different path, I would not put it in the checks that run on every pull request. As a scheduled job, or a run before a release, it found a real bug in its first two minutes. The configuration from this post is in [pull request #1488](https://github.com/schalkneethling/create-project-calavera/pull/1488), and the Download bug is [issue #1487](https://github.com/schalkneethling/create-project-calavera/issues/1487). Next, I want to offer Bombadil as an option in Calavera, so new or existing projects can add it easily.
+
+If you have run Bombadil against a larger app, or connected fast-check's model-based testing to Playwright, I would like to hear how it went.
+
+**How this work was done:** I build and write in collaboration with AI, mostly Claude Code. So the work described and the post itself were made through this collaboration. I hope you find both the work and the words meaningful, or at least useful. Thank you.
+
+## Further Reading
+
+- [The Bombadil manual](https://antithesishq.github.io/bombadil/): installation, the specification language, the command-line options, and the default properties. The version in this post is 0.8.1.
+- [Bombadil on GitHub](https://github.com/antithesishq/bombadil): the source code and the releases.
+- [fast-check's model-based testing guide](https://fast-check.dev/docs/advanced/model-based-testing/): how to generate sequences of commands, the closest fast-check comes to what Bombadil does.
+- [Stryker](https://stryker-mutator.io/): the mutation testing framework mentioned in the comparison above.

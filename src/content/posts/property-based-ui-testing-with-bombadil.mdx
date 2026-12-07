@@ -11,7 +11,7 @@ import inspectViolation from "../../assets/posts/property-based-ui-testing-with-
 
 If you write end-to-end tests with Playwright, you know the routine. You decide what a user will do, script those steps, and assert on the result. The test can only be as thorough as the scenarios you think of. I wanted to see what happens when a tool comes up with the scenarios instead, so I tried [Bombadil](https://antithesishq.github.io/bombadil/) on Calavera, my project setup tool, which has two small web apps.
 
-The first run used none of my own rules, only Bombadil's defaults. Thirty-two seconds in, it had found a bug in the Composer, the app that builds a Calavera recipe. Turn on the GitHub repository controls integration, leave the Repository field empty, and click Download. The page throws an uncaught `TypeError`, nothing downloads, and nothing on the page says why. None of the Composer's existing tests cover that sequence.
+The first run used none of my own rules, only Bombadil's defaults. Thirty-two seconds in, it had found a bug in the Composer, the app that builds a Calavera recipe. Turn on the GitHub repository controls integration, leave the Repository field empty, and click Download. The page throws an uncaught `TypeError`, nothing downloads, and the only explanation is the error text in the recipe preview. None of the Composer's existing tests cover that sequence.
 
 This post explains what property-based testing is, how Bombadil applies it to a running web UI, and how it compares to Playwright, mutation testing, and fast-check. It ends with the mistakes made while setting it up, including a property that could never fail.
 
@@ -58,15 +58,15 @@ title: Bombadil checks every property after every action
 ---
 flowchart LR
     accTitle: Bombadil's exploration loop
-    accDescr: Four steps repeat in a loop. Read the state, where extract runs. Check properties, such as always and eventually. Take an action, picked at random with weights. Wait for the page, until the DOM changes or a timeout passes. Then the loop returns to reading the state, and repeats until the time limit, when Bombadil exits with code 0. If a property fails during the check, Bombadil stops and writes the trace, exiting with code 2 and saving screenshots.
+    accDescr: Four steps repeat in a loop. Read the state, where extract runs. Check properties, such as always and eventually. Take an action, picked at random with weights. Wait for the page, until the DOM changes or a timeout passes. Then the loop returns to reading the state, and repeats until the time limit. Bombadil then exits with code 0 if every property held, or code 2 if any property failed. If a property fails during the check and the exit on violation flag is set, Bombadil stops at once, writes the trace with screenshots, and exits with code 2.
     read["Read the state<br>extract() runs"] --> check["Check properties<br>always, eventually"]
     check --> act["Take an action<br>random, weighted"]
     act --> wait["Wait for the page<br>DOM change, timeout"]
-    wait -- "repeat until the time limit,<br>then exit with code 0" --> read
-    check -- "a property fails" --> stop["Stop and write the trace<br>exit code 2, with screenshots"]
+    wait -- "repeat until the time limit, then exit<br>with code 0, or 2 if a property failed" --> read
+    check -- "a property fails, with<br>--exit-on-violation" --> stop["Stop and write the trace<br>exit code 2, with screenshots"]
 ```
 
-The loop stops in one of two ways: the time limit runs out (exit code 0), or a property fails and `--exit-on-violation` is set (exit code 2).
+The loop stops in one of two ways: the time limit runs out, or a property fails and `--exit-on-violation` is set. The exit code does not depend on which of the two happened. It is 0 when every property held and 2 when any property failed, even if the run kept going until the time limit.
 
 Without a specification, Bombadil checks four default properties: no uncaught exceptions, no unhandled promise rejections, no errors logged to the console, and no HTTP responses with a 4xx or 5xx status. Its default actions are clicks, typing into inputs, scrolling, the browser's back, forward, and reload, and waiting. It stays on the origin you give it (the scheme, host, and port) unless you allow more with `--allow-url`.
 
@@ -74,9 +74,9 @@ Without a specification, Bombadil checks four default properties: no uncaught ex
 npx bombadil browser test --headless --time-limit 2m --exit-on-violation http://127.0.0.1:4173/
 ```
 
-The first Composer run was this command without `--exit-on-violation`. In two minutes against the Baseline Explorer, the other app, Bombadil took about 2,950 actions: 1,814 clicks, 967 scrolls, 171 reloads, and a few waits. That is more than anyone would script by hand. The [Bombadil manual](https://antithesishq.github.io/bombadil/) (version 0.8.1) describes the choice of action as random. It also instruments the page's JavaScript to track coverage, but it does not say that coverage steers which action comes next.
+The first Composer run was this command without `--exit-on-violation`. To give a sense of scale, a separate two-minute run against the Baseline Explorer, the other app, took about 2,950 actions: 1,814 clicks, 967 scrolls, 171 reloads, and a few waits. That is more than anyone would script by hand. The [Bombadil manual](https://antithesishq.github.io/bombadil/) (version 0.8.1) describes the choice of action as random. It also instruments the page's JavaScript to track coverage, but it does not say that coverage steers which action comes next.
 
-When a property fails, Bombadil exits with code 2 and writes a trace file with a screenshot of every state. `bombadil browser inspect <trace>` opens the trace in a browser, so you can step through the actions that led to the failure. A `--reproduce` flag replays a trace. The manual calls that replay best-effort, because a page that behaves differently on the second run cannot follow the same path.
+When a property has failed, the run ends with exit code 2, and the trace file Bombadil writes has a screenshot of every state. `bombadil browser inspect <trace>` opens the trace in a browser, so you can step through the actions that led to the failure. A `--reproduce` flag replays a trace. The manual calls that replay best-effort, because a page that behaves differently on the second run cannot follow the same path.
 
 <PostScreenshot src={inspectViolation} alt="Bombadil's inspect view of the Composer run. The action list on the left shows actions 1650 to 1666, including a fillRepository action and two Type actions with long random Unicode strings. Action 1666, Click button on Download JSON at 01:11.902, is selected. The State Before panel shows the Composer's recipe section with the click target on the Download JSON button. The State After panel shows the same page unchanged, and below it, Violations (1): noUncaughtExceptions, with Uncaught Error: github-repository-controls.repository must use owner/name." />
 
@@ -115,6 +115,15 @@ The property has two parts. `extract` (comment 1) is a function that Bombadil ru
 A specification can also add actions. Random typing almost never produces a valid repository name such as `my-org/my.repo`, so the Composer's specification adds an action that fills the Repository field with valid, invalid, and empty values:
 
 ```ts
+import { weighted } from "@antithesishq/bombadil";
+import { actions, extract, registerCustomAction } from "@antithesishq/bombadil/browser";
+import { defaultActions } from "@antithesishq/bombadil/browser/defaults";
+
+const repositoryFieldShown = extract((state) => {
+  const field = state.document.querySelector("#repository-controls-repository");
+  return field instanceof HTMLInputElement && field.closest("[hidden]") === null;
+});
+
 const fillRepository = registerCustomAction(
   "fillRepository",
   async (document, _window, value: string) => {
@@ -156,8 +165,11 @@ If both tools drive a browser, do you need both? The difference is who writes th
 await page.getByLabel("GitHub repository controls").check();
 await page.getByLabel("Repository (owner/name)").fill("owner");
 await page.getByRole("button", { name: "Download" }).click();
-// I choose the expected result. Until the bug is fixed, this line fails.
-await expect(page.getByText("must use owner/name format")).toBeVisible();
+// I choose the expected result: the message is attached to the field.
+// Until the bug is fixed, this line fails.
+await expect(page.getByLabel("Repository (owner/name)")).toHaveAccessibleDescription(
+  /must use owner\/name format/,
+);
 ```
 
 In Bombadil, you write the rule, and Bombadil writes the steps. Playwright confirms the paths you thought of, and Bombadil looks for the paths you did not think of. The Download bug is an example of the second kind: the Composer already had Playwright tests, and none of them clicks Download with repository controls turned on.

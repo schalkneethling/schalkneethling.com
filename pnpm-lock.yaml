@@ -30,8 +30,8 @@ importers:
         specifier: ^0.7.9
         version: 0.7.9
       '@lucide/astro':
-        specifier: ^1.59.0
-        version: 1.59.0(astro@7.4.7(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))
+        specifier: ^1.87.0
+        version: 1.87.0(astro@7.4.7(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))
       '@schalkneethling/bcd-embed':
         specifier: 0.1.0-beta.0
         version: 0.1.0-beta.0
@@ -951,8 +951,8 @@ packages:
   '@lit/task@1.0.3':
     resolution: {integrity: sha512-1gJGJl8WON+2j0y9xfcD+XsS1rvcy3XDgsIhcdUW++yTR8ESjZW6o7dn8M8a4SZM8NnJe6ynS2cKWwsbfLOurg==}
 
-  '@lucide/astro@1.59.0':
-    resolution: {integrity: sha512-vIRK8jLnCEsWuUbtj6xh+U75P4NAiwMhediygpNz4tdQVmjmZqd/oTgrP5F2Va3EoKCnhVvel/ssm66SUgCa1A==}
+  '@lucide/astro@1.87.0':
+    resolution: {integrity: sha512-taiw3ZL5uugYLcjlv112ei+bJ8h7NHJf5A0gR8x9j5i06Ts8so1DoTCGpWbsLIps5w9bM+WSKLjHudTYmGzzPw==}
     peerDependencies:
       astro: ^4 || ^5 || ^6 || ^7
 
@@ -4037,7 +4037,7 @@ snapshots:
     dependencies:
       '@lit/reactive-element': 2.1.2
 
-  '@lucide/astro@1.59.0(astro@7.4.7(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))':
+  '@lucide/astro@1.87.0(astro@7.4.7(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))':
     dependencies:
       astro: 7.4.7(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)
 

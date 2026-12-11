@@ -16,6 +16,7 @@ export default defineConfig({
         createPeekPlugin({
           siteUrl: SITE_URL,
           postsDirectory: "src/content/posts",
+          cachePath: "src/data/peek-cache/links.json",
         }),
       ],
     }),

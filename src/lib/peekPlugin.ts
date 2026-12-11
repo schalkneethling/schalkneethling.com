@@ -1,6 +1,8 @@
 import path from "node:path";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
+import { EMPTY_PEEK_CACHE, parsePeekCache, type PeekCache } from "./peekCache.ts";
 import { fingerprint, loadPostSummaries, type PostSummaries } from "./peekPostSummaries.ts";
 import { PEEK_CARD_ID, peekDataKey, type PeekPreview, type PeekPreviews } from "./peekPreview.ts";
 
@@ -12,11 +14,15 @@ export type PeekSources = {
   /** The production address of the site, such as `https://schalkneethling.com/`. */
   readonly siteUrl: string;
   readonly posts: PostSummaries;
+  /** The cached metadata of the external pages that posts link to. */
+  readonly cache: PeekCache;
 };
 
 export type PeekPluginOptions = {
   readonly siteUrl: string;
   readonly postsDirectory: string;
+  /** The cache file written by `pnpm refresh:peek`. A missing file means no external previews. */
+  readonly cachePath: string;
   readonly now?: Date;
 };
 
@@ -40,6 +46,46 @@ type HtmlAnchor = {
 type JsxAnchor = {
   readonly attributes: readonly { readonly type: string; readonly name?: string; readonly value?: unknown }[];
 };
+
+function withoutWww(hostname: string) {
+  return hostname.replace(/^www\./u, "");
+}
+
+/**
+ * Builds the preview of an external page from its cache entry. A page has a
+ * preview only when it loaded on the last check and has a title. A page that
+ * does not name its site is labelled with its host name, so the card always
+ * says where the link leads.
+ */
+function externalPreview(url: URL, key: string, cache: PeekCache): PeekPreview | undefined {
+  const entry = cache.links[key];
+  const hasPreview = entry?.status === "ok" && entry.title !== undefined;
+
+  if (!hasPreview) {
+    return undefined;
+  }
+
+  return {
+    title: entry.title,
+    ...(entry.description && { description: entry.description }),
+    siteName: entry.siteName ?? withoutWww(url.hostname),
+  };
+}
+
+/** Reads the cache file, treating a missing file as an empty cache. */
+export function loadPeekCache(cachePath: string): PeekCache {
+  try {
+    return parsePeekCache(readFileSync(cachePath, "utf8"));
+  } catch (error) {
+    const isMissingFile = error instanceof Error && "code" in error && error.code === "ENOENT";
+
+    if (isMissingFile) {
+      return EMPTY_PEEK_CACHE;
+    }
+
+    throw error;
+  }
+}
 
 /**
  * Finds the preview for a link, or returns `undefined` when the link has none.
@@ -74,8 +120,14 @@ export function resolvePreview(
   const isSiteLink = url.origin === site.origin;
   const pointsAtItsOwnPost = isSiteLink && key === postPath;
 
-  if (!isSiteLink || pointsAtItsOwnPost) {
+  if (pointsAtItsOwnPost) {
     return undefined;
+  }
+
+  if (!isSiteLink) {
+    const preview = externalPreview(url, key, sources.cache);
+
+    return preview ? { key, preview } : undefined;
   }
 
   const post = sources.posts.get(key);
@@ -103,8 +155,12 @@ export function resolvePreview(
  * data changes the configuration and clears the cache. In `astro dev` the
  * fingerprint is computed once, when the server starts.
  */
-export function createPeekPlugin({ siteUrl, postsDirectory, now }: PeekPluginOptions) {
-  const sources: PeekSources = { siteUrl, posts: loadPostSummaries(postsDirectory, now) };
+export function createPeekPlugin({ siteUrl, postsDirectory, cachePath, now }: PeekPluginOptions) {
+  const sources: PeekSources = {
+    siteUrl,
+    posts: loadPostSummaries(postsDirectory, now),
+    cache: loadPeekCache(cachePath),
+  };
   const postsRoot = path.resolve(postsDirectory);
 
   function postPathOf(fileURL: URL | undefined) {
@@ -153,7 +209,7 @@ export function createPeekPlugin({ siteUrl, postsDirectory, now }: PeekPluginOpt
   }
 
   return {
-    name: `peek:${fingerprint(sources.siteUrl, sources.posts)}`,
+    name: `peek:${fingerprint(sources.siteUrl, sources.posts, sources.cache.links)}`,
     element: {
       filter: ["a"],
       visit(node: HtmlAnchor, ctx: PluginContext) {

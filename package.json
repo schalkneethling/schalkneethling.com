@@ -21,6 +21,7 @@
     "standard-site:sync": "pnpm standard-site:lexicons:build && varlock run -- node scripts/sync-standard-site-records.ts",
     "standard-site:validate": "pnpm run build && node scripts/validate-standard-site-build.ts",
     "refresh:project-docs": "node scripts/refresh-project-doc-cache.mjs",
+    "refresh:peek": "node scripts/refresh-peek-cache.ts",
     "preview": "astro preview",
     "astro": "astro",
     "typecheck": "astro check",

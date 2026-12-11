@@ -21,6 +21,9 @@ pnpm refresh:peek
 The refresh is not part of the build. It requests every external link in
 `src/content/posts`, so a full run takes a few minutes.
 
+`refreshedAt` in `links.json` is the time of the last refresh that changed an
+entry. A refresh that changes nothing does not rewrite the file.
+
 ## What a refresh does to an entry
 
 Each link gets one of four results, stored as the entry's `status`:

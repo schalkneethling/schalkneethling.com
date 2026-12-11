@@ -436,7 +436,13 @@ export async function refreshPeekCache({
     removed: await removeUnusedImages(links, imagesDirectory, dryRun),
   };
 
-  if (!dryRun) {
+  // A refresh that changes no entry leaves the file alone, so the scheduled
+  // workflow does not open a pull request that only moves the timestamp.
+  const withoutTimestamp = (entries: PeekCache["links"]) =>
+    serializePeekCache({ refreshedAt: "", links: entries });
+  const entriesChanged = withoutTimestamp(links) !== withoutTimestamp(previousCache.links);
+
+  if (!dryRun && entriesChanged) {
     await mkdir(path.dirname(cachePath), { recursive: true });
     await writeFile(cachePath, serializePeekCache({ refreshedAt: now.toISOString(), links }));
   }

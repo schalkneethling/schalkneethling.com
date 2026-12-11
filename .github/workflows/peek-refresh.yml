@@ -1,0 +1,74 @@
+name: Refresh Peek cache
+
+on:
+  schedule:
+    # 04:17 UTC on the first day of each month.
+    - cron: "17 4 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: peek-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    name: Refresh link previews and open a pull request
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      # persist-credentials is off so the refresh step, which downloads and
+      # parses pages and images from other sites, runs without a token on
+      # disk. Only the last step receives the token.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.16.0
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Refresh the cache
+        run: pnpm refresh:peek --report "$RUNNER_TEMP/peek-report.md"
+
+      - name: Add the report to the run summary
+        run: cat "$RUNNER_TEMP/peek-report.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open a pull request when the cache changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # The run number keeps the branch name unique, so a second run on
+          # the same day never has to overwrite the first run's branch.
+          BRANCH: peek-refresh/${{ github.run_number }}
+        run: |
+          git add --all src/data/peek-cache/links.json public/peek-images
+
+          if git diff --cached --quiet; then
+            echo "The cache did not change. No pull request is needed."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --create "$BRANCH"
+          git commit --message "data: refresh the Peek cache"
+          gh auth setup-git
+          git push origin "$BRANCH"
+
+          gh pr create \
+            --base main \
+            --head "$BRANCH" \
+            --title "data: refresh the Peek cache" \
+            --body-file "$RUNNER_TEMP/peek-report.md"

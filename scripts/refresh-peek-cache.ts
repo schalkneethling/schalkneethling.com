@@ -7,6 +7,7 @@ import {
   EMPTY_PEEK_CACHE,
   classifyLinkCheck,
   deadLinkReason,
+  keptLinkReason,
   formatRefreshReport,
   parsePeekCache,
   resolveCacheEntry,
@@ -234,6 +235,7 @@ export async function refreshPeekCache({
 
   const counts: Record<PeekLinkStatus, number> = { ok: 0, dead: 0, blocked: 0, unreachable: 0 };
   const deadLinks: DeadLink[] = [];
+  const keptLinks: DeadLink[] = [];
   const links: Record<string, PeekCacheEntry> = {};
 
   // Iterating the links found in posts, not the previous cache, drops the
@@ -254,12 +256,15 @@ export async function refreshPeekCache({
     counts[status] += 1;
     links[link] = resolveCacheEntry(previous, check);
 
+    const posts = postsByLink.get(link) ?? [];
+    const keptPreviousPreview = status !== "ok" && links[link]?.status === "ok";
+
     if (status === "dead") {
-      deadLinks.push({
-        url: link,
-        reason: deadLinkReason(check),
-        posts: postsByLink.get(link) ?? [],
-      });
+      deadLinks.push({ url: link, reason: deadLinkReason(check), posts });
+    }
+
+    if (keptPreviousPreview) {
+      keptLinks.push({ url: link, reason: keptLinkReason(check), posts });
     }
   }
 
@@ -273,6 +278,7 @@ export async function refreshPeekCache({
     checked: checks.length,
     counts,
     deadLinks: deadLinks.sort((a, b) => a.url.localeCompare(b.url)),
+    keptLinks: keptLinks.sort((a, b) => a.url.localeCompare(b.url)),
   };
 }
 

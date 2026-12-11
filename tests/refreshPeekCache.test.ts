@@ -102,6 +102,7 @@ describe("refreshPeekCache", () => {
           posts: ["one.md"],
         },
       ],
+      keptLinks: [],
     });
     expect(parsePeekCache(await readFile(cachePath, "utf8"))).toEqual({
       refreshedAt: NOW.toISOString(),
@@ -132,13 +133,17 @@ describe("refreshPeekCache", () => {
       }),
     );
 
-    await refreshPeekCache({
+    const summary = await refreshPeekCache({
       postsDirectory,
       cachePath,
       fetch: fakeFetch({ "https://flaky.dev/": { errorCode: "ETIMEDOUT" } }),
       now: NOW,
       delayMs: 0,
     });
+
+    expect(summary.keptLinks).toEqual([
+      { url: "https://flaky.dev/", reason: "No response", posts: ["one.md"] },
+    ]);
 
     expect(parsePeekCache(await readFile(cachePath, "utf8")).links).toEqual({
       "https://flaky.dev/": { status: "ok", httpStatus: 200, title: "Flaky" },

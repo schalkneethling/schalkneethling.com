@@ -31,6 +31,9 @@ Each link gets one of four results, stored as the entry's `status`:
 | `blocked` | The server answered but refused or failed, for example HTTP 403. | A previous `ok` entry is kept. |
 | `unreachable` | No response arrived, for example a timeout. | A previous `ok` entry is kept. |
 
+The report lists each link that kept a previous `ok` entry this way. A link
+that is listed there month after month is probably broken.
+
 The entry of a link that no post contains any more is removed.
 
 The titles and descriptions come from third parties. Render them as text, never

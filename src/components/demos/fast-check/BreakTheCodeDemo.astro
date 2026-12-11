@@ -177,6 +177,7 @@ const slashGenerators = Object.entries(SLASH_GENERATORS);
 
   .results :global(.result-detail) {
     color: var(--demo-text-muted);
+    font-size: inherit;
     margin: 0;
     overflow-wrap: anywhere;
   }
@@ -256,7 +257,7 @@ const slashGenerators = Object.entries(SLASH_GENERATORS);
     const shrunk = result.shrinkSteps.at(-1) ?? "";
     const detail = element("p", "result-detail");
     detail.append(
-      `Failed after ${result.numRuns} of 100 values. Shrunk ${result.numShrinks} time(s) to `,
+      `Failed on generated value ${result.numRuns} of 100. Shrunk ${result.numShrinks} time(s) to `,
       element("code", undefined, showValue(shrunk)),
       ".",
     );

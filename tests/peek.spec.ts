@@ -1,0 +1,130 @@
+import { expect, test } from "@playwright/test";
+
+/**
+ * A post that links to two other posts on this site. "Part 1" is its first
+ * link with a preview.
+ */
+const POST_PATH = "/posts/part-2-organising-reference-materials-for-ai-agent-sessions/";
+const LINKED_POST_TITLE = "Part 1: Structuring Feature Specifications for AI Agents";
+
+test.beforeEach(async ({ page }) => {
+  await page.goto(POST_PATH);
+
+  // Peek is built on the interestfor attribute. If this browser lacks it the
+  // tests below cannot say anything, so fail loudly instead of passing vacuously.
+  const supportsInterest = await page.evaluate(
+    () => "interestForElement" in HTMLAnchorElement.prototype,
+  );
+
+  expect(supportsInterest, "this browser must support the interestfor attribute").toBe(true);
+});
+
+test("hovering a link with a preview opens the card with that page's details", async ({ page }) => {
+  const link = page.getByRole("link", { exact: true, name: "Part 1" });
+  const card = page.locator("#peek-card");
+
+  await expect(card).toBeHidden();
+  await link.hover();
+
+  await expect(card).toBeVisible();
+  await expect(card.locator("[data-peek-title]")).toHaveText(LINKED_POST_TITLE);
+  await expect(card.locator("[data-peek-site-name]")).toHaveText("Scripting on Caffeine");
+  await expect(card.locator("[data-peek-description]")).not.toBeEmpty();
+});
+
+test("the card stays open while the pointer is on it and closes when it leaves", async ({ page }) => {
+  const link = page.getByRole("link", { exact: true, name: "Part 1" });
+  const card = page.locator("#peek-card");
+
+  await link.hover();
+  await expect(card).toBeVisible();
+
+  await card.hover();
+  await page.waitForTimeout(1000);
+  await expect(card).toBeVisible();
+
+  await page.getByRole("heading", { level: 1 }).hover();
+  await expect(card).toBeHidden();
+});
+
+test("keyboard focus opens the card and Escape closes it without moving focus", async ({ page }) => {
+  const link = page.getByRole("link", { exact: true, name: "Part 1" });
+  const card = page.locator("#peek-card");
+
+  await link.focus();
+  await expect(card).toBeVisible();
+  await expect(card.locator("[data-peek-title]")).toHaveText(LINKED_POST_TITLE);
+
+  await page.keyboard.press("Escape");
+  await expect(card).toBeHidden();
+  await expect(link).toBeFocused();
+});
+
+test("the card does not change the link or take focus", async ({ page }) => {
+  const link = page.getByRole("link", { exact: true, name: "Part 1" });
+
+  await link.focus();
+  await expect(page.locator("#peek-card")).toBeVisible();
+
+  await expect(link).toHaveAccessibleName("Part 1");
+  await expect(link).toHaveAttribute(
+    "href",
+    "/posts/structuring-feature-specifications-for-ai-agents/",
+  );
+  await expect(page.locator("#peek-card :focus")).toHaveCount(0);
+});
+
+test("the preview data is only requested once the reader shows interest in a link", async ({ page }) => {
+  const previewRequests: string[] = [];
+
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname.startsWith("/peek/")) {
+      previewRequests.push(request.url());
+    }
+  });
+
+  await page.reload();
+  await page.getByRole("heading", { level: 1 }).hover();
+  expect(previewRequests).toHaveLength(0);
+
+  await page.getByRole("link", { exact: true, name: "Part 1" }).hover();
+  await expect(page.locator("#peek-card")).toBeVisible();
+  expect(previewRequests).toHaveLength(1);
+});
+
+test("a failed preview data request is tried again", async ({ page }) => {
+  let requests = 0;
+
+  // The first request is made when the pointer reaches the link, and it fails.
+  // The second is made when the card opens, and it goes through.
+  await page.route("**/peek/*.json", async (route) => {
+    requests += 1;
+
+    if (requests === 1) {
+      await route.abort();
+    } else {
+      await route.continue();
+    }
+  });
+
+  const card = page.locator("#peek-card");
+
+  await page.getByRole("link", { exact: true, name: "Part 1" }).hover();
+
+  await expect(card).toBeVisible();
+  await expect(card.locator("[data-peek-title]")).toHaveText(LINKED_POST_TITLE);
+  expect(requests).toBe(2);
+});
+
+test("a device without hover gets no card", async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+
+  await page.goto(`http://localhost:4321${POST_PATH}`);
+  expect(await page.evaluate(() => window.matchMedia("(hover: none)").matches)).toBe(true);
+  await page.getByRole("link", { exact: true, name: "Part 1" }).focus();
+  await page.waitForTimeout(1500);
+
+  await expect(page.locator("#peek-card")).toBeHidden();
+  await context.close();
+});

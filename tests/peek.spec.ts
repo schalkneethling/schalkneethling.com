@@ -1,11 +1,15 @@
 import { expect, test } from "@playwright/test";
 
 /**
- * A post that links to two other posts on this site. "Part 1" is its first
- * link with a preview.
+ * A post that links to two other posts on this site and to pages on other
+ * sites. "Part 1" links to a post and "Structure your Figma file for better code" links to a page on another site.
  */
 const POST_PATH = "/posts/part-2-organising-reference-materials-for-ai-agent-sessions/";
 const LINKED_POST_TITLE = "Part 1: Structuring Feature Specifications for AI Agents";
+const EXTERNAL_LINK_NAME = "Structure your Figma file for better code";
+const EXTERNAL_LINK_HOST = "developers.figma.com";
+const EXTERNAL_LINK_ADDRESS = `https://${EXTERNAL_LINK_HOST}/docs/figma-mcp-server/structure-figma-file/`;
+const PREVIEWS_PATH = "/peek/part-2-organising-reference-materials-for-ai-agent-sessions.json";
 
 test.beforeEach(async ({ page }) => {
   await page.goto(POST_PATH);
@@ -30,6 +34,43 @@ test("hovering a link with a preview opens the card with that page's details", a
   await expect(card.locator("[data-peek-title]")).toHaveText(LINKED_POST_TITLE);
   await expect(card.locator("[data-peek-site-name]")).toHaveText("Scripting on Caffeine");
   await expect(card.locator("[data-peek-description]")).not.toBeEmpty();
+});
+
+test("hovering a link to another site opens the card with the cached details", async ({ page }) => {
+  const externalRequests: string[] = [];
+
+  page.on("request", (request) => {
+    if (new URL(request.url()).hostname === EXTERNAL_LINK_HOST) {
+      externalRequests.push(request.url());
+    }
+  });
+
+  // The expected text is read from the post's preview data, not written here,
+  // so a monthly cache refresh that picks up a changed title cannot break this test.
+  const previews = await (await page.request.get(PREVIEWS_PATH)).json();
+  const preview = previews[EXTERNAL_LINK_ADDRESS];
+  const card = page.locator("#peek-card");
+
+  expect(preview?.title, "the cache must hold a preview for this link").toBeTruthy();
+  await page.getByRole("link", { exact: true, name: EXTERNAL_LINK_NAME }).hover();
+
+  await expect(card).toBeVisible();
+  await expect(card.locator("[data-peek-title]")).toHaveText(preview.title);
+  await expect(card.locator("[data-peek-site-name]")).toHaveText(preview.siteName);
+  // The preview comes from the committed cache, so hovering never contacts the other site.
+  expect(externalRequests).toHaveLength(0);
+});
+
+test("moving from one link to another replaces the preview", async ({ page }) => {
+  const card = page.locator("#peek-card");
+
+  await page.getByRole("link", { exact: true, name: "Part 1" }).hover();
+  await expect(card.locator("[data-peek-title]")).toHaveText(LINKED_POST_TITLE);
+
+  await page.getByRole("link", { exact: true, name: EXTERNAL_LINK_NAME }).hover();
+  await expect(card.locator("[data-peek-title]")).not.toHaveText(LINKED_POST_TITLE);
+  await expect(card.locator("[data-peek-title]")).not.toBeEmpty();
+  await expect(card).toBeVisible();
 });
 
 test("the card stays open while the pointer is on it and closes when it leaves", async ({ page }) => {

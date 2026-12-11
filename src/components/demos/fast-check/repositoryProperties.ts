@@ -146,6 +146,9 @@ export interface PropertyResult {
   id: PropertyId;
   name: string;
   passed: boolean;
+  /** How many values the property was set to try. */
+  configuredRuns: number;
+  /** How many values it tried: all of them when it passed, up to the first failure when it failed. */
   numRuns: number;
   seed: number;
   /** Every failing value fast-check found: the first one, then each smaller one it kept. */
@@ -209,8 +212,22 @@ export interface RunOptions {
   numRuns?: number;
 }
 
-/** Runs every property once against the model with the given break. */
-export function runProperties({ codeBreak, slashGenerator, seed, numRuns = 100 }: RunOptions): PropertyResult[] {
+/** A new seed in the range fast-check uses, shared by every property in one run. */
+function randomSeed(): number {
+  return Math.floor(Math.random() * 0x7fffffff);
+}
+
+/**
+ * Runs every property once against the model with the given break. All
+ * properties in one run share a seed, so the seed the demo reports
+ * reproduces the whole run.
+ */
+export function runProperties({
+  codeBreak,
+  slashGenerator,
+  seed = randomSeed(),
+  numRuns = 100,
+}: RunOptions): PropertyResult[] {
   return definitions(codeBreak, slashGenerator).map((definition) => {
     const details = check(property(definition.arbitrary, definition.predicate), {
       numRuns,
@@ -221,6 +238,7 @@ export function runProperties({ codeBreak, slashGenerator, seed, numRuns = 100 }
       id: definition.id,
       name: definition.name,
       passed: !details.failed,
+      configuredRuns: numRuns,
       numRuns: details.numRuns,
       seed: details.seed,
       shrinkSteps: details.failures.map(([value]) => value),

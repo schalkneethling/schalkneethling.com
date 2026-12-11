@@ -16,7 +16,7 @@ const slashGenerators = Object.entries(SLASH_GENERATORS);
 
 <DemoPanel title="Break the code, then run the properties">
   <p slot="lead">
-    Pick one change to the code and run the five repository properties with fast-check, right here in your browser. Each property tries 100 generated values with a new seed.
+    Pick one change to the code and run simplified versions of the five repository properties with fast-check, right here in your browser. Each property tries 100 generated values with a new seed.
     The code is a small stand-in for Calavera's repository option: a core that trims and checks an <code>owner/name</code> value, and a schema that must accept whatever the core
     accepts.
   </p>
@@ -257,7 +257,7 @@ const slashGenerators = Object.entries(SLASH_GENERATORS);
     const shrunk = result.shrinkSteps.at(-1) ?? "";
     const detail = element("p", "result-detail");
     detail.append(
-      `Failed on generated value ${result.numRuns} of 100. Shrunk ${result.numShrinks} time(s) to `,
+      `Failed on generated value ${result.numRuns} of ${result.configuredRuns}. Shrunk ${result.numShrinks} time(s) to `,
       element("code", undefined, showValue(shrunk)),
       ".",
     );

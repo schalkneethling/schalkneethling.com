@@ -99,3 +99,12 @@ describe("showValue", () => {
     expect(showValue('a"b\\')).toBe('"a\\"b\\\\"');
   });
 });
+
+describe("seeds", () => {
+  it("uses one seed for every property in a run", () => {
+    const seeds = new Set(
+      runProperties({ codeBreak: "none", slashGenerator: "valid-parts" }).map((result) => result.seed),
+    );
+    expect(seeds.size).toBe(1);
+  });
+});

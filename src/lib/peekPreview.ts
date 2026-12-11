@@ -6,11 +6,20 @@
 /** The `id` of the one preview card on a post page, which every link with a preview points at. */
 export const PEEK_CARD_ID = "peek-card";
 
+/** A preview image served by this site. */
+export type PeekPreviewImage = {
+  /** The image's path on this site, such as `/peek-images/0123456789abcdef.avif`. */
+  readonly src: string;
+  readonly width: number;
+  readonly height: number;
+};
+
 /** What the preview card shows for one link. */
 export type PeekPreview = {
   readonly title: string;
   readonly description?: string;
   readonly siteName?: string;
+  readonly image?: PeekPreviewImage;
 };
 
 /** A post's previews, keyed by `peekDataKey`. */

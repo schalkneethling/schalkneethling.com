@@ -11,9 +11,25 @@ import { extractPeekMetadata, type PeekMetadata } from "./peekMetadata.ts";
  */
 export type PeekLinkStatus = "ok" | "dead" | "blocked" | "unreachable";
 
+/** The folder, inside `public/`, that preview images are written to and served from. */
+export const PEEK_IMAGE_DIRECTORY = "peek-images";
+
+/** A resized copy of a page's preview image, stored in `public/peek-images/`. */
+export type PeekImage = {
+  readonly file: string;
+  readonly width: number;
+  readonly height: number;
+};
+
 export type PeekCacheEntry = PeekMetadata & {
   readonly status: PeekLinkStatus;
   readonly httpStatus?: number;
+  /**
+   * Added by the refresh script after it downloads the image that `imageUrl`
+   * names. `imageUrl` is the address the page gave on the last successful
+   * check, which can be newer than the address this file was made from.
+   */
+  readonly image?: PeekImage;
 };
 
 export type PeekCache = {
@@ -41,6 +57,15 @@ export type DeadLink = {
   readonly posts: readonly string[];
 };
 
+export type ImageSummary = {
+  /** Images downloaded, resized, and stored in this run. */
+  readonly stored: number;
+  /** Images that could not be downloaded or decoded. They are tried again on the next run. */
+  readonly failed: number;
+  /** Stored files deleted because no link uses them any more. */
+  readonly removed: number;
+};
+
 export type RefreshSummary = {
   readonly total: number;
   readonly checked: number;
@@ -51,6 +76,7 @@ export type RefreshSummary = {
    * refresh. One that appears here month after month is probably broken.
    */
   readonly keptLinks: readonly DeadLink[];
+  readonly images: ImageSummary;
 };
 
 const GONE_HTTP_STATUSES = new Set([404, 410]);
@@ -91,7 +117,10 @@ export function resolveCacheEntry(
       ? extractPeekMetadata(check.html, check.finalUrl ?? check.url)
       : {};
 
-    return { status, ...httpStatus, ...metadata };
+    // A page that no longer names a preview image loses the stored one too.
+    const keptImage = metadata.imageUrl && previous?.image ? { image: previous.image } : {};
+
+    return { status, ...httpStatus, ...metadata, ...keptImage };
   }
 
   const saysNothingAboutThePage = status === "blocked" || status === "unreachable";
@@ -136,7 +165,7 @@ export function serializePeekCache(cache: PeekCache) {
 
 /** Formats the refresh outcome as Markdown, for the terminal and a pull request body. */
 export function formatRefreshReport(summary: RefreshSummary) {
-  const { counts, deadLinks, keptLinks } = summary;
+  const { counts, deadLinks, keptLinks, images } = summary;
   const lines = [
     "## Peek cache refresh",
     "",
@@ -148,6 +177,10 @@ export function formatRefreshReport(summary: RefreshSummary) {
     `| Dead | ${counts.dead} |`,
     `| Blocked by the server | ${counts.blocked} |`,
     `| No response | ${counts.unreachable} |`,
+    "",
+    "## Preview images",
+    "",
+    `Stored ${images.stored}, failed ${images.failed}, removed ${images.removed} that no link uses any more.`,
     "",
     "## Dead links",
     "",

@@ -29,6 +29,7 @@ const cache: PeekCache = {
       description: "Show content on top of other content.",
       siteName: "MDN Web Docs",
       imageUrl: "https://developer.mozilla.org/card.png",
+      image: { file: "0123456789abcdef.avif", width: 640, height: 336 },
     },
     "https://www.plain.dev/page": { status: "ok", httpStatus: 200, title: "Plain page" },
     "https://untitled.dev/file.pdf": { status: "ok", httpStatus: 200 },
@@ -92,6 +93,7 @@ describe("resolvePreview for an external page", () => {
         title: "Popover API",
         description: "Show content on top of other content.",
         siteName: "MDN Web Docs",
+        image: { src: "/peek-images/0123456789abcdef.avif", width: 640, height: 336 },
       },
     };
 

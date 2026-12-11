@@ -54,6 +54,23 @@ describe("resolveCacheEntry", () => {
     });
   });
 
+  it("keeps the stored image while the page still names a preview image", () => {
+    const image = { file: "0123456789abcdef.avif", width: 640, height: 336 };
+    const previous: PeekCacheEntry = { ...PREVIOUS_OK, imageUrl: "https://a.dev/old.png", image };
+    const withImage = `<title>T</title><meta property="og:image" content="https://a.dev/new.png">`;
+
+    expect(resolveCacheEntry(previous, { url: URL, httpStatus: 200, html: withImage })).toEqual({
+      status: "ok",
+      httpStatus: 200,
+      title: "T",
+      imageUrl: "https://a.dev/new.png",
+      image,
+    });
+    expect(
+      resolveCacheEntry(previous, { url: URL, httpStatus: 200, html: "<title>T</title>" }),
+    ).toEqual({ status: "ok", httpStatus: 200, title: "T" });
+  });
+
   it("stores an entry without metadata for a page that loaded but is not HTML", () => {
     expect(resolveCacheEntry(undefined, { url: URL, httpStatus: 200 })).toEqual({
       status: "ok",
@@ -105,6 +122,7 @@ describe("serializePeekCache", () => {
 
 describe("formatRefreshReport", () => {
   const counts = { ok: 3, dead: 1, blocked: 2, unreachable: 0 };
+  const images = { stored: 4, failed: 1, removed: 2 };
 
   it("lists each dead link with the posts that contain it", () => {
     const report = formatRefreshReport({
@@ -113,10 +131,12 @@ describe("formatRefreshReport", () => {
       counts,
       deadLinks: [{ url: "https://gone.dev/", reason: "HTTP 404", posts: ["one.md", "two.mdx"] }],
       keptLinks: [],
+      images,
     });
 
     expect(report).toContain("Checked 6 of 10 links in posts.");
     expect(report).toContain("| Blocked by the server | 2 |");
+    expect(report).toContain("Stored 4, failed 1, removed 2 that no link uses any more.");
     expect(report).toContain("- <https://gone.dev/> (HTTP 404)\n  - `one.md`\n  - `two.mdx`");
   });
 
@@ -127,6 +147,7 @@ describe("formatRefreshReport", () => {
       counts: { ...counts, dead: 0 },
       deadLinks: [],
       keptLinks: [],
+      images,
     });
 
     expect(report).toContain("## Dead links\n\nNone found.");
@@ -140,6 +161,7 @@ describe("formatRefreshReport", () => {
       counts,
       deadLinks: [],
       keptLinks: [{ url: "https://down.dev/", reason: "HTTP 500", posts: ["one.md"] }],
+      images,
     });
 
     expect(report).toContain("## Previews kept without a fresh check");

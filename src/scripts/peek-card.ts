@@ -34,7 +34,27 @@ function setText(card: HTMLElement, selector: string, text: string | undefined) 
   }
 }
 
+function setImage(card: HTMLElement, image: PeekPreview["image"]) {
+  const element = card.querySelector<HTMLImageElement>("[data-peek-image]");
+
+  if (!element) {
+    return;
+  }
+
+  // Removing the address first clears the previous link's picture, so it is
+  // never shown beside this link's text while the new picture loads.
+  element.removeAttribute("src");
+  element.hidden = !image;
+
+  if (image) {
+    element.width = image.width;
+    element.height = image.height;
+    element.src = image.src;
+  }
+}
+
 function fillCard(card: HTMLElement, preview: PeekPreview) {
+  setImage(card, preview.image);
   setText(card, "[data-peek-site-name]", preview.siteName);
   setText(card, "[data-peek-title]", preview.title);
   setText(card, "[data-peek-description]", preview.description);

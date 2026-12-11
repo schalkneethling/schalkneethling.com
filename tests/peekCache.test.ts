@@ -112,6 +112,7 @@ describe("formatRefreshReport", () => {
       checked: 6,
       counts,
       deadLinks: [{ url: "https://gone.dev/", reason: "HTTP 404", posts: ["one.md", "two.mdx"] }],
+      keptLinks: [],
     });
 
     expect(report).toContain("Checked 6 of 10 links in posts.");
@@ -125,8 +126,23 @@ describe("formatRefreshReport", () => {
       checked: 5,
       counts: { ...counts, dead: 0 },
       deadLinks: [],
+      keptLinks: [],
     });
 
     expect(report).toContain("## Dead links\n\nNone found.");
+    expect(report).not.toContain("Previews kept");
+  });
+
+  it("lists each link that kept its preview without loading", () => {
+    const report = formatRefreshReport({
+      total: 5,
+      checked: 5,
+      counts,
+      deadLinks: [],
+      keptLinks: [{ url: "https://down.dev/", reason: "HTTP 500", posts: ["one.md"] }],
+    });
+
+    expect(report).toContain("## Previews kept without a fresh check");
+    expect(report).toContain("- <https://down.dev/> (HTTP 500)\n  - `one.md`");
   });
 });

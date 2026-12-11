@@ -46,6 +46,11 @@ export type RefreshSummary = {
   readonly checked: number;
   readonly counts: Readonly<Record<PeekLinkStatus, number>>;
   readonly deadLinks: readonly DeadLink[];
+  /**
+   * Links that did not load this time but keep the preview from an earlier
+   * refresh. One that appears here month after month is probably broken.
+   */
+  readonly keptLinks: readonly DeadLink[];
 };
 
 const GONE_HTTP_STATUSES = new Set([404, 410]);
@@ -104,6 +109,10 @@ export function deadLinkReason(check: LinkCheck) {
     : `HTTP ${check.httpStatus}`;
 }
 
+export function keptLinkReason(check: LinkCheck) {
+  return check.httpStatus === undefined ? "No response" : `HTTP ${check.httpStatus}`;
+}
+
 export function parsePeekCache(json: string): PeekCache {
   const parsed = JSON.parse(json) as Partial<PeekCache>;
 
@@ -127,7 +136,7 @@ export function serializePeekCache(cache: PeekCache) {
 
 /** Formats the refresh outcome as Markdown, for the terminal and a pull request body. */
 export function formatRefreshReport(summary: RefreshSummary) {
-  const { counts, deadLinks } = summary;
+  const { counts, deadLinks, keptLinks } = summary;
   const lines = [
     "## Peek cache refresh",
     "",
@@ -148,9 +157,25 @@ export function formatRefreshReport(summary: RefreshSummary) {
     lines.push("None found.");
   }
 
-  for (const deadLink of deadLinks) {
-    lines.push(`- <${deadLink.url}> (${deadLink.reason})`);
-    lines.push(...deadLink.posts.map((post) => `  - \`${post}\``));
+  const listLinks = (links: readonly DeadLink[]) => {
+    for (const link of links) {
+      lines.push(`- <${link.url}> (${link.reason})`);
+      lines.push(...link.posts.map((post) => `  - \`${post}\``));
+    }
+  };
+
+  listLinks(deadLinks);
+
+  if (keptLinks.length > 0) {
+    lines.push(
+      "",
+      "## Previews kept without a fresh check",
+      "",
+      "These links did not load, so each keeps the preview from an earlier refresh.",
+      "A link that is listed here every month is probably broken.",
+      "",
+    );
+    listLinks(keptLinks);
   }
 
   return `${lines.join("\n")}\n`;

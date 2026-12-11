@@ -19,7 +19,7 @@ function failingProperties(codeBreak: BreakId): PropertyId[] {
 
 describe("the repository model", () => {
   it("trims and accepts an owner/name value", () => {
-    expect(normalizeRepository(" octo/repo\t", "none")).toBe("octo/repo");
+    expect(normalizeRepository("\u00a0octo/repo\t", "none")).toBe("octo/repo");
   });
 
   it("refuses a value without an owner", () => {
@@ -95,7 +95,7 @@ describe("runProperties", () => {
 describe("showValue", () => {
   it("escapes whitespace and characters outside printable ASCII", () => {
     expect(showValue("A/A\t")).toBe('"A/A\\t"');
-    expect(showValue(" a﻿")).toBe('"\\u00a0a\\ufeff"');
+    expect(showValue("\u00a0a\ufeff")).toBe('"\\u00a0a\\ufeff"');
     expect(showValue('a"b\\')).toBe('"a\\"b\\\\"');
   });
 });

@@ -1,0 +1,237 @@
+---
+title: "Property-Based Tests With fast-check: Turning a List of Examples Into a Rule"
+pubDate: 2026-12-08
+description: "Unit tests check the cases you thought of. Property-based tests with fast-check test the rule behind them; combined with mutation testing, they elevate your code quality."
+author: "Schalk Neethling"
+tags: ["testing", "javascript", "nodejs"]
+---
+
+import BreakTheCodeDemo from "../../components/demos/fast-check/BreakTheCodeDemo.astro";
+
+In [my post about Bombadil](https://schalkneethling.com/posts/property-based-ui-testing-with-bombadil/), I ended the comparison with fast-check by saying that it suits logic-heavy code, such as a parser or a validator, while Bombadil, a tool that explores a running app, suits a user interface. So next, I tried [fast-check](https://fast-check.dev/) on the validators in Calavera, my open-source command-line tool that sets up linters, AI tooling and other project infrastructure for web projects, to see whether it finds anything the example-based tests miss.
+
+The short answer: on the repository validator I started with, fast-check found nothing. At 20,000 cases per property, the validator and both of its schemas agreed on every input. The bug came from a different comparison. Calavera's model of how Bun reads `.env` files, checked against Bun 1.4.5 itself, failed on the first case ([issue #1500](https://github.com/schalkneethling/create-project-calavera/issues/1500)). This post covers how fast-check generates inputs and shrinks a failure, how I checked that each property can fail (one of mine passed for the wrong reason), which comparisons found a bug and which did not, and what mutation testing adds.
+
+> **Note**: At my request, Claude Code installed fast-check 4.11.0, wrote the property tests quoted in this post, and ran them with the Node.js test runner on Node.js 26.14.0. fast-check picks a new random seed on every run, so a second run tries different inputs, and the counts in this post come from single runs.
+
+## From a List of Examples to a Rule
+
+Calavera checks its recipe input in two places. The core, the code that builds a recipe, has its own validation, such as `normalizeGithubRepositoryControlsOptions` for the GitHub repository controls integration. The tools an AI agent calls, through the MCP server and Composer's WebMCP tools, also declare a schema for their input: a Zod schema and a JSON Schema generated from it. The Composer enforces those schemas in the browser, so a schema that refuses something the core accepts would break a request that used to work. The schema file states the rule in a comment:
+
+```js
+// Each schema refuses no input the core accepts: a declared schema that refuses such an input is a
+// breaking change under ADR-0018 Decision 6.
+```
+
+How do you test a rule that says "every input"? Before this spike, Calavera tested it with a list. Here is the test, from `shared-tool-schemas.test.mjs`:
+
+```js
+test("every compose_recipe input the core accepts passes both declared schemas", () => {
+  for (const input of coreAcceptedComposeInputs) {
+    assert.doesNotThrow(() => composeRecipeResponse(structuredClone(input)), JSON.stringify(input));
+    assert.equal(mcpAccepts("compose_recipe", input), true, `MCP: ${JSON.stringify(input)}`);
+    assert.equal(webMcpAccepts("compose_recipe", input), true, `WebMCP: ${JSON.stringify(input)}`);
+  }
+});
+```
+
+The loop is already the structure of a property: for each input, the core accepts it, so both schemas must accept it too. What is missing is the generator. `coreAcceptedComposeInputs` holds the inputs someone thought of, such as a repository written as `" octo/repo "` with spaces around it. A property-based test keeps the rule and replaces the hand-written list with generated inputs. Hundreds of them on every run.
+
+## Writing the Properties
+
+fast-check calls a generator an arbitrary: something that produces random values of one kind and knows how to make a failing value smaller. You build arbitraries from smaller ones. Here are the three that the repository properties use:
+
+```js
+// The characters REPOSITORY_NAME_PATTERN allows in an owner or a name.
+const NAME_CHARACTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_.-";
+
+// 1. One or more allowed characters.
+const namePart = fc.string({ unit: fc.constantFrom(...NAME_CHARACTERS), minLength: 1 });
+// 2. Any run of the characters String.prototype.trim removes.
+const whitespace = fc.string({ unit: fc.constantFrom(...TRIMMED_WHITESPACE) });
+// 3. Two name parts joined by one slash.
+const ownerAndName = fc.tuple(namePart, namePart).map(([owner, name]) => `${owner}/${name}`);
+```
+
+`fc.string` builds a string from a `unit`, here one character picked from a list (comment 1). `TRIMMED_WHITESPACE` lists the 25 code points that `trim` removes, which includes less familiar ones such as the no-break space and U+FEFF, the byte order mark (comment 2). `fc.tuple` produces a pair, and `.map` turns the pair into one value (comment 3).
+
+With those, the first property reads almost like its test name:
+
+```js
+test("an owner/name built from the allowed characters is accepted and trimmed", () => {
+  fc.assert(
+    fc.property(whitespace, ownerAndName, whitespace, (before, repository, after) => {
+      assert.equal(repositoryOnly(`${before}${repository}${after}`), repository);
+    }),
+  );
+});
+```
+
+`fc.property` takes the arbitraries and a function that receives one generated value from each. `fc.assert` runs that function 100 times by default and throws if any run throws. The test file has five properties: valid names are accepted and trimmed; values with no slash or more than one slash are refused; values with an empty part or a character outside the list are refused; normalizing options that are already normalized changes nothing; and both declared schemas accept every input the core accepts. That last one is the list-based test from the previous section, with a generator in place of the list.
+
+The generator for that last property, `acceptedOptions`, builds a whole options object. Every field except the repository is optional, and each field holds a value the core accepts, including the forms it tolerates: `null` where the core reads a default, list values with whitespace around them, and duplicates.
+
+So what happens when a property fails? To see one, Claude Code removed the `.trim()` call from the core's string helper and ran the tests again. fast-check printed this:
+
+```
+Counterexample: ["","A/A","\t"]
+Shrunk 5 time(s)
+```
+
+The first failing input was some longer string. fast-check then tried smaller versions of it, five times, and kept each one that still failed, until nothing smaller failed. What is left is the case a person would write by hand to show the bug: no leading whitespace, the shortest valid repository, and one tab after it. That reduction is called shrinking, and it is the part of fast-check I would miss most if I went back to writing generators myself. The output also prints the seed and a path, so passing `{ seed, path }` to `fc.assert` replays the same failure.
+
+## Can Each Property Fail?
+
+The Bombadil spike taught me not to trust a property that has only ever passed. One of its properties could never fail, because the page's placeholder text already satisfied it. A fast-check property has the same risk, in a different place: the rule can be right while the generator never produces the input that would break it.
+
+So after all five properties passed, Claude Code broke the code on purpose in three different ways, and ran the tests against each broken version:
+
+| Change to the code | Property that failed | Shrunk counterexample |
+| --- | --- | --- |
+| The string helper no longer trims | Accepted and trimmed; normalizing twice; schema parity | `"A/A\t"` |
+| The repository pattern allows an empty owner | Empty part or outside character refused | `"/A"` |
+| The Zod schema no longer allows whitespace around the repository | Schema parity | `{"repository":"A/A\t"}` |
+
+Each change failed at least one property, showing those properties reflect real behavior. It didn't show that every property was strong, and the adversarial review found one that wasn't.
+
+The property "a repository with more than one slash is refused" joined random strings with slashes. That sounds right, but `fc.string()` almost never produces a string made only of the allowed characters, so nearly every generated value was refused for a different reason: an empty part, or a character such as `#`. The review agent measured it: of 100,000 generated values, 0.075 percent looked like `a/b/c`. I checked the consequence by changing the core to accept extra slashes. The old property caught that change in 2 of 20 runs, so it would have passed a broken core about nine times in ten.
+
+The fix was to build the parts from the allowed characters, so that the extra slash is the only thing wrong with the value:
+
+```js
+// Before: random parts, refused for almost any reason.
+const withSlashes = fc.array(fc.string(), { minLength: 3 }).map((parts) => parts.join("/"));
+// After: valid parts, so only the extra slashes refuse the value.
+const withSlashes = fc.array(namePart, { minLength: 3 }).map((parts) => parts.join("/"));
+```
+
+The fixed property caught the same broken core in each of three runs and shrank the failure to `"A/A/A"`. The review also found that `fc.string()` produces only printable ASCII by default. Passing `unit: "binary"` makes it produce any code point, so the test now also checks characters such as `é` in an owner or a branch name.
+
+<BreakTheCodeDemo />
+
+If you write property-based tests, here is the check I would take from this: for each property, change the code so that the rule is broken in exactly one way, and confirm that the property fails. When it does not, look at the generator before you look at the rule. The slash property is the example: the broken core passed nine runs in ten, because only 0.075 percent of the generated values looked like `a/b/c`. The rule was fine. The generator was not.
+
+Here is that check in a simplified form. The pattern is a stand-in for the core's own, not Calavera's code, and `namePart` is the arbitrary from earlier:
+
+```javascript
+// The rule: two non-empty parts joined by one slash.
+const REPOSITORY = /^[\w.-]+\/[\w.-]+$/;
+
+// Break it in exactly one way: allow an empty owner.
+const BROKEN = /^[\w.-]*\/[\w.-]+$/;
+
+// Every part is valid except the owner, which is empty.
+const emptyOwner = namePart.map((name) => `/${name}`);
+
+// The property "an empty part is refused" has to fail against BROKEN.
+// If it passes, fix the generator before you trust the rule.
+fc.assert(
+  fc.property(emptyOwner, (value) => {
+    assert.equal(BROKEN.test(value), false);
+  }),
+);
+```
+
+The empty-owner break in the table above shrinks to `"/A"` in the same way.
+
+## The Bug Was in a Model of Another Program
+
+At 20,000 cases per property, the repository validator and both schemas agreed on everything. That is a useful result: the rule in the schema file holds for far more inputs than the hand-written list covered. But it is not a bug, so where would property-based tests find one?
+
+So far, the properties compare Calavera with itself. The strongest kind of property compares code with something independent, often called an oracle. Calavera has several places where its code models the behavior of another program, and each of those programs can serve as the oracle. One of them is in how Calavera reads `.env` files under Bun.
+
+Some background first. Calavera needs to know which package manager you use, and it learns that from an environment variable, `npm_config_user_agent`, which npm, pnpm, Yarn and Bun set when they start a program. It then reads that package manager's registry settings, so that a package lookup asks the registry that installed Calavera. A `.env` file is a plain text file of `KEY=value` lines in a project folder, and Bun loads it into the environment before Calavera starts. The file belongs to the repository, so whoever wrote the repository wrote it, and Calavera treats it as untrusted. Left alone, a `.env` file could set `npm_config_user_agent` and make Calavera act for a package manager you are not using. That is the problem [issue #1186](https://github.com/schalkneethling/create-project-calavera/issues/1186) fixed.
+
+The fix has one catch. By the time Calavera runs, the values from the file are mixed into the environment, so Calavera cannot ask Bun which ones came from the file. Instead, it parses the `.env` file itself, works out the value Bun would have set, and compares that with the value in the environment. When they are equal, the value came from the file and is ignored. Before the fast-check spike, that model rested on `.env` shapes probed by hand with Bun 1.3.9, and the tests around it used a few fixed examples.
+
+That comparison only works if Calavera's model of Bun is accurate. So Claude Code wrote a property that tests the model against Bun itself: generate a `.env` file, let Bun 1.4.5 load it, read back the values Bun set, and compare them with the values Calavera computes. Here is the core of it:
+
+```js
+await fc.assert(
+  fc.asyncProperty(values, async (lines) => {
+    // 1. Write the generated lines to a .env file in an empty folder.
+    writeFileSync(join(dir, ".env"), lines.map((value, i) => `CALAVERA_PROBE_${i}=${value}`).join("\n"));
+    // 2. Ask Bun which values it set.
+    const fromBun = JSON.parse(execFileSync("bun", ["-e", printProbeVariables], { cwd: dir, env: cleanEnv }));
+    // 3. Ask Calavera which values it thinks Bun set.
+    const fromCalavera = await environmentFileSources([join(dir, ".env")]);
+    // ...and compare the two, variable by variable.
+  }),
+);
+```
+
+It failed on the first run. Across runs, fast-check shrank the failures to one-line files with unbalanced quotes, such as `KEY='''`. Following those led to three differences that matter:
+
+| `.env` line | Calavera's model | What Bun 1.4.5 sets |
+| --- | --- | --- |
+| `KEY="a\tb"` | `a`, a tab, `b` | `a\tb`, unchanged |
+| `KEY="a\\nb"` | `a\`, a newline, `b` | `a\\nb`, unchanged |
+| `KEY="` on one line, `OTHER=""` on the next | `KEY` is `"`, and `OTHER` is empty | `KEY` is a newline followed by `OTHER=`, and `OTHER` is not set |
+
+Each difference means a value from the file is not recognized as coming from the file. To confirm the consequence, Claude Code wrote `npm_config_user_agent="yarn/4.0.0 a\tb"` to a `.env` file and ran Calavera's detection under Bun. Calavera did not attribute the value to the file and decided that Yarn had started it. Without the `\t`, the same line was recognized and ignored.
+
+How bad is it? A repository that ships a `.env` file can choose which package manager Calavera acts for, which is what [issue #1186](https://github.com/schalkneethling/create-project-calavera/issues/1186) set out to prevent. The damage is limited, though. The project's own `bunfig.toml` and `.yarnrc.yml` are untrusted on both paths, so the repository cannot use this to choose the registry. So the effect is limited to making Calavera read the settings of the wrong package manager, or stop with an error about Yarn 1.
+
+The bug is not fixed. [Issue #1500](https://github.com/schalkneethling/create-project-calavera/issues/1500) sits in the backlog with these three cases as its reproduction. It asks for two things: that Calavera ignore a launcher variable defined by a loaded `.env` file, whatever its value, and that the Bun comparison become a test that runs where Bun is installed. The fix is still open, so the code is not better yet. What changed is our confidence: a model we assumed matched Bun is now three known mismatches with a reproduction.
+
+## Two Oracles That Found Nothing
+
+The Bun comparison was one of three. The other two passed, and I think they are worth describing. An example-based test runs one input you wrote and compares the result with an expectation you defined. A comparison with an oracle runs thousands of generated inputs and compares each result with what a program you trust returns—here, bash, zsh, or dotenv. When it passes, your code matches that program across far more inputs than anyone would write by hand, giving you more confidence than one passing example does, though a pass is not proof the code is correct. Here, correct means agreeing with the oracle on every possible input, and a test only tries some of them. A comparison can fail, and when it does, fast-check shrinks the input to a small case you can read.
+
+The first was shell quoting. When Calavera prints a command for you to paste, `quoteShellToken` quotes each word so that zsh and bash read it exactly as printed. The oracle is the shells themselves: Claude Code generated lists of words, including quotes, backslashes, `=`, `~`, `^`, newlines, and arbitrary Unicode, quoted them, and had bash and zsh print each argument back with `printf '%s\0'`. Every list came back unchanged, in 2,000 cases per shell, and again in 1,000 cases with each shell started in interactive mode. One limit: a command passed with `-c` skips history expansion even in interactive mode, so this does not fully cover pasting at a real prompt.
+
+The second was the `.env` parser, which a comment says copies dotenv's line expression. Here the oracle was dotenv 16.6.1: the keys must match, and for each key, whether the value holds a `$` must match. Over 50,000 generated `.env` files, each parsed by both Calavera and dotenv, they always did. That is consistent with the Bun result: the parser is right, and the bug sits in the step after it, where Calavera works out what Bun does with an escape or an unclosed quote.
+
+| Code under test | Oracle | Cases | Result |
+| --- | --- | --- | --- |
+| Repository options and both schemas | The core's own validation | 20,000 per property | Agree |
+| `quoteShellToken` | bash 3.2.57 and zsh 5.9 | 2,000 per shell, 1,000 interactive | Agree |
+| `parseEnvironmentFile` | dotenv 16.6.1 | 50,000 | Agree |
+| `environmentFileSources` | Bun 1.4.5 | Failed on the first case | [Issue #1500](https://github.com/schalkneethling/create-project-calavera/issues/1500) |
+
+## Where the Tests Run
+
+I kept Bombadil out of the checks that run on every pull request, because each run takes minutes and explores a different path. Does the same reasoning apply to fast-check? It also picks a new random seed on every run, so two runs of the same code try different inputs.
+
+The difference is what a failure means. A Bombadil run explores a running app, where timing and event order vary, and a two-minute run reaches a different part of the app each time. A fast-check property calls a function with a value. If the property and the code are correct, no seed can make it fail, so a failure in continuous integration (CI) is a bug, not noise, and the output includes the seed and the shrunk input to reproduce it. The five repository properties run 100 cases each in about a quarter of a second, so they are set to run with the rest of the Node.js tests in `pnpm quality`.
+
+The Bun comparison is different again. It starts a Bun process per case and needs Bun installed, so it costs more than Bombadil. Issue #1500 asks for it as a test that runs where Bun is installed, not as part of every run.
+
+Mutation testing gave a second view of what the properties add. It works by purposefully breaking the code. Stryker makes one small change, called a mutant, such as turning `"python"` into `""` in a list of allowed values, and then runs the tests. A failing test kills the mutant. If every test still passes, the mutant survives, meaning no test was watching that behavior. Stryker changed the options module 268 times, and I ran it with three sets of tests:
+
+| Tests | Mutants killed | Survived or not covered | Mutation score |
+| --- | --- | --- | --- |
+| The five properties alone | 148 | 116 | 56.06% |
+| The existing example tests alone | 211 | 57 | 78.73% |
+| Both together | 214 | 50 | 81.06% |
+
+The properties alone score lower because of what they generate. For every field except the repository, the generator produces only values the core accepts, so a change that breaks a refusal, or an error message, goes unnoticed. The example tests check those messages one by one.
+
+Together, though, the properties kill 7 mutants that the example tests miss. Six of them remove one CodeQL language from the list of allowed values, for example by turning `"python"` into `""`. The example tests use only a few languages, so removing any of the others goes unnoticed. The generator picks from the whole list on every run, so it soon draws the missing language and the property fails.
+
+The seventh removes the field name from the error for an empty repository. The slash property checks that exact message, so it notices.
+
+Separately, 4 of the 268 mutants empty a whole list of allowed values. That makes `fc.constantFrom()`, which picks one value from a list, throw before any test runs, so Stryker counts them as errors rather than kills. They are not missed: the test file fails to load, and the example tests alone kill all four. That is why both sets together show 214 kills and not 218, and why the four stay out of the score.
+
+> A kill means a test failed because of the change, so the tests noticed it. An error means the changed code could not even run, so no test could judge it, and Stryker leaves it out of the mutation score.
+
+## Wrapping Up
+
+Unit tests, mutation testing, and property tests are most useful chained together. Example tests pin down the cases you thought of. Mutation testing shows where those tests are blind. Property tests fill the gaps with generated inputs, and a second Stryker run confirms it: with both in place, fewer mutants survive.
+
+The strongest property compares your code with an independent reference you trust, such as the program your code is meant to match. That comparison found a real bug in Calavera's model of Bun on its first case, and it confirmed the repository validator against its own schemas over 20,000 inputs. Each link in the chain adds confidence in the code—for you and for any coding agent working in it—and that confidence leads to better, less brittle software.
+
+The trap was the same one Bombadil showed me, in a new place. A property can be correct and still test almost nothing, because the generator never produces the input that would break it. The slash property passed for that reason. Breaking the code on purpose, one rule at a time, is how you find out, and fast-check's shrinking makes the result easy to read when it does fail.
+
+Is it ready? fast-check is at version 4.11.0 as of December 7, 2026; it runs inside the Node.js test runner with no extra setup, and the properties here add about a quarter of a second to the test run. They will run on every pull request in Calavera once the pull request that adds them is merged. The tests are in [pull request #1505](https://github.com/schalkneethling/create-project-calavera/pull/1505), and the Bun bug is [issue #1500](https://github.com/schalkneethling/create-project-calavera/issues/1500). Next, I want to offer fast-check as a Calavera recipe option, so that new or existing projects can add it, along with guidance on writing a property and checking that it can fail. That work is planned in [issue #1501](https://github.com/schalkneethling/create-project-calavera/issues/1501).
+
+How do you use fast-check? Do you chain together any other tools like this to harden your codebases? If you do, let me know.
+
+**How this work was done:** I built and wrote it in collaboration with AI, mostly Claude Code. So the work described and the post itself were made through this collaboration. I hope you find both the work and the words meaningful, or at least useful. Thank you.
+
+## Further Reading
+
+- [fast-check documentation](https://fast-check.dev/): arbitraries, `fc.assert` parameters such as `seed` and `numRuns`, and replaying a failure. The version in this post is 4.11.0.
+- [fast-check on GitHub](https://github.com/dubzzz/fast-check): the source code and the releases.
+- [fast-check's model-based testing guide](https://fast-check.dev/docs/advanced/model-based-testing/): generating sequences of commands, the closest fast-check comes to what Bombadil does.
+- [Stryker](https://stryker-mutator.io/): the mutation testing framework used to compare the property tests with the example tests.

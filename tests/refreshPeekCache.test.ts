@@ -234,6 +234,23 @@ describe("refreshPeekCache", () => {
     expect(summary.checked).toBe(2);
   });
 
+  it("leaves the cache file alone when no entry changed", async () => {
+    const workspace = await createWorkspace({ "one.md": "[a](https://a.dev/)" });
+    const fetch = () => fakeFetch({ "https://a.dev/": { status: 200, html: titled("A") } });
+
+    await refreshPeekCache({ ...workspace, fetch: fetch(), now: NOW, delayMs: 0 });
+    await refreshPeekCache({
+      ...workspace,
+      fetch: fetch(),
+      now: new Date("2027-01-01T00:00:00.000Z"),
+      delayMs: 0,
+    });
+
+    expect(parsePeekCache(await readFile(workspace.cachePath, "utf8")).refreshedAt).toBe(
+      NOW.toISOString(),
+    );
+  });
+
   it("does not write the cache in a dry run", async () => {
     const { postsDirectory, cachePath, imagesDirectory } = await createWorkspace({
       "one.md": "[a](https://a.dev/)",

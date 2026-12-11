@@ -15,6 +15,12 @@ publish a draft, follow [docs/publishing-posts.md](docs/publishing-posts.md)
 exactly: it defines the `pnpm post:publish` and `pnpm post:verify` commands
 and the guardrails for merging.
 
+## Peek (link preview cards)
+
+Posts show a preview card when a reader hovers or focuses a link. Read
+[docs/peek.md](docs/peek.md) before changing the Peek plugin, the preview
+card, or the refresh script, and before answering why a link has no preview.
+
 ## Development Commands
 
 | Command | Description |

@@ -23,6 +23,8 @@ const siteOrigin = Astro.site?.origin;
   id={PEEK_CARD_ID}
   popover="hint"
 >
+  {/* The picture repeats what the title says, so it has an empty text alternative. */}
+  <img alt="" class="peek-card-image" data-peek-image decoding="async" hidden />
   <p class="peek-card-site" data-peek-site-name></p>
   <p class="peek-card-title" data-peek-title></p>
   <p class="peek-card-description" data-peek-description></p>
@@ -38,6 +40,7 @@ const siteOrigin = Astro.site?.origin;
     inline-size: min(22rem, calc(100vi - 2rem));
     inset: auto;
     margin: var(--size-8, 0.5rem) 0;
+    max-block-size: calc(100vb - 2rem);
     overflow: hidden;
     padding: var(--size-16, 1rem);
     position: fixed;
@@ -61,6 +64,23 @@ const siteOrigin = Astro.site?.origin;
     }
   }
 
+  .peek-card-image {
+    background-color: var(--color-surface);
+    block-size: auto;
+    border-block-end: 1px solid var(--color-border);
+    display: block;
+    inline-size: calc(100% + 2 * var(--size-16, 1rem));
+    margin: calc(-1 * var(--size-16, 1rem)) calc(-1 * var(--size-16, 1rem)) var(--size-12, 0.75rem);
+    max-block-size: 9rem;
+    max-inline-size: none;
+    object-fit: cover;
+  }
+
+  /* The image and the clamped description set their own display, which would otherwise override hidden. */
+  .peek-card [hidden] {
+    display: none;
+  }
+
   .peek-card p {
     font-size: var(--typography-size-default);
     margin: 0;
@@ -78,7 +98,12 @@ const siteOrigin = Astro.site?.origin;
   }
 
   .peek-card .peek-card-description {
+    -webkit-box-orient: vertical;
+    display: -webkit-box;
+    font-size: var(--typography-size-small, 0.875rem);
+    -webkit-line-clamp: 4;
     margin-block-start: var(--size-8, 0.5rem);
+    overflow: hidden;
   }
 
   @media (prefers-reduced-motion: no-preference) {

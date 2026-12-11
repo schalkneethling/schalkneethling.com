@@ -2,7 +2,12 @@ import path from "node:path";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-import { EMPTY_PEEK_CACHE, parsePeekCache, type PeekCache } from "./peekCache.ts";
+import {
+  EMPTY_PEEK_CACHE,
+  PEEK_IMAGE_DIRECTORY,
+  parsePeekCache,
+  type PeekCache,
+} from "./peekCache.ts";
 import { fingerprint, loadPostSummaries, type PostSummaries } from "./peekPostSummaries.ts";
 import { PEEK_CARD_ID, peekDataKey, type PeekPreview, type PeekPreviews } from "./peekPreview.ts";
 
@@ -69,6 +74,13 @@ function externalPreview(url: URL, key: string, cache: PeekCache): PeekPreview |
     title: entry.title,
     ...(entry.description && { description: entry.description }),
     siteName: entry.siteName ?? withoutWww(url.hostname),
+    ...(entry.image && {
+      image: {
+        src: `/${PEEK_IMAGE_DIRECTORY}/${entry.image.file}`,
+        width: entry.image.width,
+        height: entry.image.height,
+      },
+    }),
   };
 }
 

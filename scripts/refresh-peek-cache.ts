@@ -1,4 +1,4 @@
-import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
@@ -13,12 +13,15 @@ import {
   resolveCacheEntry,
   serializePeekCache,
   type DeadLink,
+  type ImageSummary,
   type LinkCheck,
   type PeekCache,
   type PeekCacheEntry,
+  type PeekImage,
   type PeekLinkStatus,
   type RefreshSummary,
 } from "../src/lib/peekCache.ts";
+import { PEEK_IMAGE_DIRECTORY, needsImage, processImage } from "../src/lib/peekImages.ts";
 import {
   extractLinkHrefs,
   isFetchableExternalLink,
@@ -29,29 +32,36 @@ import {
 const SITE_URL = "https://schalkneethling.com/";
 const DEFAULT_POSTS_DIRECTORY = "src/content/posts";
 const DEFAULT_CACHE_PATH = "src/data/peek-cache/links.json";
+const DEFAULT_IMAGES_DIRECTORY = `public/${PEEK_IMAGE_DIRECTORY}`;
 const REQUEST_TIMEOUT_MS = 15_000;
 const MAX_HTML_BYTES = 512 * 1024;
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+/** Matches the files this script writes, so pruning never deletes anything else. */
+const STORED_IMAGE_PATTERN = /^[0-9a-f]{16}\.avif$/u;
 const CONCURRENT_HOSTS = 8;
 const DELAY_BETWEEN_REQUESTS_TO_ONE_HOST_MS = 250;
 const USER_AGENT = "schalkneethling.com link preview refresh (+https://schalkneethling.com/)";
 
-const USAGE = `Usage: pnpm refresh:peek [--dry-run] [--only-new] [--limit N] [--report FILE]
+const USAGE = `Usage: pnpm refresh:peek [--dry-run] [--only-new] [--limit N] [--refresh-images] [--report FILE]
 
 Fetches the pages that posts link to and stores their preview metadata in
-${DEFAULT_CACHE_PATH}.
+${DEFAULT_CACHE_PATH} and their preview images in ${DEFAULT_IMAGES_DIRECTORY}.
 
-  --dry-run      Check the links and print the report without writing the cache.
-  --only-new     Check only links that have no cache entry yet.
-  --limit N      Check at most N links.
-  --report FILE  Also write the Markdown report to FILE.`;
+  --dry-run         Check the links and print the report without writing anything.
+  --only-new        Check only links that have no cache entry yet.
+  --limit N         Check at most N links.
+  --refresh-images  Download every preview image again, not only the missing ones.
+  --report FILE     Also write the Markdown report to FILE.`;
 
 export type RefreshOptions = {
   readonly postsDirectory?: string;
   readonly cachePath?: string;
+  readonly imagesDirectory?: string;
   readonly fetch?: typeof globalThis.fetch;
   readonly now?: Date;
   readonly dryRun?: boolean;
   readonly onlyNew?: boolean;
+  readonly refreshImages?: boolean;
   readonly limit?: number;
   readonly delayMs?: number;
 };
@@ -132,6 +142,54 @@ async function readCappedText(response: Response) {
   return text + decoder.decode();
 }
 
+/** Reads a whole response body, or returns `undefined` once it exceeds `MAX_IMAGE_BYTES`. */
+async function readBytesUpToLimit(response: Response) {
+  if (!response.body) {
+    return undefined;
+  }
+
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let bytesRead = 0;
+
+  for (;;) {
+    const { done, value } = await reader.read();
+
+    if (done) {
+      return Buffer.concat(chunks);
+    }
+
+    bytesRead += value.byteLength;
+
+    if (bytesRead > MAX_IMAGE_BYTES) {
+      await reader.cancel();
+      return undefined;
+    }
+
+    chunks.push(value);
+  }
+}
+
+/** Downloads an image, or returns `undefined` when the response is not a usable image. */
+async function downloadImage(url: string, fetchImpl: typeof globalThis.fetch) {
+  try {
+    const response = await fetchImpl(url, {
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      headers: { accept: "image/*", "user-agent": USER_AGENT },
+    });
+    const isImage = response.headers.get("content-type")?.startsWith("image/") ?? false;
+
+    if (!response.ok || !isImage) {
+      await response.body?.cancel();
+      return undefined;
+    }
+
+    return await readBytesUpToLimit(response);
+  } catch {
+    return undefined;
+  }
+}
+
 function errorDetails(error: unknown) {
   const cause = error instanceof Error && error.cause instanceof Error ? error.cause : error;
   const code =
@@ -186,17 +244,18 @@ function wait(milliseconds: number) {
 }
 
 /**
- * Checks every address. Requests to one host run one after another with a
- * pause between them, so a host with hundreds of links is not flooded, while
- * up to `CONCURRENT_HOSTS` different hosts are checked at the same time.
+ * Runs `task` for every address. Requests to one host run one after another
+ * with a pause between them, so a host with hundreds of addresses is not
+ * flooded, while up to `CONCURRENT_HOSTS` different hosts are handled at the
+ * same time.
  */
-async function checkLinks(
+async function runPerHost<TResult>(
   urls: readonly string[],
-  fetchImpl: typeof globalThis.fetch,
+  task: (url: string) => Promise<TResult>,
   delayMs: number,
 ) {
   const hostQueues = groupByHost(urls);
-  const checks: LinkCheck[] = [];
+  const results: TResult[] = [];
 
   async function worker() {
     for (let queue = hostQueues.shift(); queue; queue = hostQueues.shift()) {
@@ -205,22 +264,115 @@ async function checkLinks(
           await wait(delayMs);
         }
 
-        checks.push(await checkLink(url, fetchImpl));
+        results.push(await task(url));
       }
     }
   }
 
   await Promise.all(Array.from({ length: CONCURRENT_HOSTS }, worker));
-  return checks;
+  return results;
+}
+
+type ImageOptions = {
+  readonly imagesDirectory: string;
+  readonly fetchImpl: typeof globalThis.fetch;
+  readonly refreshImages: boolean;
+  readonly dryRun: boolean;
+  readonly delayMs: number;
+};
+
+/**
+ * Downloads and stores the preview image of every link that needs one, and
+ * records it on the link's entry. Links whose pages name the same image
+ * address share one download.
+ */
+async function storeImages(links: Record<string, PeekCacheEntry>, options: ImageOptions) {
+  const { imagesDirectory, fetchImpl, refreshImages, dryRun, delayMs } = options;
+  const linksByImageUrl = new Map<string, string[]>();
+
+  for (const [link, entry] of Object.entries(links)) {
+    if (entry.imageUrl && needsImage(entry, refreshImages)) {
+      linksByImageUrl.set(entry.imageUrl, [...(linksByImageUrl.get(entry.imageUrl) ?? []), link]);
+    }
+  }
+
+  if (!dryRun && linksByImageUrl.size > 0) {
+    await mkdir(imagesDirectory, { recursive: true });
+  }
+
+  const storeImage = async (imageUrl: string): Promise<[string, PeekImage | undefined]> => {
+    const sourceBytes = await downloadImage(imageUrl, fetchImpl);
+
+    if (!sourceBytes) {
+      return [imageUrl, undefined];
+    }
+
+    try {
+      const { image, data } = await processImage(sourceBytes);
+
+      if (!dryRun) {
+        await writeFile(path.join(imagesDirectory, image.file), data);
+      }
+
+      return [imageUrl, image];
+    } catch {
+      // The download was not an image that can be decoded.
+      return [imageUrl, undefined];
+    }
+  };
+
+  const stored = await runPerHost([...linksByImageUrl.keys()], storeImage, delayMs);
+  let failed = 0;
+
+  for (const [imageUrl, image] of stored) {
+    if (!image) {
+      failed += 1;
+      continue;
+    }
+
+    for (const link of linksByImageUrl.get(imageUrl) ?? []) {
+      links[link] = { ...links[link], image };
+    }
+  }
+
+  return { stored: stored.length - failed, failed };
+}
+
+/** Deletes stored image files that no entry refers to, and returns how many there were. */
+async function removeUnusedImages(
+  links: Record<string, PeekCacheEntry>,
+  imagesDirectory: string,
+  dryRun: boolean,
+) {
+  const usedFiles = new Set(Object.values(links).map((entry) => entry.image?.file));
+  let filenames: string[];
+
+  try {
+    filenames = await readdir(imagesDirectory);
+  } catch {
+    return 0;
+  }
+
+  const unusedFiles = filenames.filter(
+    (filename) => STORED_IMAGE_PATTERN.test(filename) && !usedFiles.has(filename),
+  );
+
+  if (!dryRun) {
+    await Promise.all(unusedFiles.map((filename) => rm(path.join(imagesDirectory, filename))));
+  }
+
+  return unusedFiles.length;
 }
 
 export async function refreshPeekCache({
   postsDirectory = DEFAULT_POSTS_DIRECTORY,
   cachePath = DEFAULT_CACHE_PATH,
+  imagesDirectory = DEFAULT_IMAGES_DIRECTORY,
   fetch: fetchImpl = globalThis.fetch,
   now = new Date(),
   dryRun = false,
   onlyNew = false,
+  refreshImages = false,
   limit = Number.POSITIVE_INFINITY,
   delayMs = DELAY_BETWEEN_REQUESTS_TO_ONE_HOST_MS,
 }: RefreshOptions = {}): Promise<RefreshSummary> {
@@ -230,7 +382,11 @@ export async function refreshPeekCache({
   const candidates = onlyNew
     ? allLinks.filter((link) => previousCache.links[link] === undefined)
     : allLinks;
-  const checks = await checkLinks(candidates.slice(0, limit), fetchImpl, delayMs);
+  const checks = await runPerHost(
+    candidates.slice(0, limit),
+    (url) => checkLink(url, fetchImpl),
+    delayMs,
+  );
   const checkByLink = new Map(checks.map((check) => [check.url, check]));
 
   const counts: Record<PeekLinkStatus, number> = { ok: 0, dead: 0, blocked: 0, unreachable: 0 };
@@ -268,6 +424,18 @@ export async function refreshPeekCache({
     }
   }
 
+  const imageCounts = await storeImages(links, {
+    imagesDirectory,
+    fetchImpl,
+    refreshImages,
+    dryRun,
+    delayMs,
+  });
+  const images: ImageSummary = {
+    ...imageCounts,
+    removed: await removeUnusedImages(links, imagesDirectory, dryRun),
+  };
+
   if (!dryRun) {
     await mkdir(path.dirname(cachePath), { recursive: true });
     await writeFile(cachePath, serializePeekCache({ refreshedAt: now.toISOString(), links }));
@@ -279,6 +447,7 @@ export async function refreshPeekCache({
     counts,
     deadLinks: deadLinks.sort((a, b) => a.url.localeCompare(b.url)),
     keptLinks: keptLinks.sort((a, b) => a.url.localeCompare(b.url)),
+    images,
   };
 }
 
@@ -287,6 +456,7 @@ async function runCli() {
     options: {
       "dry-run": { type: "boolean", default: false },
       "only-new": { type: "boolean", default: false },
+      "refresh-images": { type: "boolean", default: false },
       limit: { type: "string" },
       report: { type: "string" },
       help: { type: "boolean", default: false },
@@ -310,6 +480,7 @@ async function runCli() {
   const summary = await refreshPeekCache({
     dryRun: values["dry-run"],
     onlyNew: values["only-new"],
+    refreshImages: values["refresh-images"],
     ...(limit !== undefined && { limit }),
   });
   const report = formatRefreshReport(summary);
@@ -317,7 +488,7 @@ async function runCli() {
   console.log(report);
 
   if (values["dry-run"]) {
-    console.log("Dry run: the cache was not written.");
+    console.log("Dry run: nothing was written.");
   }
 
   if (values.report) {

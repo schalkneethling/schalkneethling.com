@@ -9,6 +9,8 @@ const LINKED_POST_TITLE = "Part 1: Structuring Feature Specifications for AI Age
 const EXTERNAL_LINK_NAME = "Structure your Figma file for better code";
 const EXTERNAL_LINK_HOST = "developers.figma.com";
 const EXTERNAL_LINK_ADDRESS = `https://${EXTERNAL_LINK_HOST}/docs/figma-mcp-server/structure-figma-file/`;
+const LINK_WITH_PICTURE_NAME = "How to structure Figma files for MCP and AI-powered code generation";
+const LINK_WITH_PICTURE_ADDRESS = "https://blog.logrocket.com/ux-design/design-to-code-with-figma-mcp/";
 const PREVIEWS_PATH = "/peek/part-2-organising-reference-materials-for-ai-agent-sessions.json";
 
 test.beforeEach(async ({ page }) => {
@@ -59,6 +61,35 @@ test("hovering a link to another site opens the card with the cached details", a
   await expect(card.locator("[data-peek-site-name]")).toHaveText(preview.siteName);
   // The preview comes from the committed cache, so hovering never contacts the other site.
   expect(externalRequests).toHaveLength(0);
+});
+
+test("a preview with a picture shows this site's stored copy of it", async ({ page }) => {
+  const requestedHosts = new Set<string>();
+
+  page.on("request", (request) => requestedHosts.add(new URL(request.url()).hostname));
+
+  const previews = await (await page.request.get(PREVIEWS_PATH)).json();
+  const preview = previews[LINK_WITH_PICTURE_ADDRESS];
+  const image = page.locator("#peek-card [data-peek-image]");
+
+  expect(preview?.image?.src, "the cache must hold a picture for this link").toMatch(
+    /^\/peek-images\/[0-9a-f]{16}\.avif$/u,
+  );
+  requestedHosts.clear();
+  await page.getByRole("link", { exact: true, name: LINK_WITH_PICTURE_NAME }).hover();
+
+  await expect(image).toBeVisible();
+  await expect(image).toHaveAttribute("src", preview.image.src);
+  await expect(image).toHaveAttribute("alt", "");
+  await expect
+    .poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth))
+    .toBe(preview.image.width);
+  expect([...requestedHosts]).toEqual(["localhost"]);
+
+  // A link to a post has no picture, so the previous link's picture must not stay.
+  await page.getByRole("link", { exact: true, name: "Part 3" }).first().hover();
+  await expect(page.locator("#peek-card [data-peek-title]")).toContainText("Part 3");
+  await expect(image).toBeHidden();
 });
 
 test("moving from one link to another replaces the preview", async ({ page }) => {

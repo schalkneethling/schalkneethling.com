@@ -1,0 +1,331 @@
+---
+/**
+ * Lets the reader break a small repository validator in one way and run the
+ * post's properties against it with fast-check, in the browser. Each run uses
+ * a new seed, so the results, and the steps fast-check takes to shrink a
+ * failure, change from run to run, the same way they do in a test suite.
+ *
+ * The model is a stand-in for Calavera's repository option, described in
+ * repositoryProperties.ts.
+ */
+import DemoPanel from "../registered-custom-properties/DemoPanel.astro";
+import { BREAKS, SLASH_GENERATORS } from "./repositoryProperties";
+
+const slashGenerators = Object.entries(SLASH_GENERATORS);
+---
+
+<DemoPanel title="Break the code, then run the properties">
+  <p slot="lead">
+    Pick one change to the code and run simplified versions of the five repository properties with fast-check, right here in your browser. Each property tries 100 generated values with a new seed.
+    The code is a small stand-in for Calavera's repository option: a core that trims and checks an <code>owner/name</code> value, and a schema that must accept whatever the core
+    accepts.
+  </p>
+
+  <break-the-code-demo>
+    <div class="choices">
+      <fieldset class="choice-group">
+        <legend>Change to the code</legend>
+        {
+          BREAKS.map((codeBreak, index) => (
+            <label class="choice">
+              <input type="radio" name="fast-check-break" value={codeBreak.id} checked={index === 0} />
+              <span>
+                <strong>{codeBreak.label}</strong>
+                <span class="choice-detail">{codeBreak.description}</span>
+              </span>
+            </label>
+          ))
+        }
+      </fieldset>
+
+      <fieldset class="choice-group">
+        <legend>Generator for the slash property</legend>
+        {
+          slashGenerators.map(([id, generator]) => (
+            <label class="choice">
+              <input type="radio" name="fast-check-slash-generator" value={id} checked={id === "valid-parts"} />
+              <span>
+                <strong>{generator.label}</strong>
+                <code class="choice-detail">{generator.code}</code>
+              </span>
+            </label>
+          ))
+        }
+      </fieldset>
+    </div>
+
+    <div class="demo-controls">
+      <button type="button" class="demo-button demo-button-primary" data-run>Run the properties</button>
+      <button type="button" class="demo-button" data-run-many>Run 20 times</button>
+    </div>
+
+    <p class="summary" aria-live="polite" data-summary></p>
+    <ol class="results" data-results></ol>
+
+    <p class="demo-takeaway">
+      <strong>Try this:</strong> choose <em>Pattern allows extra slashes</em> with the <em>Before</em> generator and run it 20 times. Most runs pass, because random parts are almost
+      always refused for some other reason. Switch to the <em>After</em> generator and every run fails, the way it should.
+    </p>
+  </break-the-code-demo>
+</DemoPanel>
+
+<style>
+  break-the-code-demo {
+    display: grid;
+    gap: 1.15rem;
+  }
+
+  .choices {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+
+  .choice-group {
+    align-content: start;
+    background-color: var(--demo-surface-raised);
+    border: 1px solid var(--demo-border);
+    border-radius: 0.75rem;
+    display: grid;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0.9rem 1.1rem;
+  }
+
+  .choice-group legend {
+    color: var(--demo-text-muted);
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding-inline: 0.25rem;
+  }
+
+  .choice {
+    align-items: start;
+    cursor: pointer;
+    display: grid;
+    font-size: 0.9rem;
+    gap: 0.6rem;
+    grid-template-columns: auto 1fr;
+  }
+
+  .choice input {
+    margin-block-start: 0.3rem;
+  }
+
+  .choice > span {
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .choice-detail {
+    color: var(--demo-text-muted);
+    font-size: 0.82rem;
+    overflow-wrap: anywhere;
+  }
+
+  .summary {
+    color: var(--demo-text);
+    font-weight: 600;
+    margin: 0;
+  }
+
+  .results {
+    display: grid;
+    gap: 0.6rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .results :global(.result) {
+    background-color: var(--demo-surface-sunken);
+    border: 1px solid var(--demo-border);
+    border-radius: 0.6rem;
+    display: grid;
+    font-size: 0.875rem;
+    gap: 0.45rem;
+    padding: 0.75rem 1rem;
+  }
+
+  .results :global(.result-head) {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+    justify-content: space-between;
+  }
+
+  .results :global(.badge) {
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    font-family: ui-monospace, monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.15rem 0.6rem;
+    white-space: nowrap;
+  }
+
+  .results :global(.badge[data-state="passed"]) {
+    background-color: rgb(110 231 183 / 0.12);
+    color: #6ee7b7;
+  }
+
+  .results :global(.badge[data-state="failed"]) {
+    background-color: rgb(252 165 165 / 0.12);
+    color: #fca5a5;
+  }
+
+  .results :global(.result-detail) {
+    color: var(--demo-text-muted);
+    font-size: inherit;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .results :global(.result-detail code) {
+    color: var(--demo-amber);
+  }
+
+  .results :global(summary) {
+    color: var(--demo-sky);
+    cursor: pointer;
+    font-size: 0.82rem;
+  }
+
+  .results :global(.steps) {
+    display: grid;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8rem;
+    gap: 0.25rem;
+    margin: 0.5rem 0 0;
+    overflow-wrap: anywhere;
+    padding-inline-start: 1.75rem;
+  }
+</style>
+
+<script>
+  import { runProperties, showValue } from "./repositoryProperties";
+  import type { BreakId, PropertyResult, SlashGenerator } from "./repositoryProperties";
+
+  const MANY_RUNS = 20;
+
+  function requireElement<T extends Element>(root: ParentNode, selector: string): T {
+    const element = root.querySelector<T>(selector);
+    if (!element) {
+      throw new Error(`break-the-code-demo: missing ${selector}`);
+    }
+    return element;
+  }
+
+  function checkedValue(root: ParentNode, name: string): string {
+    return requireElement<HTMLInputElement>(root, `input[name="${name}"]:checked`).value;
+  }
+
+  function element<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string) {
+    const node = document.createElement(tag);
+    if (className) {
+      node.className = className;
+    }
+    if (text !== undefined) {
+      node.textContent = text;
+    }
+    return node;
+  }
+
+  function badge(passed: boolean, text: string) {
+    const node = element("span", "badge", text);
+    node.dataset.state = passed ? "passed" : "failed";
+    return node;
+  }
+
+  function resultHead(name: string, passed: boolean, badgeText: string) {
+    const head = element("div", "result-head");
+    head.append(element("strong", undefined, name), badge(passed, badgeText));
+    return head;
+  }
+
+  /** One property's result from a single run, with the shrink steps when it failed. */
+  function singleResult(result: PropertyResult) {
+    const item = element("li", "result");
+    item.append(resultHead(result.name, result.passed, result.passed ? "Passed" : "Failed"));
+
+    if (result.passed) {
+      item.append(element("p", "result-detail", `${result.numRuns} generated values, none failed.`));
+      return item;
+    }
+
+    const shrunk = result.shrinkSteps.at(-1) ?? "";
+    const detail = element("p", "result-detail");
+    detail.append(
+      `Failed on generated value ${result.numRuns} of ${result.configuredRuns}. Shrunk ${result.numShrinks} time(s) to `,
+      element("code", undefined, showValue(shrunk)),
+      ".",
+    );
+
+    const steps = element("details");
+    steps.append(element("summary", undefined, "Show how fast-check shrank it"));
+    const list = element("ol", "steps");
+    for (const step of result.shrinkSteps) {
+      list.append(element("li", undefined, showValue(step)));
+    }
+    steps.append(list);
+
+    item.append(detail, steps);
+    return item;
+  }
+
+  /** One property's failure count over several runs, each with its own seed. */
+  function manyResult(name: string, failures: number) {
+    const item = element("li", "result");
+    const caughtEveryTime = failures === MANY_RUNS;
+    const neverCaught = failures === 0;
+    const badgeText = neverCaught ? "Passed every run" : `Failed ${failures} of ${MANY_RUNS}`;
+    item.append(resultHead(name, neverCaught, badgeText));
+    if (!neverCaught && !caughtEveryTime) {
+      item.append(
+        element("p", "result-detail", `The break went unnoticed in ${MANY_RUNS - failures} of ${MANY_RUNS} runs.`),
+      );
+    }
+    return item;
+  }
+
+  class BreakTheCodeDemo extends HTMLElement {
+    connectedCallback() {
+      const runButton = requireElement<HTMLButtonElement>(this, "[data-run]");
+      const runManyButton = requireElement<HTMLButtonElement>(this, "[data-run-many]");
+      const summary = requireElement<HTMLElement>(this, "[data-summary]");
+      const results = requireElement<HTMLOListElement>(this, "[data-results]");
+
+      const options = () => ({
+        codeBreak: checkedValue(this, "fast-check-break") as BreakId,
+        slashGenerator: checkedValue(this, "fast-check-slash-generator") as SlashGenerator,
+      });
+
+      const runOnce = () => {
+        const propertyResults = runProperties(options());
+        const failed = propertyResults.filter((result) => !result.passed).length;
+        summary.textContent =
+          failed === 0
+            ? `All 5 properties passed (seed ${propertyResults[0].seed}).`
+            : `${failed} of 5 properties failed (seed ${propertyResults[0].seed}).`;
+        results.replaceChildren(...propertyResults.map(singleResult));
+      };
+
+      const runMany = () => {
+        const runs = Array.from({ length: MANY_RUNS }, () => runProperties(options()));
+        const [first] = runs;
+        const items = first.map((result, index) =>
+          manyResult(result.name, runs.filter((run) => !run[index].passed).length),
+        );
+        summary.textContent = `Ran the 5 properties ${MANY_RUNS} times, each time with a new seed.`;
+        results.replaceChildren(...items);
+      };
+
+      runButton.addEventListener("click", runOnce);
+      runManyButton.addEventListener("click", runMany);
+      runOnce();
+    }
+  }
+
+  customElements.define("break-the-code-demo", BreakTheCodeDemo);
+</script>

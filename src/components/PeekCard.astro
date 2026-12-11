@@ -1,0 +1,143 @@
+---
+import { PEEK_CARD_ID } from "../lib/peekPreview";
+
+interface Props {
+  /** The address of the post's preview data, such as `/peek/my-post.json`. */
+  previewsUrl: string;
+}
+
+const { previewsUrl } = Astro.props;
+const siteOrigin = Astro.site?.origin;
+---
+
+{/*
+  The one preview card on a post page. Every link with a preview points at it
+  through `interestfor`, so the browser opens it on hover or keyboard focus,
+  anchors it to that link, and closes it on Escape or when the reader moves
+  away. Browsers without `interestfor` never open it.
+*/}
+<div
+  class="peek-card"
+  data-peek-site={siteOrigin}
+  data-peek-src={previewsUrl}
+  id={PEEK_CARD_ID}
+  popover="hint"
+>
+  <p class="peek-card-site" data-peek-site-name></p>
+  <p class="peek-card-title" data-peek-title></p>
+  <p class="peek-card-description" data-peek-description></p>
+</div>
+
+<style>
+  .peek-card {
+    background-color: var(--color-surface-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-default, 0.5rem);
+    box-shadow: 0 var(--size-4, 0.25rem) var(--size-16, 1rem) rgb(1 42 74 / 20%);
+    color: var(--color-text);
+    inline-size: min(22rem, calc(100vi - 2rem));
+    inset: auto;
+    margin: var(--size-8, 0.5rem) 0;
+    overflow: hidden;
+    padding: var(--size-16, 1rem);
+    position: fixed;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+
+  /*
+   * The card opens before its preview has loaded on the first hover, and it
+   * still holds the previous link's preview on later ones. It stays invisible
+   * until the script marks it ready.
+   */
+  .peek-card:not([data-state="ready"]) {
+    visibility: hidden;
+  }
+
+  /* A long press shows interest on a touch screen, where it would fight the browser's own link menu. */
+  @media (hover: none) {
+    .peek-card {
+      display: none;
+    }
+  }
+
+  .peek-card p {
+    font-size: var(--typography-size-default);
+    margin: 0;
+  }
+
+  .peek-card .peek-card-site {
+    color: var(--color-text-muted);
+    font-size: var(--typography-size-small, 0.875rem);
+    margin-block-end: var(--size-4, 0.25rem);
+  }
+
+  .peek-card .peek-card-title {
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .peek-card .peek-card-description {
+    margin-block-start: var(--size-8, 0.5rem);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .peek-card {
+      opacity: 0;
+      transition:
+        opacity 0.15s ease-out,
+        display 0.15s allow-discrete,
+        overlay 0.15s allow-discrete;
+    }
+
+    .peek-card:popover-open {
+      opacity: 1;
+    }
+
+    @starting-style {
+      .peek-card:popover-open {
+        opacity: 0;
+      }
+    }
+  }
+</style>
+
+<script>
+  import { PEEK_CARD_ID } from "../lib/peekPreview";
+
+  const card = document.getElementById(PEEK_CARD_ID);
+  const supportsInterest = "interestForElement" in HTMLAnchorElement.prototype;
+  const canHover = window.matchMedia("(hover: hover)").matches;
+
+  if (card && supportsInterest && !canHover) {
+    card.addEventListener("interest", (event) => event.preventDefault());
+  }
+
+  if (card && supportsInterest && canHover) {
+    // The module and the preview data are only requested once the reader
+    // points at or focuses a link that has a preview.
+    const loadModule = () => import("../scripts/peek-card.ts");
+    const warmUp = (event: Event) => {
+      const isPeekLink =
+        event.target instanceof Element &&
+        event.target.closest(`a[interestfor="${PEEK_CARD_ID}"]`) !== null;
+
+      if (isPeekLink) {
+        void loadModule().then((module) => module.warmUp(card));
+      }
+    };
+
+    document.addEventListener("pointerover", warmUp, { passive: true });
+    document.addEventListener("focusin", warmUp);
+
+    card.addEventListener("interest", (event) => {
+      const link = "source" in event ? event.source : undefined;
+
+      card.dataset.state = "loading";
+
+      if (link instanceof HTMLAnchorElement) {
+        void loadModule().then((module) => module.showPreview(card, link));
+      }
+    });
+  }
+</script>

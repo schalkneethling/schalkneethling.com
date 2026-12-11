@@ -34,6 +34,10 @@ function collapseWhitespace(value: string) {
 export function capLength(value: string, maxLength: number) {
   const characters = Array.from(value);
 
+  if (maxLength <= 0) {
+    return "";
+  }
+
   if (characters.length <= maxLength) {
     return value;
   }
@@ -52,6 +56,8 @@ function cleanText(value: string | null | undefined, maxLength: number) {
  * attribute, or the `name` attribute when `property` is absent, because some
  * sites (MDN among them) write `<meta name="og:image">`. The first tag with
  * non-empty content wins, so an empty duplicate cannot hide a real value.
+ * Content is stored as written, apart from surrounding whitespace, because
+ * collapsing the whitespace inside an image address would change the address.
  */
 function readMetaTags(metaElements: Iterable<MetaElement>) {
   const tags = new Map<string, string>();
@@ -60,7 +66,7 @@ function readMetaTags(metaElements: Iterable<MetaElement>) {
     const key = (element.getAttribute("property") ?? element.getAttribute("name"))
       ?.trim()
       .toLowerCase();
-    const content = collapseWhitespace(element.getAttribute("content") ?? "");
+    const content = (element.getAttribute("content") ?? "").trim();
 
     if (key && content && !tags.has(key)) {
       tags.set(key, content);

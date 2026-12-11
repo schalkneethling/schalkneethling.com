@@ -126,6 +126,8 @@ describe("extractPeekMetadata", () => {
       ["/images/card.png", "https://example.com/images/card.png"],
       ["card.png", "https://example.com/articles/card.png"],
       ["//cdn.example.com/card.png", "https://cdn.example.com/card.png"],
+      ["/images/my  card.png", "https://example.com/images/my%20%20card.png"],
+      ["  /images/card.png  ", "https://example.com/images/card.png"],
     ])("resolves %j against the page address", (content, expected) => {
       const html = page(`<meta property="og:image" content="${content}">`);
 
@@ -159,11 +161,16 @@ describe("capLength", () => {
     expect(capLength("😀😀😀😀", 3)).toBe("😀😀…");
   });
 
+  it("returns nothing when the maximum leaves no room for a character", () => {
+    expect(capLength("abc", 0)).toBe("");
+    expect(capLength("abc", -1)).toBe("");
+  });
+
   it("never returns more characters than the maximum", () => {
     fc.assert(
       fc.property(
         fc.string({ unit: "grapheme" }),
-        fc.integer({ min: 1, max: 50 }),
+        fc.integer({ min: 0, max: 50 }),
         (value, maxLength) => {
           expect(Array.from(capLength(value, maxLength)).length).toBeLessThanOrEqual(maxLength);
         },

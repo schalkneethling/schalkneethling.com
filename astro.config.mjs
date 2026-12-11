@@ -1,11 +1,24 @@
 import { defineConfig } from "astro/config";
 
 import mdx from "@astrojs/mdx";
+import { satteri } from "@astrojs/markdown-satteri";
+
+import { createPeekPlugin } from "./src/lib/peekPlugin.ts";
+
+const SITE_URL = "https://schalkneethling.com/";
 
 // https://astro.build/config
 export default defineConfig({
-  site: "https://schalkneethling.com/",
+  site: SITE_URL,
   markdown: {
+    processor: satteri({
+      hastPlugins: [
+        createPeekPlugin({
+          siteUrl: SITE_URL,
+          postsDirectory: "src/content/posts",
+        }),
+      ],
+    }),
     syntaxHighlight: {
       type: "shiki",
       excludeLangs: ["math", "mermaid"],

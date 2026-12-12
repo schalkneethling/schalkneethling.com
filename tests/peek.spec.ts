@@ -128,11 +128,12 @@ test("a failed preview data request is tried again", async ({ page }) => {
   expect(requests).toBe(2);
 });
 
-test("a device without hover gets no card", async ({ browser }) => {
-  const context = await browser.newContext({ hasTouch: true, isMobile: true });
+test("a device without hover gets no card", async ({ baseURL, browser }) => {
+  // A context made by hand does not inherit the configured base address.
+  const context = await browser.newContext({ baseURL, hasTouch: true, isMobile: true });
   const page = await context.newPage();
 
-  await page.goto(`http://localhost:4321${POST_PATH}`);
+  await page.goto(POST_PATH);
   expect(await page.evaluate(() => window.matchMedia("(hover: none)").matches)).toBe(true);
   await page.getByRole("link", { exact: true, name: "Part 1" }).focus();
   await page.waitForTimeout(1500);

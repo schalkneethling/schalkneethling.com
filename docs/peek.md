@@ -88,14 +88,14 @@ The slide has to start on the link's side of the card, and the browser decides
 that side: below the link when there is room, above it when there is not.
 
 ```
-<div popover id="peek-card">        positioned by the browser; container-type: anchored
-  <div class="peek-card-surface">   the visible card; this is what slides and grows
+<peek-card popover id="peek-card">       positioned by the browser; container-type: anchored
+  <article class="peek-card-surface">    the visible card; this is what slides and grows
 ```
 
 An anchored container query (`@container anchored(fallback: flip-block)`)
 reports which placement the browser chose, but like every container query it
-can only style what is inside the container. That is why the visible card is a
-separate element inside the popover. A browser without anchored container
+can only style what is inside the container. That is why the article, not the
+popover, carries the background, border, and shadow. A browser without anchored container
 queries always slides the card downward.
 
 The View Transitions API is not used here. The browser opens the card, not our

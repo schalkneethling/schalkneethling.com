@@ -21,6 +21,7 @@
     "standard-site:sync": "pnpm standard-site:lexicons:build && varlock run -- node scripts/sync-standard-site-records.ts",
     "standard-site:validate": "pnpm run build && node scripts/validate-standard-site-build.ts",
     "refresh:project-docs": "node scripts/refresh-project-doc-cache.mjs",
+    "refresh:peek": "node scripts/refresh-peek-cache.ts",
     "preview": "astro preview",
     "astro": "astro",
     "typecheck": "astro check",
@@ -35,6 +36,7 @@
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
+    "@astrojs/markdown-satteri": "^0.4.10",
     "@astrojs/mdx": "^8.1.6",
     "@astrojs/rss": "^4.0.19",
     "@atproto/common-web": "^0.5.20",
@@ -64,6 +66,7 @@
     "remark-frontmatter": "^5.0.0",
     "remark-mdx": "^3.1.1",
     "remark-parse": "^11.0.0",
+    "sharp": "^0.35.6",
     "stylelint": "^18.1.0",
     "stylelint-config-standard": "^41.1.0",
     "stylelint-order": "^9.0.0",

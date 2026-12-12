@@ -17,8 +17,8 @@ and the guardrails for merging.
 
 Move a post to `src/content/posts/` only when every review round is finished
 and the owner says publish. A revert commit on a post PR means this rule was
-broken. Publish from a branch named `post-<slug>`, as the publishing doc
-requires.
+broken. Publish from a branch named `post-<slug>` unless the environment
+assigns a branch, as the publishing doc says.
 
 ## Development Commands
 

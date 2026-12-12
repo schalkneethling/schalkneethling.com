@@ -155,26 +155,30 @@ with these guardrails:
 1. Publish only the draft that was named. If the request is ambiguous, ask.
 2. Do not edit the post's content, title, description, or tags while
    publishing. Report anything that looks wrong and stop.
-3. Run the dry run first and show its output before running `--write`.
-4. Confirm the staged diff is a rename with only the `pubDate` line changed.
-5. Run `pnpm post:verify <slug>`. If it cannot run, for example because the
+3. Before running `pnpm post:publish`, have a separate agent review the
+   draft as written, using an Opus model at medium effort. The review looks
+   for factual errors, claims the post does not support, broken links, and
+   anything a reader would trip over. Report its findings to the author. If
+   there are any, stop: changing the content needs the author's approval, as
+   guardrail 2 says, and the post moves to `src/content/posts/` only after
+   the author has answered every finding and says publish.
+4. Run the dry run first and show its output before running `--write`.
+5. Confirm the staged diff is a rename with only the `pubDate` line changed.
+6. Run `pnpm post:verify <slug>`. If it cannot run, for example because the
    environment has no Playwright Chromium for the Open Graph cards, say so
    explicitly rather than reporting the post as verified.
-6. Stop at the first failing step and report it. Never bypass a failing check,
+7. Stop at the first failing step and report it. Never bypass a failing check,
    skip a hook, or change tests to get a step to pass.
-7. Before opening the pull request, have a separate agent review the post
-   as written, using an Opus model at medium effort. The review looks for
-   factual errors, claims the post does not support, broken links, and
-   anything a reader would trip over. Report its findings to the author.
-   Changing the content because of a finding needs the author's approval,
-   as guardrail 2 says.
 8. Open the pull request with whatever GitHub tooling the environment
    provides. Use the `post-<slug>` branch name unless the environment assigns
    a branch.
 9. Merge as soon as every check on the pull request has passed, every review
    thread is resolved, and the pull request contains nothing except the post.
    The author does not need to approve the merge separately. Otherwise stop
-   at the open pull request and report its link.
+   at the open pull request and report its link. If a review on the pull
+   request asks for a content change, do not move the post back to
+   `src/content/drafts/` on that branch. Report the request to the author
+   and stop.
 10. After merging, switch the local checkout to `main` and run
     `git pull && git trim`, then `vp i` to install the latest dependencies.
     If `git trim` is not installed, say so rather than deleting branches

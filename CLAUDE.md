@@ -8,6 +8,17 @@ Before scoping an issue or task, starting a new piece of work, or expanding an
 implementation beyond its original acceptance criteria, read [PR.md](PR.md).
 Use it to keep changes coherent and comfortably reviewable.
 
+## Writing Posts
+
+Before you draft or revise a post, use the `schalk-tech-blog-writer` skill.
+It is the author's voice guide, and it tells you to read the author's two or
+three most recent posts and calibrate to them. Without the skill, read the
+two or three newest posts in `src/content/posts/` by `pubDate` before you
+write.
+
+The title and description belong to the author. Propose them, and do not
+commit your own without asking.
+
 ## Publishing Posts
 
 Drafts live in `src/content/drafts/` and are never built. When asked to

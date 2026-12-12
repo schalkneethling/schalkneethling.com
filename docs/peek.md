@@ -78,6 +78,30 @@ because titles and descriptions come from other sites.
 A device without hover gets no card. A long press would show interest there,
 and it would compete with the browser's own link menu.
 
+### How the card moves
+
+The card fades in while it grows slightly and slides a short way out from the
+link, and it leaves the same way in reverse. This is CSS only, and a reader who
+asked for reduced motion gets none of it.
+
+The slide has to start on the link's side of the card, and the browser decides
+that side: below the link when there is room, above it when there is not.
+
+```
+<div popover id="peek-card">        positioned by the browser; container-type: anchored
+  <div class="peek-card-surface">   the visible card; this is what slides and grows
+```
+
+An anchored container query (`@container anchored(fallback: flip-block)`)
+reports which placement the browser chose, but like every container query it
+can only style what is inside the container. That is why the visible card is a
+separate element inside the popover. A browser without anchored container
+queries always slides the card downward.
+
+The View Transitions API is not used here. The browser opens the card, not our
+script, and a view transition makes the page ignore the pointer while it runs,
+which works against a card that follows the pointer.
+
 ## Keeping the cache fresh
 
 The `Refresh Peek cache` workflow runs `pnpm refresh:peek` on the first day of

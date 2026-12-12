@@ -213,3 +213,112 @@ test("a device without hover gets no card", async ({ baseURL, browser }) => {
   await expect(page.locator("#peek-card")).toBeHidden();
   await context.close();
 });
+
+/**
+ * Reads the offset the card's surface starts its slide from, in pixels. A
+ * negative offset starts above the card's resting place and a positive one
+ * below it.
+ */
+async function readSlideOffset(page: import("@playwright/test").Page) {
+  return page.locator("#peek-card .peek-card-surface").evaluate((surface) => {
+    const probe = document.createElement("span");
+
+    probe.style.translate = "0 var(--peek-slide-from)";
+    surface.append(probe);
+
+    const [, offset = "0"] = getComputedStyle(probe).translate.split(" ");
+
+    probe.remove();
+    return Number.parseFloat(offset);
+  });
+}
+
+test.describe("the card's motion", () => {
+  test("the card slides out from the link, whichever side of the link it opens on", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+
+    const link = page.getByRole("link", { exact: true, name: LINK_WITH_PICTURE_NAME });
+    const card = page.locator("#peek-card");
+    const edges = async () => {
+      const linkBox = await link.boundingBox();
+      const cardBox = await card.boundingBox();
+
+      if (!linkBox || !cardBox) {
+        throw new Error("the link and the open card must both be on screen");
+      }
+
+      return {
+        cardBottom: cardBox.y + cardBox.height,
+        cardTop: cardBox.y,
+        linkBottom: linkBox.y + linkBox.height,
+        linkTop: linkBox.y,
+      };
+    };
+
+    // With room below the link, the card opens below it and starts higher up.
+    await link.evaluate((element) => element.scrollIntoView({ block: "start" }));
+    await link.hover();
+    await expect(card).toBeVisible();
+
+    const below = await edges();
+
+    expect(below.cardTop).toBeGreaterThanOrEqual(below.linkBottom);
+    expect(await readSlideOffset(page)).toBeLessThan(0);
+
+    await page.mouse.move(0, 0);
+    await expect(card).toBeHidden();
+
+    // Without room below, the browser puts the card above and it starts lower down.
+    // The pointer is moved by hand here, because hover() may scroll the link
+    // back to the middle of the viewport.
+    await link.evaluate((element) => {
+      const roomBelowLink = 120;
+      const distance = element.getBoundingClientRect().bottom - (window.innerHeight - roomBelowLink);
+
+      window.scrollBy({ behavior: "instant", top: distance });
+    });
+
+    const [firstLine] = await link.evaluate((element) =>
+      [...element.getClientRects()].map(({ x, y, width, height }) => ({ x, y, width, height })),
+    );
+
+    await page.mouse.move(firstLine.x + firstLine.width / 2, firstLine.y + firstLine.height / 2);
+    await expect(card).toBeVisible();
+
+    const above = await edges();
+
+    expect(above.cardBottom).toBeLessThanOrEqual(above.linkTop);
+    expect(await readSlideOffset(page)).toBeGreaterThan(0);
+  });
+
+  test("the card fades and settles into place when motion is welcome", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+
+    const card = page.locator("#peek-card");
+    const surface = card.locator(".peek-card-surface");
+
+    await expect(surface).not.toHaveCSS("transition-duration", "0s");
+    await page.getByRole("link", { exact: true, name: "Part 1" }).hover();
+
+    await expect(card).toHaveCSS("opacity", "1");
+    await expect(surface).toHaveCSS("scale", "1");
+    await expect(surface).toHaveCSS("translate", "0px");
+  });
+
+  test("the card does not move for a reader who asked for reduced motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+
+    const card = page.locator("#peek-card");
+    const surface = card.locator(".peek-card-surface");
+
+    await expect(card).toHaveCSS("transition-duration", "0s");
+    await expect(surface).toHaveCSS("transition-duration", "0s");
+    await expect(surface).toHaveCSS("scale", "none");
+    await expect(surface).toHaveCSS("translate", "none");
+
+    await page.getByRole("link", { exact: true, name: "Part 1" }).hover();
+    await expect(card).toBeVisible();
+  });
+});

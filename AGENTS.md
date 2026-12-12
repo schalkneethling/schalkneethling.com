@@ -15,6 +15,11 @@ publish a draft, follow [docs/publishing-posts.md](docs/publishing-posts.md)
 exactly: it defines the `pnpm post:publish` and `pnpm post:verify` commands
 and the guardrails for merging.
 
+Move a post to `src/content/posts/` only when every review round is finished
+and the owner says publish. A revert commit on a post PR means this rule was
+broken. Publish from a branch named `post-<slug>`, as the publishing doc
+requires.
+
 ## Development Commands
 
 | Command | Description |

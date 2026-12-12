@@ -161,7 +161,9 @@ with these guardrails:
    anything a reader would trip over. Report its findings to the author. If
    there are any, stop: changing the content needs the author's approval, as
    guardrail 2 says, and the post moves to `src/content/posts/` only after
-   the author has answered every finding and says publish.
+   the author has answered every finding and says publish. If the request
+   was anything other than to publish, for example to prepare a draft for
+   publishing, stop after the review even when it finds nothing.
 4. Run the dry run first and show its output before running `--write`.
 5. Confirm the staged diff is a rename with only the `pubDate` line changed.
 6. Run `pnpm post:verify <slug>`. If it cannot run, for example because the

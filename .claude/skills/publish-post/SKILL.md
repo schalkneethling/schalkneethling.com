@@ -16,7 +16,8 @@ The procedure, in order:
 2. Have a separate Opus agent at medium effort review the draft, and report
    its findings to the author. If there are any, stop. Content changes need
    the author's approval, and the post moves only after the author has
-   answered every finding and says publish.
+   answered every finding and says publish. If the author asked only to
+   prepare the draft, stop after the review even when it finds nothing.
 3. Start a `post-<slug>` branch from an up-to-date `main`, unless the
    environment assigns a branch.
 4. Run `pnpm post:publish <slug>` and show the dry-run output.

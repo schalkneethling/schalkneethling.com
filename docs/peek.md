@@ -62,13 +62,15 @@ resolves) loses its preview.
 ### Stage 3: the browser
 
 `src/components/PeekCard.astro` adds one card to a post page: a
-`<div popover="hint" id="peek-card">`. Every link with a preview points at that
-one card. The browser does the rest: it opens the card on hover or keyboard
+`<peek-card popover="hint" id="peek-card">` custom element. It has no shadow
+root, so the site's styles apply to it. Its content is an `<article>` with the
+site name and the title, a level four heading, in an `<hgroup>`. Every link
+with a preview points at that one card. The browser does the rest: it opens the card on hover or keyboard
 focus, anchors it to the link, keeps it open while the pointer is on it, and
 closes it on Escape or when the reader moves away.
 
-The script only fills the card in. A post page with previews loads a loader
-script of under 1 KB. The card module and `/peek/<post>.json` are requested the
+The element only fills the card in. A post page with previews loads the
+element's definition, a script of about 1 KB. The card module and `/peek/<post>.json` are requested the
 first time the reader points at or focuses a link with a preview, so a reader
 who never does that downloads no preview data. The text is set with `textContent`,
 because titles and descriptions come from other sites.

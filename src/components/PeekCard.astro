@@ -112,10 +112,19 @@ const siteOrigin = Astro.site?.origin;
     margin: 0;
   }
 
+  /*
+   * Limits the description to four lines, ending in an ellipsis. `line-clamp`
+   * is the standard property, and no browser ships it yet. Until one does, the
+   * three prefixed declarations are the only way to clamp with an ellipsis.
+   * They carry a deprecated label, but the CSS Overflow specification defines
+   * them as a set and browsers keep them for compatibility. Remove them when
+   * `line-clamp` is widely available.
+   */
   .peek-card .peek-card-description {
     -webkit-box-orient: vertical;
     display: -webkit-box;
     font-size: var(--typography-size-small, 0.875rem);
+    line-clamp: 4;
     -webkit-line-clamp: 4;
     margin-block-start: var(--size-8, 0.5rem);
     overflow: hidden;

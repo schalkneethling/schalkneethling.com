@@ -14,6 +14,8 @@ pubDate: 2026-06-25
 description: "Why re-calling vi.doMock stopped working in Vitest 4."
 author: "Schalk Neethling"
 tags: [testing, javascript, vitest]
+standardSite:
+  publish: false
 ---
 
 The body of the post.
@@ -107,6 +109,56 @@ describe("planDraftPublication", () => {
     if (result.ok) return;
 
     expect(result.errors).toEqual([expect.stringContaining("description")]);
+  });
+
+  it.each([true, false])(
+    "accepts the Standard.site decision publish: %s",
+    (publish) => {
+      const decidedSource = draftSource.replace(
+        "  publish: false\n",
+        `  publish: ${publish}\n`,
+      );
+      const result = planFor({ draftSource: decidedSource });
+
+      expect(result.ok).toBe(true);
+      if (!result.ok) return;
+
+      expect(result.plan.source).toBe(
+        decidedSource.replace("pubDate: 2026-06-25", "pubDate: 2026-10-16"),
+      );
+    },
+  );
+
+  it.each(["yes", "on"])(
+    "refuses publish: %s, which the build reads as a string, not a boolean",
+    (value) => {
+      const result = planFor({
+        draftSource: draftSource.replace(
+          "  publish: false\n",
+          `  publish: ${value}\n`,
+        ),
+      });
+
+      expect(result.ok).toBe(false);
+      if (result.ok) return;
+
+      expect(result.errors).toEqual([
+        expect.stringContaining('"standardSite.publish"'),
+      ]);
+    },
+  );
+
+  it("refuses a draft without a Standard.site decision", () => {
+    const result = planFor({
+      draftSource: draftSource.replace("standardSite:\n  publish: false\n", ""),
+    });
+
+    expect(result).toEqual({
+      ok: false,
+      errors: [
+        'The draft frontmatter has no Standard.site decision. Add "standardSite:" with "publish: true" to publish the post to Standard.site as well, or "publish: false" to keep it on the website only.',
+      ],
+    });
   });
 
   it("refuses a draft without frontmatter", () => {

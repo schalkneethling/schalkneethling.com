@@ -183,13 +183,30 @@ export function planDraftPublication({
   const [valueStart, valueEnd] = pubDateRange;
   const updatedYaml = `${yaml.slice(0, valueStart)}${publishDate}${yaml.slice(valueEnd)}`;
 
-  // Astro reads frontmatter as YAML 1.1, where an unquoted date is a Date.
+  // Match how Astro parses frontmatter (parseYaml in
+  // @astrojs/internal-helpers/dist/yaml.js): the YAML core schema plus
+  // timestamps. An unquoted date becomes a Date, and `yes` or `on` stays a
+  // string, so a value the build would reject is rejected here too.
   const validation = postSchema.safeParse(
-    parse(updatedYaml, { schema: "yaml-1.1" }),
+    parse(updatedYaml, {
+      customTags: ["timestamp"],
+      merge: true,
+      schema: "core",
+    }),
   );
 
   if (!validation.success) {
     return { ok: false, errors: formatSchemaIssues(validation.error.issues) };
+  }
+
+  // The posts schema keeps standardSite optional for posts published before
+  // Standard.site existed. A new post must record the decision either way.
+  const hasStandardSiteDecision = validation.data.standardSite !== undefined;
+
+  if (!hasStandardSiteDecision) {
+    return refuse(
+      'The draft frontmatter has no Standard.site decision. Add "standardSite:" with "publish: true" to publish the post to Standard.site as well, or "publish: false" to keep it on the website only.',
+    );
   }
 
   const isVisibleAtBuildTime = isPublishedPost({ data: validation.data }, now);

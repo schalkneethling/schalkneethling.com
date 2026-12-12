@@ -24,16 +24,19 @@ in the draft first and publish afterwards.
 
 ## Before you publish
 
-Decide whether the post should also be published to Standard.site. If it
-should, add the selection to the draft frontmatter before publishing:
+Decide whether the post should also be published to Standard.site, and record
+the decision in the draft frontmatter. `pnpm post:publish` refuses a draft
+that has no decision. Use `publish: true` to publish the post to Standard.site
+as well, or `publish: false` to keep it on the website only:
 
 ```yaml
 standardSite:
   publish: true
 ```
 
-The Standard.site record is created after the post is live, as described in
-the [README](../README.md#standardsite).
+With `publish: true`, the Standard.site record is created after the post is
+live, as described in
+[Recording the Standard.site record](#recording-the-standardsite-record).
 
 ## Publishing from the terminal
 
@@ -45,6 +48,15 @@ git pull
 git switch -c post-<slug>
 ```
 
+If the draft's `standardSite` decision is new or changed, commit it now, on
+its own. The promotion then stays a rename with only the `pubDate` line
+changed:
+
+```sh
+git add src/content/drafts/<slug>.md   # or <slug>.mdx
+git commit -m "draft: record the Standard.site decision for <slug>"
+```
+
 Preview the promotion. This is a dry run that changes no files:
 
 ```sh
@@ -53,7 +65,8 @@ pnpm post:publish <slug>
 
 The command resolves the draft, sets `pubDate` to today's date in UTC, and
 validates the result against the same schema the build uses. It refuses to
-continue when the frontmatter is invalid, the draft has no body, a post with
+continue when the frontmatter is invalid, the draft has no Standard.site
+decision, the draft has no body, a post with
 the same slug already exists, or the publication date is after the current UTC
 time. That last check exists because the site only lists posts whose
 `pubDate` has passed when the build runs, and a post dated in the future would
@@ -146,6 +159,34 @@ step. The most common ones are these:
 If the deploy already finished, `pnpm post:verify-live <slug>` runs the same
 checks without waiting.
 
+## Recording the Standard.site record
+
+A post with `standardSite.publish: true` gets its Standard.site record after
+it is live. From an updated `main`, run the offline plan, the authenticated
+read-only preflight, and then the write, as the
+[README](../README.md#standardsite) explains:
+
+```sh
+pnpm standard-site:generate
+pnpm standard-site:sync
+pnpm standard-site:sync --write
+```
+
+The write creates the record and writes the returned `documentAtUri` into the
+post frontmatter. Nobody types that value by hand.
+
+The write needs the Standard.site app password, which Varlock reads from
+1Password, so it runs only on the author's machine. The author runs it, or an
+agent on the author's machine runs it when the author asks. An agent without
+1Password, such as a cloud session, cannot run it, so it gives the author the
+commands instead.
+
+Commit the change in a follow-up pull request that adds only the
+`documentAtUri` line. Until
+[#1539](https://github.com/schalkneethling/schalkneethling.com/issues/1539) is
+fixed, the write can also reformat other frontmatter lines, such as a
+flow-style `tags` list, so undo those changes before you commit.
+
 ## Asking an agent to publish
 
 Ask with the draft's slug, for example "publish the post
@@ -164,24 +205,31 @@ with these guardrails:
    the author has answered every finding and says publish. If the request
    was anything other than to publish, for example to prepare a draft for
    publishing, stop after the review even when it finds nothing.
-4. Run the dry run first and show its output before running `--write`.
-5. Confirm the staged diff is a rename with only the `pubDate` line changed.
-6. Run `pnpm post:verify <slug>`. If it cannot run, for example because the
+4. Before running `pnpm post:publish`, ask the author two questions, even
+   when the request already said publish: is every review round finished,
+   and should this post also go to Standard.site? Continue only when the
+   author says review is finished. If the draft has no `standardSite`
+   decision, or the answer differs from it, set `standardSite.publish` in
+   the draft to the answer and commit that change on its own, so the
+   promotion stays a rename with only `pubDate` changed.
+5. Run the dry run first and show its output before running `--write`.
+6. Confirm the staged diff is a rename with only the `pubDate` line changed.
+7. Run `pnpm post:verify <slug>`. If it cannot run, for example because the
    environment has no Playwright Chromium for the Open Graph cards, say so
    explicitly rather than reporting the post as verified.
-7. Stop at the first failing step and report it. Never bypass a failing check,
+8. Stop at the first failing step and report it. Never bypass a failing check,
    skip a hook, or change tests to get a step to pass.
-8. Open the pull request with whatever GitHub tooling the environment
+9. Open the pull request with whatever GitHub tooling the environment
    provides. Use the `post-<slug>` branch name unless the environment assigns
    a branch.
-9. Merge as soon as every check on the pull request has passed, every review
-   thread is resolved, and the pull request contains nothing except the post.
-   The author does not need to approve the merge separately. Otherwise stop
-   at the open pull request and report its link. If a review on the pull
-   request asks for a content change, do not move the post back to
-   `src/content/drafts/` on that branch. Report the request to the author
-   and stop.
-10. After merging, switch the local checkout to `main` and run
+10. Merge as soon as every check on the pull request has passed, every review
+    thread is resolved, and the pull request contains nothing except the post.
+    The author does not need to approve the merge separately. Otherwise stop
+    at the open pull request and report its link. If a review on the pull
+    request asks for a content change, do not move the post back to
+    `src/content/drafts/` on that branch. Report the request to the author
+    and stop.
+11. After merging, switch the local checkout to `main` and run
     `git pull && git trim`, then `vp i` to install the latest dependencies.
     If `git trim` is not installed, say so rather than deleting branches
     another way. Where `vp` is not available, run `pnpm install` instead.
@@ -190,9 +238,12 @@ with these guardrails:
     working or end the turn while it waits. Report its
     result: the live URL when it passes, or each failure as what failed, the
     likely reason, and the next step, exactly as the command prints them.
-11. If the command reports that the site cannot be reached, the agent's
+12. If the command reports that the site cannot be reached, the agent's
     environment has no network access to schalkneethling.com. Say so, do not
     report the post as live, and give the author the exact command to run
     themselves.
-12. When the draft opted in, remind the author that the Standard.site record is
-    created separately, after the post is live.
+13. When the post has `standardSite.publish: true`, tell the author that the
+    Standard.site record comes next, as
+    [Recording the Standard.site record](#recording-the-standardsite-record)
+    describes. Run those commands only when the author asks and 1Password is
+    available. Otherwise give the author all three commands.

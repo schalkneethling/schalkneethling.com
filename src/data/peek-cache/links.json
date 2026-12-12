@@ -1,5 +1,5 @@
 {
-  "refreshedAt": "2026-12-11T22:16:57.360Z",
+  "refreshedAt": "2026-12-12T21:24:11.626Z",
   "links": {
     "http://eckstein.rutgers.edu/mis/handouts/storage-calcs.pdf": {
       "status": "dead",
@@ -485,7 +485,9 @@
       "title": "Chrome Platform Status"
     },
     "https://chromium.googlesource.com/chromium/src/+/621b3fe4c2e9821e396163f2e1cdfa2b3ffa320f%5E!": {
-      "status": "unreachable"
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "Diff - 621b3fe4c2e9821e396163f2e1cdfa2b3ffa320f^! - chromium/src - Git at Google"
     },
     "https://classic.yarnpkg.com/": {
       "status": "ok",
@@ -736,7 +738,12 @@
       "title": "Maintainers | CNCF Contributors",
       "description": "Guidance and resources for CNCF project maintainers",
       "siteName": "CNCF Contributors",
-      "imageUrl": "https://contribute.cncf.io/img/cloud-native-contributors.jpg"
+      "imageUrl": "https://contribute.cncf.io/img/cloud-native-contributors.jpg",
+      "image": {
+        "file": "c94cbe89e8559a9b.avif",
+        "width": 640,
+        "height": 336
+      }
     },
     "https://cooldowns.dev/": {
       "status": "ok",
@@ -947,10 +954,10 @@
     "https://developer.chrome.com/blog/styling-details": {
       "status": "ok",
       "httpStatus": 200,
-      "title": "স্টাইল করার জন্য আরও বিকল্প <বিস্তারিত> | Chrome for Developers",
-      "description": "আপনি এখন ডিসপ্লে টাইপ সেট করতে পারেন এবং নতুন ::details-content pseudo-element ব্যবহার করে প্রসারিত ও ভেঙে পড়া অংশের জন্য কন্টেইনার স্টাইল করতে পারেন।",
+      "title": "More options for styling <details> | Chrome for Developers",
+      "description": "You can now set the display type and also style the container for the part that expands and collapses using the new ::details-content pseudo-element.",
       "siteName": "Chrome for Developers",
-      "imageUrl": "https://developer.chrome.com/static/blog/styling-details/image/details-thumbnail.png?hl=bn",
+      "imageUrl": "https://developer.chrome.com/static/blog/styling-details/image/details-thumbnail.png",
       "image": {
         "file": "1250a79627c41061.avif",
         "width": 640,
@@ -3218,7 +3225,7 @@
       "status": "ok",
       "httpStatus": 200,
       "title": "Workbox | Chrome for Developers",
-      "description": "Chrome チーム提供の Service Worker ライブラリ「Workbox」を使用して、プログレッシブ ウェブアプリ（PWA）を構築",
+      "description": "Tworzenie progresywnych aplikacji internetowych (PWA) za pomocą Workbox – biblioteki Service Worker od zespołu Chrome",
       "siteName": "Chrome for Developers"
     },
     "https://developers.google.com/web/tools/workbox/reference-docs/latest/module-workbox-webpack-plugin.InjectManifest": {
@@ -3231,8 +3238,8 @@
     "https://developers.google.com/web/updates/2018/07/pwacompat": {
       "status": "ok",
       "httpStatus": 200,
-      "title": "PWACompat - Manifes Aplikasi Web untuk semua browser | Blog | Chrome for Developers",
-      "description": "Gunakan library PWACompat untuk menghadirkan Manifes Aplikasi Web Anda ke semua browser.",
+      "title": "PWACompat - the Web App Manifest for all browsers | Blog | Chrome for Developers",
+      "description": "Use the PWACompat library to bring your Web App Manifest to all browsers.",
       "siteName": "Chrome for Developers"
     },
     "https://discord.com/": {
@@ -3769,7 +3776,7 @@
       "httpStatus": 200,
       "title": "Sentry Docs | Application Performance Monitoring & Error Tracking Software",
       "description": "Self-hosted and cloud-based application performance monitoring & error tracking that helps software teams see clearer, solve quicker, and learn continuously.",
-      "imageUrl": "https://sentry-docs-g3qxafmmr.sentry.dev/og.png",
+      "imageUrl": "https://sentry-docs-2gj5gdyyt.sentry.dev/og.png",
       "image": {
         "file": "1e97b6a9fdac9b20.avif",
         "width": 640,
@@ -4553,7 +4560,7 @@
       "title": "GitHub - GoogleChrome/web-vitals: Essential metrics for a healthy site.",
       "description": "Essential metrics for a healthy site. Contribute to GoogleChrome/web-vitals development by creating an account on GitHub.",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/b23f2d0c34fdc86c5700ee9419d4fdc41e1f5caf8d2359452c5f8a1086658dae/GoogleChrome/web-vitals",
+      "imageUrl": "https://opengraph.githubassets.com/3434ba65aa80fa6affa139c5508d1e05b897415c5d745c1aaf1d807272a4789e/GoogleChrome/web-vitals",
       "image": {
         "file": "1577e4dfb41f7d07.avif",
         "width": 640,
@@ -4566,7 +4573,7 @@
       "title": "css-web-ui-demos/html-in-canvas/awesome-html-in-canvas.md at main · GoogleChromeLabs/css-web-ui-demos",
       "description": "Collection of demos from the CSS and Web UI Chrome DevRel team. - GoogleChromeLabs/css-web-ui-demos",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/e17e32ab30dfa92ac0bb9fc92b3f0be701941e9f0ae05db54ca330fc6dc71fa5/GoogleChromeLabs/css-web-ui-demos",
+      "imageUrl": "https://opengraph.githubassets.com/9bb897eb8f38370a94ed728e66dff5c715b81996825b5a5468778c8c2f9dbb27/GoogleChromeLabs/css-web-ui-demos",
       "image": {
         "file": "94877b92273b0254.avif",
         "width": 640,
@@ -4605,7 +4612,7 @@
       "title": "GitHub - NVIDIA/SkillSpector: Security scanner for AI agent skills. Detect vulnerabilities, malicious patterns, securit…",
       "description": "Security scanner for AI agent skills. Detect vulnerabilities, malicious patterns, security risks, prompt injection, data exfiltration, and supply-chain risks in Claude Code, Codex, and MCP skills b...",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/296a41bc74f8295dcafdca4f6623461bbd280805e128708930fb081f75769b3b/NVIDIA/SkillSpector",
+      "imageUrl": "https://opengraph.githubassets.com/2ef665911e3e83d77a491b1c541a8da469e59fce33d56c83280dae6a3de1233f/NVIDIA/SkillSpector",
       "image": {
         "file": "a4b65af8a21d681c.avif",
         "width": 640,
@@ -4644,7 +4651,7 @@
       "title": "GitHub - WICG/html-in-canvas",
       "description": "Contribute to WICG/html-in-canvas development by creating an account on GitHub.",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/3aa0db5ec690f4692a7fd55d58db550827cbb58b154912234d21d2658c8479ab/WICG/html-in-canvas",
+      "imageUrl": "https://opengraph.githubassets.com/977f4c68106990a1bfa016c87220e6a5ee6332f1e454014918df97955139a97a/WICG/html-in-canvas",
       "image": {
         "file": "7151807f1113d302.avif",
         "width": 640,
@@ -4657,7 +4664,7 @@
       "title": "GitHub - actions/setup-node: Set up your GitHub Actions workflow with a specific version of node.js",
       "description": "Set up your GitHub Actions workflow with a specific version of node.js - actions/setup-node",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/1f383f4d16bdd5b2e5e06169aefbc5c175967385176ad723717bb2388861be78/actions/setup-node",
+      "imageUrl": "https://opengraph.githubassets.com/90ac573a7136c1c389c3b6e5cdabaed21fe0e9447e2afda65811ce2670e2ad97/actions/setup-node",
       "image": {
         "file": "3baa6a1769eebace.avif",
         "width": 640,
@@ -4670,7 +4677,7 @@
       "title": "GitHub - antithesishq/bombadil: Property-based testing for web and terminal UIs",
       "description": "Property-based testing for web and terminal UIs. Contribute to antithesishq/bombadil development by creating an account on GitHub.",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/41253ef130e47fdf20b3ee1d817b8ac8f4f5a58aee5596d59e9ee41fea081c62/antithesishq/bombadil",
+      "imageUrl": "https://opengraph.githubassets.com/5deb4f9048c9525b85dfb4c380c84a1f0011fcafac9e4a042c8d7a2bbe3c6a9c/antithesishq/bombadil",
       "image": {
         "file": "87c7a0555ff0b7b7.avif",
         "width": 640,
@@ -4683,7 +4690,7 @@
       "title": "GitHub - aws/aws-sdk-js-v3: Modularized AWS SDK for JavaScript.",
       "description": "Modularized AWS SDK for JavaScript. Contribute to aws/aws-sdk-js-v3 development by creating an account on GitHub.",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/cea771b23adff4f4c4eafe067b4e3fc5d432d72deaf952043ba24fa01fbcf81b/aws/aws-sdk-js-v3",
+      "imageUrl": "https://opengraph.githubassets.com/e81d280c55ca17a07f5b69081f7cb0b92fb4891d524ea691dccca51c6917c646/aws/aws-sdk-js-v3",
       "image": {
         "file": "1a9005da5e253370.avif",
         "width": 640,
@@ -4709,7 +4716,7 @@
       "title": "GitHub - bombshell-dev/clack: Effortlessly build beautiful command-line apps",
       "description": "Effortlessly build beautiful command-line apps. Contribute to bombshell-dev/clack development by creating an account on GitHub.",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/59041d43911eaf604983d38b5c7843b3fe0f46dfd3411a81ef0d21e41cd7616c/bombshell-dev/clack",
+      "imageUrl": "https://opengraph.githubassets.com/a02ba251aa3e2716aa9970afe07bb7a66dd08d20a4250bc37aafb0d62e2d8c96/bombshell-dev/clack",
       "image": {
         "file": "efb10633963ae33a.avif",
         "width": 640,
@@ -4735,7 +4742,7 @@
       "title": "GitHub - chenglou/pretext: Fast, accurate & comprehensive text measurement & layout",
       "description": "Fast, accurate & comprehensive text measurement & layout - chenglou/pretext",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/bb87ab2c0465aa112ae474575f8fdebba48cafb71caf03edf1bd39c2c1cd98a8/chenglou/pretext",
+      "imageUrl": "https://opengraph.githubassets.com/718f886f3ebe98239356a75ac516725edbb50fcb7a81f44cfea9c31928e157a5/chenglou/pretext",
       "image": {
         "file": "80fc59627d6411e1.avif",
         "width": 640,
@@ -4800,7 +4807,7 @@
       "title": "GitHub - csstree/csstree: A tool set for CSS including fast detailed parser, walker, generator and lexer based on W3C s…",
       "description": "A tool set for CSS including fast detailed parser, walker, generator and lexer based on W3C specs and browser implementations - csstree/csstree",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/fbd0f1a99998a139edbb1e541353bb3e7cf5fde690d5e3cce3f841f7551610f1/csstree/csstree",
+      "imageUrl": "https://opengraph.githubassets.com/14a64d5e5164e16cff414d5f845cdd748409a229745a38e71e39bd69e5723edc/csstree/csstree",
       "image": {
         "file": "e0fffb2ee70d5ac0.avif",
         "width": 640,
@@ -4813,7 +4820,7 @@
       "title": "GitHub - csstree/csstree: A tool set for CSS including fast detailed parser, walker, generator and lexer based on W3C s…",
       "description": "A tool set for CSS including fast detailed parser, walker, generator and lexer based on W3C specs and browser implementations - csstree/csstree",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/fbd0f1a99998a139edbb1e541353bb3e7cf5fde690d5e3cce3f841f7551610f1/csstree/csstree",
+      "imageUrl": "https://opengraph.githubassets.com/14a64d5e5164e16cff414d5f845cdd748409a229745a38e71e39bd69e5723edc/csstree/csstree",
       "image": {
         "file": "e0fffb2ee70d5ac0.avif",
         "width": 640,
@@ -4839,7 +4846,7 @@
       "title": "GitHub - dequelabs/axe-core: Accessibility engine for automated Web UI testing",
       "description": "Accessibility engine for automated Web UI testing. Contribute to dequelabs/axe-core development by creating an account on GitHub.",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/ee97235aab903a6646ec91b925d217ff9c99dd935723fe8079062d7516623e01/dequelabs/axe-core",
+      "imageUrl": "https://opengraph.githubassets.com/cb5fd5bb327f9315644376597829a44022f8b2995762ac889aed7adf5fde3586/dequelabs/axe-core",
       "image": {
         "file": "8a8feae0c0ce3690.avif",
         "width": 640,
@@ -4852,7 +4859,7 @@
       "title": "GitHub - dequelabs/axe-core-npm",
       "description": "Contribute to dequelabs/axe-core-npm development by creating an account on GitHub.",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/b39e8f363ec67832faae799d475508521822c53dfd29e0a3522531f12ee1920a/dequelabs/axe-core-npm",
+      "imageUrl": "https://opengraph.githubassets.com/59cb23a7eb7b74c45ffefab75545cae6f700e1eacd6df1d83a24790adf764538/dequelabs/axe-core-npm",
       "image": {
         "file": "c546ebf19dafb8ef.avif",
         "width": 640,
@@ -4865,7 +4872,7 @@
       "title": "axe-core-npm/packages/playwright at develop · dequelabs/axe-core-npm",
       "description": "Contribute to dequelabs/axe-core-npm development by creating an account on GitHub.",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/b39e8f363ec67832faae799d475508521822c53dfd29e0a3522531f12ee1920a/dequelabs/axe-core-npm",
+      "imageUrl": "https://opengraph.githubassets.com/59cb23a7eb7b74c45ffefab75545cae6f700e1eacd6df1d83a24790adf764538/dequelabs/axe-core-npm",
       "image": {
         "file": "c546ebf19dafb8ef.avif",
         "width": 640,
@@ -4982,7 +4989,7 @@
       "title": "You-Dont-Know-JS/up & going/ch2.md at 59d33b0c47c214270b87e7afd5670ad864d8a465 · getify/You-Dont-Know-JS",
       "description": "A book series (2 published editions) on the JS language. - getify/You-Dont-Know-JS",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/f8df77786f52d62450b7310cc778643cd89c7392cd2c3b28dc90e402013f2baa/getify/You-Dont-Know-JS",
+      "imageUrl": "https://opengraph.githubassets.com/0f2416a10cab6de04c86783a141afb65d1186d573d84fa122be8c357a7f6a75b/getify/You-Dont-Know-JS",
       "image": {
         "file": "87d17b6d68bd0da2.avif",
         "width": 640,
@@ -4995,7 +5002,7 @@
       "title": "GitHub - github/codeql: CodeQL: the libraries and queries that power security researchers around the world, as well as…",
       "description": "CodeQL: the libraries and queries that power security researchers around the world, as well as code scanning in GitHub Advanced Security - github/codeql",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/4982cb3632e9ac1c1c6fad315f18360b397e2ae5ef3162788c1a145584b8028b/github/codeql",
+      "imageUrl": "https://opengraph.githubassets.com/7e934df1360a3f7316bbc1834a515433f393e1520572b14f0febb02eb3106d2d/github/codeql",
       "image": {
         "file": "09ddcd777c6fc4e4.avif",
         "width": 640,
@@ -5008,7 +5015,7 @@
       "title": "GitHub - github/codeql-action: Actions for running CodeQL analysis",
       "description": "Actions for running CodeQL analysis. Contribute to github/codeql-action development by creating an account on GitHub.",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/03f25ac8544474507770dbe6efd2b409492ff55291a4b849a79b8ef8185c7afe/github/codeql-action",
+      "imageUrl": "https://opengraph.githubassets.com/4390fa49feeec01352ef27f61deeb252f55278bc3ab3a9ca1b79a547af2db9a9/github/codeql-action",
       "image": {
         "file": "1f979a31d7d04488.avif",
         "width": 640,
@@ -5142,7 +5149,7 @@
       "title": "GitHub - karpathy/autoresearch: AI agents running research on single-GPU nanochat training automatically",
       "description": "AI agents running research on single-GPU nanochat training automatically - karpathy/autoresearch",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/6ae5bbd76d3019c47ba0f750ebcb2bb6f4f147528898d2e4182c1b0441e8542b/karpathy/autoresearch",
+      "imageUrl": "https://opengraph.githubassets.com/76d8d437b569395bab629403d5d27b8f550000a26f86ce7d5e14f35118179bdf/karpathy/autoresearch",
       "image": {
         "file": "c2a911af2118e6a7.avif",
         "width": 640,
@@ -5259,7 +5266,7 @@
       "title": "GitHub - mermaid-js/mermaid: Generation of diagrams like flowcharts or sequence diagrams from text in a similar manner…",
       "description": "Generation of diagrams like flowcharts or sequence diagrams from text in a similar manner as markdown - mermaid-js/mermaid",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/971d79b0488d6f44406735ad08f5d4374dac1c6fe3474f9bb94f88c5bf1ad488/mermaid-js/mermaid",
+      "imageUrl": "https://opengraph.githubassets.com/6dbd9536104e5614066bc88784ebd15b767861c8b7417dfd6e5dfa888da8ce43/mermaid-js/mermaid",
       "image": {
         "file": "35b99364f471b3ea.avif",
         "width": 640,
@@ -5410,7 +5417,7 @@
       "title": "GitHub - openai/whisper: Robust Speech Recognition via Large-Scale Weak Supervision",
       "description": "Robust Speech Recognition via Large-Scale Weak Supervision - openai/whisper",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/a8e0b46a373a72fcdcfb870dbabb02b719dec7c332e3230d212df4a37741a651/openai/whisper",
+      "imageUrl": "https://opengraph.githubassets.com/fe2b544d174efacbf9a0321a96ead037f81cae2fa9e493752bdf759c4d9d28ba/openai/whisper",
       "image": {
         "file": "b8fdc245d0ea7054.avif",
         "width": 640,
@@ -5911,7 +5918,7 @@
       "title": "Spike: property-based tests with fast-check for the repository controls options by schalkneethling · Pull Request #1505…",
       "description": "This pull request adds fast-check property-based tests for the GitHub repository controls options and the compose_recipe schemas. It is the spike that settles how fast-check is used before it becom...",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/b10d403a2d2299d4d7f1c25f3146b779452de310d7ece2b8ddfe68b7e091e647/schalkneethling/create-project-calavera/pull/1505",
+      "imageUrl": "https://opengraph.githubassets.com/cdd7e465e9330a72df5cc3bccd36631b912ef119ecb773e30b4c4e15fb236d9a/schalkneethling/create-project-calavera/pull/1505",
       "image": {
         "file": "f42731d8ada17e00.avif",
         "width": 640,
@@ -6963,7 +6970,7 @@
       "title": "GitHub - vitejs/vite: Next generation frontend tooling. It's fast!",
       "description": "Next generation frontend tooling. It's fast! Contribute to vitejs/vite development by creating an account on GitHub.",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/ba671defde170713561989075d5d9c7bfb4ba3a596c8e61d76f8c79d7bc17435/vitejs/vite",
+      "imageUrl": "https://opengraph.githubassets.com/84e3ec55c51d5d9fdf82ca3f45c3cef6a47fc25a2e75449450f0b9bacb2a7234/vitejs/vite",
       "image": {
         "file": "935cdbfafd675968.avif",
         "width": 640,
@@ -7119,7 +7126,7 @@
       "title": "GitHub - web-platform-dx/web-features: Exploring how to present Web platform features adoptability",
       "description": "Exploring how to present Web platform features adoptability - web-platform-dx/web-features",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/ecadd8f6c067dc7abe95677268780d575d53eb8887dbd43e55d5f29399ce5c7b/web-platform-dx/web-features",
+      "imageUrl": "https://opengraph.githubassets.com/0dce15b19c808149dbba40f58ec7e9624a748790460941cf1c3b0160d10c03e3/web-platform-dx/web-features",
       "image": {
         "file": "817e6ea80996695b.avif",
         "width": 640,
@@ -7132,7 +7139,7 @@
       "title": "GitHub - webdiscus/ansis: CJS/ESM ANSI color library for terminals, CI and Chromium-based browser consoles. Compatible…",
       "description": "CJS/ESM ANSI color library for terminals, CI and Chromium-based browser consoles. Compatible with Bun, Deno, Next.JS. - webdiscus/ansis",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/9bbbffa5c9c89f0dff2997b9d6829f6363495a425193b6bc12b50bc639a16b91/webdiscus/ansis",
+      "imageUrl": "https://opengraph.githubassets.com/ceaffa6a3287718664a075d2d15ad9f46e2259e9258b7c04b0600a2b19a969e4/webdiscus/ansis",
       "image": {
         "file": "ed5bffbc80532b5d.avif",
         "width": 640,
@@ -7145,7 +7152,7 @@
       "title": "ansis/docs/benchmarks.md at master · webdiscus/ansis",
       "description": "CJS/ESM ANSI color library for terminals, CI and Chromium-based browser consoles. Compatible with Bun, Deno, Next.JS. - webdiscus/ansis",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/9bbbffa5c9c89f0dff2997b9d6829f6363495a425193b6bc12b50bc639a16b91/webdiscus/ansis",
+      "imageUrl": "https://opengraph.githubassets.com/ceaffa6a3287718664a075d2d15ad9f46e2259e9258b7c04b0600a2b19a969e4/webdiscus/ansis",
       "image": {
         "file": "ed5bffbc80532b5d.avif",
         "width": 640,
@@ -7197,7 +7204,7 @@
       "title": "GitHub - yargs/yargs: yargs the modern, pirate-themed successor to optimist.",
       "description": "yargs the modern, pirate-themed successor to optimist. - yargs/yargs",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/96b442593e4751992f9161b3775a6f2a7dbe318a68ece4f811d0c649d2fa467d/yargs/yargs",
+      "imageUrl": "https://opengraph.githubassets.com/15d034704d5127e9f679c24b25d6ef901f51d2a5113412afb6b231c2ee155910/yargs/yargs",
       "image": {
         "file": "c278ce47f73d0aeb.avif",
         "width": 640,
@@ -7210,7 +7217,7 @@
       "title": "GitHub - yui/yui3: A library for building richly interactive web applications.",
       "description": "A library for building richly interactive web applications. - yui/yui3",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/1b44578acc092d4d87b0ff15ee56324ff0ffb317126dac4a3795425471a1749c/yui/yui3",
+      "imageUrl": "https://opengraph.githubassets.com/c99c87e58c7250d0b954978d896696a947e9a2e6fb016b41a1cdf12b83ca955e/yui/yui3",
       "image": {
         "file": "4392a7b29fef9159.avif",
         "width": 640,
@@ -7306,7 +7313,7 @@
       "httpStatus": 200,
       "title": "Front matter",
       "description": "Use front matter to add metadata to your content.",
-      "imageUrl": "https://gohugo.io/opengraph/gohugoio-card-base-1_hu_268e412fad854dc9.png",
+      "imageUrl": "https://gohugo.io/opengraph/gohugoio-card-base-1_hu_47f6efd55e1d100.png",
       "image": {
         "file": "6cf1fefda0007b13.avif",
         "width": 640,
@@ -9214,10 +9221,10 @@
     "https://web.dev/articles/avoid-large-complex-layouts-and-layout-thrashing": {
       "status": "ok",
       "httpStatus": 200,
-      "title": "Избегайте больших и сложных макетов. | web.dev",
-      "description": "Макет — это то место, где браузер определяет геометрическую информацию для элементов — их размер и расположение на странице. Каждый элемент будет иметь явную или неявную информацию о размере на основе использованного CSS, содержимого элеме…",
+      "title": "Avoid large, complex layouts and layout thrashing | web.dev",
+      "description": "Layout is where the browser figures out the geometric information for elements - their size and location in the page. Each element will have explicit or implicit sizing information based on the CSS that was used, the contents of the elemen…",
       "siteName": "web.dev",
-      "imageUrl": "https://web.dev/static/articles/avoid-large-complex-layouts-and-layout-thrashing/image/thumb.png?hl=ru",
+      "imageUrl": "https://web.dev/static/articles/avoid-large-complex-layouts-and-layout-thrashing/image/thumb.png",
       "image": {
         "file": "f45d0f38e7e50dd9.avif",
         "width": 640,
@@ -9241,7 +9248,7 @@
       "status": "ok",
       "httpStatus": 200,
       "title": "Cumulative Layout Shift (CLS) | Articles | web.dev",
-      "description": "This post introduces the Cumulative Layout Shift (CLS) metric and explains how to measure it.",
+      "description": "In diesem Beitrag wird der Messwert für Cumulative Layout Shift (CLS) vorgestellt und erläutert, wie er gemessen wird.",
       "siteName": "web.dev"
     },
     "https://web.dev/articles/css-subgrid": {
@@ -9273,9 +9280,9 @@
     "https://web.dev/baseline": {
       "status": "ok",
       "httpStatus": 200,
-      "title": "Punkt odniesienia | web.dev",
+      "title": "Baseline | web.dev",
       "siteName": "web.dev",
-      "imageUrl": "https://web.dev/static/images/social-wide.jpg?hl=pl",
+      "imageUrl": "https://web.dev/static/images/social-wide.jpg",
       "image": {
         "file": "3b36733949021940.avif",
         "width": 640,
@@ -9285,10 +9292,10 @@
     "https://web.dev/blog/at-property-baseline": {
       "status": "ok",
       "httpStatus": 200,
-      "title": "@property: הדור הבא של משתני CSS עם תמיכה בדפדפן אוניברסלי | Blog | web.dev",
-      "description": "נכסים מותאמים אישית סמנטיים עם נכס @הגיעו לאחרונה לקבוצת הבסיס החדשה.",
+      "title": "@property: متغیرهای CSS نسل بعدی اکنون با پشتیبانی از مرورگر جهانی | Blog | web.dev",
+      "description": "ویژگی های سفارشی معنایی با @property به تازگی در دسترس است.",
       "siteName": "web.dev",
-      "imageUrl": "https://web.dev/static/blog/at-property-baseline/image/hero.jpg?hl=he",
+      "imageUrl": "https://web.dev/static/blog/at-property-baseline/image/thumb.png?hl=fa",
       "image": {
         "file": "f59b1c3e9b5fb3a0.avif",
         "width": 640,
@@ -9311,10 +9318,10 @@
     "https://web.dev/blog/set-methods": {
       "status": "ok",
       "httpStatus": 200,
-      "title": "JavaScript Set メソッドがベースラインの一部になりました | Blog | web.dev",
-      "description": "UNION や Intersection などの JavaScript の set メソッドが相互運用可能になり、集合の操作が簡単になりました。",
+      "title": "Metody JavaScript Set są teraz częścią modelu Baseline | Blog | web.dev",
+      "description": "Metody ustawione w JavaScripcie, takie jak suma i część wspólna, są teraz współdziałające, co ułatwia wykonywanie operacji na ustawianiu.",
       "siteName": "web.dev",
-      "imageUrl": "https://web.dev/static/blog/set-methods/image/hero.jpg?hl=ja",
+      "imageUrl": "https://web.dev/static/blog/set-methods/image/hero.jpg?hl=pl",
       "image": {
         "file": "0307be6de29af6f6.avif",
         "width": 640,
@@ -9324,10 +9331,10 @@
     "https://web.dev/learn/javascript/objects/property-descriptors": {
       "status": "ok",
       "httpStatus": 200,
-      "title": "Дескрипторы свойств | web.dev",
-      "description": "Используйте дескрипторы свойств для настройки объектов JavaScript.",
+      "title": "Property descriptors | web.dev",
+      "description": "Use property descriptors to configure your JavaScript objects.",
       "siteName": "web.dev",
-      "imageUrl": "https://web.dev/static/images/social-wide.jpg?hl=ru",
+      "imageUrl": "https://web.dev/static/images/social-wide.jpg",
       "image": {
         "file": "3b36733949021940.avif",
         "width": 640,
@@ -9337,10 +9344,10 @@
     "https://web.dev/stale-while-revalidate/": {
       "status": "ok",
       "httpStatus": 200,
-      "title": "How Google improved ads performance with stale-while-revalidate | web.dev",
-      "description": "This case study explains how Google increased key ads business metrics by optimizing the performance of their third-party ads script with stale-while-revalidate.",
+      "title": "Google 如何利用“在重新验证时过时”功能提升广告效果 | web.dev",
+      "description": "本案例研究介绍了 Google 如何利用“同时重新验证”机制来优化第三方广告脚本的效果，从而提高关键广告业务指标。",
       "siteName": "web.dev",
-      "imageUrl": "https://web.dev/static/case-studies/ads-case-study-stale-while-revalidate/image/thumbnail.png",
+      "imageUrl": "https://web.dev/static/case-studies/ads-case-study-stale-while-revalidate/image/thumbnail.png?hl=zh-cn",
       "image": {
         "file": "7c74befbf47e547c.avif",
         "width": 640,
@@ -9729,7 +9736,7 @@
     "https://www.khanacademy.org/math/algebra-basics/alg-basics-graphing-lines-and-slope/alg-basics-slope-intercept-form/a/introduction-to-slope-intercept-form": {
       "status": "ok",
       "httpStatus": 200,
-      "title": "Client Challenge"
+      "title": "Khan Academy"
     },
     "https://www.learningtypescript.com/articles/branded-types": {
       "status": "ok",
@@ -10050,7 +10057,7 @@
       "status": "ok",
       "httpStatus": 200,
       "title": "Latest news, sport and opinion from the Guardian",
-      "description": "Latest international news, sport and comment from the Guardian"
+      "description": "Latest US news, world news, sports, business, opinion, analysis and reviews from the Guardian, the world's leading liberal voice"
     },
     "https://www.theregister.com/2024/03/22/redis_changes_license/": {
       "status": "ok",
@@ -10460,7 +10467,7 @@
       "title": "Zach Leatherman—zachleat.com",
       "description": "A web development blog written by @zachleat.",
       "siteName": "Zach Leatherman",
-      "imageUrl": "https://screenshot.11ty.app/https%3A%2F%2Fwww.zachleat.com%2Fopengraph%2F%3Fpage%3D%252F%26cache%3D_p1797026603757/opengraph/",
+      "imageUrl": "https://screenshot.11ty.app/https%3A%2F%2Fwww.zachleat.com%2Fopengraph%2F%3Fpage%3D%252F%26cache%3D_p1797109427723/opengraph/",
       "image": {
         "file": "cea65615edff638b.avif",
         "width": 640,

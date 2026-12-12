@@ -15,23 +15,34 @@ const siteOrigin = Astro.site?.origin;
   through `interestfor`, so the browser opens it on hover or keyboard focus,
   anchors it to that link, and closes it on Escape or when the reader moves
   away. Browsers without `interestfor` never open it.
+
+  `peek-card` is a custom element without a shadow root, so the site's styles
+  apply to it. The element only fills the card in.
 */}
-<div
+<peek-card
   class="peek-card"
-  data-peek-site={siteOrigin}
-  data-peek-src={previewsUrl}
   id={PEEK_CARD_ID}
   popover="hint"
+  previews-src={previewsUrl}
+  site-origin={siteOrigin}
 >
-  <p class="peek-card-site" data-peek-site-name></p>
-  <p class="peek-card-title" data-peek-title></p>
-  <p class="peek-card-description" data-peek-description></p>
-</div>
+  <article>
+    <hgroup>
+      <p class="peek-card-site" data-peek-site-name></p>
+      {/*
+        The card is not part of the post's outline, so no heading level is
+        right for every post. Level four sits below the levels posts use.
+      */}
+      <h4 class="peek-card-title" data-peek-title></h4>
+    </hgroup>
+    <p class="peek-card-description" data-peek-description></p>
+  </article>
+</peek-card>
 
 <style>
   .peek-card {
     background-color: var(--color-surface-elevated);
-    border: 1px solid var(--color-border);
+    border: var(--size-1, 0.0625rem) solid var(--color-border);
     border-radius: var(--border-radius-default, 0.5rem);
     box-shadow: 0 var(--size-4, 0.25rem) var(--size-16, 1rem) rgb(1 42 74 / 20%);
     color: var(--color-text);
@@ -72,9 +83,13 @@ const siteOrigin = Astro.site?.origin;
     margin-block-end: var(--size-4, 0.25rem);
   }
 
+  /* The title is a heading for its meaning. It keeps the card's body type, not the site's heading type. */
   .peek-card .peek-card-title {
+    font-family: inherit;
+    font-size: var(--typography-size-default);
     font-weight: 700;
     line-height: 1.3;
+    margin: 0;
   }
 
   .peek-card .peek-card-description {
@@ -103,41 +118,70 @@ const siteOrigin = Astro.site?.origin;
 </style>
 
 <script>
-  import { PEEK_CARD_ID } from "../lib/peekPreview";
+  /**
+   * The preview card. The browser opens and closes it, and this element fills
+   * it in for the link the reader showed interest in.
+   *
+   * The module that fetches and renders previews is only requested once the
+   * reader points at or focuses a link that has a preview, so a reader who
+   * never does that downloads neither it nor the preview data.
+   */
+  class PeekCard extends HTMLElement {
+    #listeners: AbortController | undefined;
 
-  const card = document.getElementById(PEEK_CARD_ID);
-  const supportsInterest = "interestForElement" in HTMLAnchorElement.prototype;
-  const canHover = window.matchMedia("(hover: hover)").matches;
+    connectedCallback() {
+      const supportsInterest = "interestForElement" in HTMLAnchorElement.prototype;
 
-  if (card && supportsInterest && !canHover) {
-    card.addEventListener("interest", (event) => event.preventDefault());
-  }
+      if (!supportsInterest) {
+        return;
+      }
 
-  if (card && supportsInterest && canHover) {
-    // The module and the preview data are only requested once the reader
-    // points at or focuses a link that has a preview.
-    const loadModule = () => import("../scripts/peek-card.ts");
-    const warmUp = (event: Event) => {
+      this.#listeners = new AbortController();
+
+      const { signal } = this.#listeners;
+      const canHover = window.matchMedia("(hover: hover)").matches;
+
+      if (!canHover) {
+        // A long press shows interest on a touch screen, where the card would
+        // compete with the browser's own link menu.
+        this.addEventListener("interest", (event) => event.preventDefault(), { signal });
+        return;
+      }
+
+      document.addEventListener("pointerover", this.#warmUp, { passive: true, signal });
+      document.addEventListener("focusin", this.#warmUp, { signal });
+      this.addEventListener("interest", this.#showPreview, { signal });
+    }
+
+    disconnectedCallback() {
+      this.#listeners?.abort();
+    }
+
+    #loadModule() {
+      return import("../scripts/peek-card.ts");
+    }
+
+    /** Starts fetching the previews when the pointer or focus reaches a link, before the card opens. */
+    #warmUp = (event: Event) => {
       const isPeekLink =
         event.target instanceof Element &&
-        event.target.closest(`a[interestfor="${PEEK_CARD_ID}"]`) !== null;
+        event.target.closest(`a[interestfor="${this.id}"]`) !== null;
 
       if (isPeekLink) {
-        void loadModule().then((module) => module.warmUp(card));
+        void this.#loadModule().then((module) => module.warmUp(this));
       }
     };
 
-    document.addEventListener("pointerover", warmUp, { passive: true });
-    document.addEventListener("focusin", warmUp);
-
-    card.addEventListener("interest", (event) => {
+    #showPreview = (event: Event) => {
       const link = "source" in event ? event.source : undefined;
 
-      card.dataset.state = "loading";
+      this.dataset.state = "loading";
 
       if (link instanceof HTMLAnchorElement) {
-        void loadModule().then((module) => module.showPreview(card, link));
+        void this.#loadModule().then((module) => module.showPreview(this, link));
       }
-    });
+    };
   }
+
+  customElements.define("peek-card", PeekCard);
 </script>

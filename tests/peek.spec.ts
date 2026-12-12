@@ -32,6 +32,18 @@ test("hovering a link with a preview opens the card with that page's details", a
   await expect(card.locator("[data-peek-description]")).not.toBeEmpty();
 });
 
+test("the card is an article whose heading is the linked page's title", async ({ page }) => {
+  const card = page.locator("#peek-card");
+
+  await page.getByRole("link", { exact: true, name: "Part 1" }).hover();
+  await expect(card).toBeVisible();
+
+  const article = card.getByRole("article");
+
+  await expect(article.getByRole("heading", { level: 4 })).toHaveText(LINKED_POST_TITLE);
+  await expect(article.locator("hgroup")).toContainText("Scripting on Caffeine");
+});
+
 test("the card stays open while the pointer is on it and closes when it leaves", async ({ page }) => {
   const link = page.getByRole("link", { exact: true, name: "Part 1" });
   const card = page.locator("#peek-card");

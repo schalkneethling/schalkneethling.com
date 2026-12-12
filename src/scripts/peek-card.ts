@@ -1,5 +1,10 @@
 import { peekDataKey, type PeekPreview, type PeekPreviews } from "../lib/peekPreview.ts";
 
+/** The card's attribute that holds the address of the post's preview data. */
+const PREVIEWS_SOURCE_ATTRIBUTE = "previews-src";
+/** The card's attribute that holds the deployed site's origin, which differs from the page's origin in development. */
+const SITE_ORIGIN_ATTRIBUTE = "site-origin";
+
 let previewsRequest: Promise<PeekPreviews> | undefined;
 let currentLink: HTMLAnchorElement | undefined;
 
@@ -43,7 +48,7 @@ function fillCard(card: HTMLElement, preview: PeekPreview) {
 
 /** Starts fetching the previews before the card opens, so they are ready when it does. */
 export function warmUp(card: HTMLElement) {
-  const source = card.dataset.peekSrc;
+  const source = card.getAttribute(PREVIEWS_SOURCE_ATTRIBUTE);
 
   if (source) {
     void loadPreviews(source);
@@ -55,8 +60,8 @@ export function warmUp(card: HTMLElement) {
  * no preview, the card is closed.
  */
 export async function showPreview(card: HTMLElement, link: HTMLAnchorElement) {
-  const source = card.dataset.peekSrc;
-  const siteOrigin = card.dataset.peekSite;
+  const source = card.getAttribute(PREVIEWS_SOURCE_ATTRIBUTE);
+  const siteOrigin = card.getAttribute(SITE_ORIGIN_ATTRIBUTE);
 
   currentLink = link;
 

@@ -201,7 +201,7 @@ const siteOrigin = Astro.site?.origin;
   }
 </style>
 
-{/* WORKAROUND(astro): its CSS minifier, lightningcss 1.33.0, fails the build on `@container anchored()`, so this rule is in a style element that Astro does not process | remove-when: lightningcss parses anchored container queries */}
+{/* WORKAROUND(astro): its CSS minifier, lightningcss 1.33.0, fails the build on `@container anchored()`, so this rule is in a style element that Astro does not process | upstream: https://github.com/parcel-bundler/lightningcss/issues/1176 | remove-when: Astro ships a lightningcss release that includes the fix */}
 <style is:inline>
   /*
    * When the card did not fit below the link, the browser put it above, so

@@ -44,9 +44,9 @@ The procedure, in order:
     report its result. If it cannot reach the site, say so,
     do not call the post live, and give the author the command to run.
 13. When the post has `standardSite.publish: true`, tell the author the
-    Standard.site record comes next. Run `pnpm standard-site:sync --write`
-    only when the author asks and 1Password is available; otherwise give the
-    author the commands from the publishing doc.
+    Standard.site record comes next. Run the three commands in the publishing
+    doc's "Recording the Standard.site record" section only when the author
+    asks and 1Password is available; otherwise give the author all three.
 
 Never edit the post's content while publishing, never bypass a failing check,
 and stop at the first failure with a clear report.

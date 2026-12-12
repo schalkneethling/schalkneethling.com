@@ -27,6 +27,8 @@ export type DraftPublicationPlan = {
   readonly title: string;
   readonly previousPubDate: string;
   readonly pubDate: string;
+  /** The draft's Standard.site decision, `standardSite.publish`. */
+  readonly publishToStandardSite: boolean;
   /** The post source to write, identical to the draft except for pubDate. */
   readonly source: string;
 };
@@ -201,9 +203,9 @@ export function planDraftPublication({
 
   // The posts schema keeps standardSite optional for posts published before
   // Standard.site existed. A new post must record the decision either way.
-  const hasStandardSiteDecision = validation.data.standardSite !== undefined;
+  const { standardSite } = validation.data;
 
-  if (!hasStandardSiteDecision) {
+  if (standardSite === undefined) {
     return refuse(
       'The draft frontmatter has no Standard.site decision. Add "standardSite:" with "publish: true" to publish the post to Standard.site as well, or "publish: false" to keep it on the website only.',
     );
@@ -243,6 +245,7 @@ export function planDraftPublication({
       title: validation.data.title,
       previousPubDate: String(document.get("pubDate")),
       pubDate: publishDate,
+      publishToStandardSite: standardSite.publish,
       source,
     },
   };

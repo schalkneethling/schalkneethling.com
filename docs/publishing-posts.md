@@ -53,7 +53,7 @@ its own. The promotion then stays a rename with only the `pubDate` line
 changed:
 
 ```sh
-git add src/content/drafts
+git add src/content/drafts/<slug>.md   # or <slug>.mdx
 git commit -m "draft: record the Standard.site decision for <slug>"
 ```
 
@@ -162,9 +162,18 @@ checks without waiting.
 ## Recording the Standard.site record
 
 A post with `standardSite.publish: true` gets its Standard.site record after
-it is live, with the steps in the [README](../README.md#standardsite).
-`pnpm standard-site:sync --write` creates the record and writes the returned
-`documentAtUri` into the post frontmatter. Nobody types that value by hand.
+it is live. From an updated `main`, run the offline plan, the authenticated
+read-only preflight, and then the write, as the
+[README](../README.md#standardsite) explains:
+
+```sh
+pnpm standard-site:generate
+pnpm standard-site:sync
+pnpm standard-site:sync --write
+```
+
+The write creates the record and writes the returned `documentAtUri` into the
+post frontmatter. Nobody types that value by hand.
 
 The write needs the Standard.site app password, which Varlock reads from
 1Password, so it runs only on the author's machine. The author runs it, or an
@@ -236,5 +245,5 @@ with these guardrails:
 13. When the post has `standardSite.publish: true`, tell the author that the
     Standard.site record comes next, as
     [Recording the Standard.site record](#recording-the-standardsite-record)
-    describes. Run the write only when the author asks and 1Password is
-    available. Otherwise give the author the commands.
+    describes. Run those commands only when the author asks and 1Password is
+    available. Otherwise give the author all three commands.

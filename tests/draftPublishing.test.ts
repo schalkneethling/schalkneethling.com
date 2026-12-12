@@ -48,6 +48,7 @@ describe("planDraftPublication", () => {
       title: "Overriding a vi.doMock Factory in Vitest 4",
       previousPubDate: "2026-06-25",
       pubDate: "2026-10-16",
+      publishToStandardSite: false,
     });
     expect(result.plan.source).toBe(
       draftSource.replace("pubDate: 2026-06-25", "pubDate: 2026-10-16"),
@@ -122,6 +123,8 @@ describe("planDraftPublication", () => {
 
       expect(result.ok).toBe(true);
       if (!result.ok) return;
+
+      expect(result.plan.publishToStandardSite).toBe(publish);
 
       expect(result.plan.source).toBe(
         decidedSource.replace("pubDate: 2026-06-25", "pubDate: 2026-10-16"),

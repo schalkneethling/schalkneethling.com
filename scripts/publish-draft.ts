@@ -97,6 +97,9 @@ async function main() {
   console.log(`Move:    ${draftPath} -> ${postPath}`);
   console.log(`pubDate: ${plan.previousPubDate} -> ${plan.pubDate}`);
   console.log(`URL:     /posts/${plan.slug}/`);
+  console.log(
+    `Standard.site: ${plan.publishToStandardSite ? "publish after the post is live" : "do not publish"}`,
+  );
 
   if (!values.write) {
     console.log("\nDRY RUN: no files changed. Re-run with --write to apply.");

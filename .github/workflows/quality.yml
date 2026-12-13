@@ -36,6 +36,10 @@ jobs:
       - name: Run typecheck
         run: pnpm run typecheck
 
+      # Lints .css files only; <style> blocks in .astro files stay unchecked.
+      - name: Run style lint
+        run: pnpm run lint:styles
+
   build:
     name: Production build
     runs-on: ubuntu-latest

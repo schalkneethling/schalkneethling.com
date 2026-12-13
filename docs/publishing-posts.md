@@ -177,15 +177,25 @@ post frontmatter. Nobody types that value by hand.
 
 The write needs the Standard.site app password, which Varlock reads from
 1Password, so it runs only on the author's machine. The author runs it, or an
-agent on the author's machine runs it when the author asks. An agent without
-1Password, such as a cloud session, cannot run it, so it gives the author the
-commands instead.
+agent on the author's machine runs it when the author asks.
+
+The read-only `pnpm standard-site:sync` tells an agent whether 1Password is
+available, because it logs in with the app password before it reads
+anything. If it succeeds, the agent may run the write. If it fails because
+the password cannot be loaded or the login is refused, the agent stops and
+gives the author all three commands. An agent without 1Password, such as a
+cloud session, always ends up there.
 
 Commit the change in a follow-up pull request that adds only the
 `documentAtUri` line. Until
 [#1539](https://github.com/schalkneethling/schalkneethling.com/issues/1539) is
 fixed, the write can also reformat other frontmatter lines, such as a
 flow-style `tags` list, so undo those changes before you commit.
+
+An agent may merge that pull request under the same rule as the post's own
+pull request: every check has passed, every review thread is resolved, and
+the pull request changes only the `documentAtUri` line. Otherwise it stops at
+the open pull request and reports its link.
 
 ## Asking an agent to publish
 
@@ -245,5 +255,7 @@ with these guardrails:
 13. When the post has `standardSite.publish: true`, tell the author that the
     Standard.site record comes next, as
     [Recording the Standard.site record](#recording-the-standardsite-record)
-    describes. Run those commands only when the author asks and 1Password is
-    available. Otherwise give the author all three commands.
+    describes. Run those commands only when the author asks, and run the
+    write only after the read-only `pnpm standard-site:sync` succeeds.
+    Otherwise give the author all three commands. Merge the follow-up pull
+    request only under the rule in that section.

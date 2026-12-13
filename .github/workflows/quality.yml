@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   quality:
-    name: Unit tests and typecheck
+    name: Unit tests, typecheck, and style lint
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

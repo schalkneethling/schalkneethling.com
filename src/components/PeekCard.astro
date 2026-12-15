@@ -1,0 +1,287 @@
+---
+import { PEEK_CARD_ID } from "../lib/peekPreview";
+
+interface Props {
+  /** The address of the post's preview data, such as `/peek/my-post.json`. */
+  previewsUrl: string;
+}
+
+const { previewsUrl } = Astro.props;
+const siteOrigin = Astro.site?.origin;
+---
+
+{/*
+  The one preview card on a post page. Every link with a preview points at it
+  through `interestfor`, so the browser opens it on hover or keyboard focus,
+  anchors it to that link, and closes it on Escape or when the reader moves
+  away. Browsers without `interestfor` never open it.
+
+  `peek-card` is a custom element without a shadow root, so the site's styles
+  apply to it. The element only fills the card in.
+*/}
+<peek-card
+  class="peek-card"
+  id={PEEK_CARD_ID}
+  popover="hint"
+  previews-src={previewsUrl}
+  site-origin={siteOrigin}
+>
+  {/*
+    The visible card. It is a separate element because a rule that depends on
+    where the browser placed the popover can only style what is inside it.
+  */}
+  <article class="peek-card-surface">
+    {/* The picture repeats what the title says, so it has an empty text alternative. */}
+    <img alt="" class="peek-card-image" data-peek-image decoding="async" hidden />
+    <hgroup>
+      <p class="peek-card-site" data-peek-site-name></p>
+      {/*
+        The card is not part of the post's outline, so no heading level is
+        right for every post. Level four sits below the levels posts use.
+      */}
+      <h4 class="peek-card-title" data-peek-title></h4>
+    </hgroup>
+    <p class="peek-card-description" data-peek-description></p>
+  </article>
+</peek-card>
+
+<style>
+  /* The popover itself only positions the card. The surface inside it is what the reader sees. */
+  .peek-card {
+    background: none;
+    border: 0;
+    color: var(--color-text);
+    inline-size: min(22rem, calc(100vi - 2rem));
+    inset: auto;
+    margin: var(--size-8, 0.5rem) 0;
+    max-block-size: calc(100vb - 2rem);
+    overflow: visible;
+    padding: 0;
+    position: fixed;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+
+  .peek-card-surface {
+    background-color: var(--color-surface-elevated);
+    border: var(--size-1, 0.0625rem) solid var(--color-border);
+    border-radius: var(--border-radius-default, 0.5rem);
+    box-shadow: 0 var(--size-4, 0.25rem) var(--size-16, 1rem) rgb(1 42 74 / 20%);
+    max-block-size: inherit;
+    overflow: hidden;
+    padding: var(--size-16, 1rem);
+  }
+
+  /*
+   * The card opens before its preview has loaded on the first hover, and it
+   * still holds the previous link's preview on later ones. It stays invisible
+   * until the script marks it ready.
+   */
+  .peek-card:not([data-state="ready"]) {
+    visibility: hidden;
+  }
+
+  /* A long press shows interest on a touch screen, where it would fight the browser's own link menu. */
+  @media (hover: none) {
+    .peek-card {
+      display: none;
+    }
+  }
+
+  .peek-card-image {
+    background-color: var(--color-surface);
+    block-size: auto;
+    border-block-end: var(--size-1, 0.0625rem) solid var(--color-border);
+    display: block;
+    inline-size: calc(100% + 2 * var(--size-16, 1rem));
+    margin: calc(-1 * var(--size-16, 1rem)) calc(-1 * var(--size-16, 1rem)) var(--size-12, 0.75rem);
+    max-block-size: 9rem;
+    max-inline-size: none;
+    object-fit: cover;
+  }
+
+  /* The image and the clamped description set their own display, which would otherwise override hidden. */
+  .peek-card [hidden] {
+    display: none;
+  }
+
+  .peek-card p {
+    font-size: var(--typography-size-default);
+    margin: 0;
+  }
+
+  .peek-card .peek-card-site {
+    color: var(--color-text-muted);
+    font-size: var(--typography-size-small, 0.875rem);
+    margin-block-end: var(--size-4, 0.25rem);
+  }
+
+  /* The title is a heading for its meaning. It keeps the card's body type, not the site's heading type. */
+  .peek-card .peek-card-title {
+    font-family: inherit;
+    font-size: var(--typography-size-default);
+    font-weight: 700;
+    line-height: 1.3;
+    margin: 0;
+  }
+
+  /*
+   * Limits the description to four lines, ending in an ellipsis. `line-clamp`
+   * is the standard property, and no browser ships it yet. Until one does, the
+   * three prefixed declarations are the only way to clamp with an ellipsis.
+   * They carry a deprecated label, but the CSS Overflow specification defines
+   * them as a set and browsers keep them for compatibility. Remove them when
+   * `line-clamp` is widely available.
+   */
+  .peek-card .peek-card-description {
+    -webkit-box-orient: vertical;
+    display: -webkit-box;
+    font-size: var(--typography-size-small, 0.875rem);
+    line-clamp: 4;
+    -webkit-line-clamp: 4;
+    margin-block-start: var(--size-8, 0.5rem);
+    overflow: hidden;
+  }
+
+  /*
+   * The card fades in while its surface grows slightly and slides a short way
+   * out from the link, and it leaves the same way in reverse. The motion waits
+   * for the preview, so it never plays on a card that is still invisible.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    .peek-card {
+      --peek-motion-duration: 0.18s;
+
+      /* The browser reports which fallback placed the card to the rules below. */
+      container-type: anchored;
+      opacity: 0;
+      transition:
+        opacity var(--peek-motion-duration) ease-out,
+        display var(--peek-motion-duration) allow-discrete,
+        overlay var(--peek-motion-duration) allow-discrete;
+    }
+
+    .peek-card-surface {
+      /* The card opens below the link, so it starts nearer the link: higher up. */
+      --peek-slide-from: calc(-1 * var(--size-8, 0.5rem));
+
+      scale: 0.97;
+      transform-origin: center;
+      transition:
+        scale var(--peek-motion-duration) ease-out,
+        translate var(--peek-motion-duration) ease-out;
+
+      /* `translate` has no logical form. Posts are written top to bottom, so the block axis is y. */
+      translate: 0 var(--peek-slide-from);
+    }
+
+    .peek-card:popover-open[data-state="ready"] {
+      opacity: 1;
+    }
+
+    .peek-card:popover-open[data-state="ready"] .peek-card-surface {
+      scale: 1;
+      translate: 0;
+    }
+
+    /*
+     * From the second hover on, the preview is ready before the browser first
+     * draws the open card, so the browser needs to be told where to start from.
+     */
+    @starting-style {
+      .peek-card:popover-open[data-state="ready"] {
+        opacity: 0;
+      }
+
+      .peek-card:popover-open[data-state="ready"] .peek-card-surface {
+        scale: 0.97;
+        translate: 0 var(--peek-slide-from);
+      }
+    }
+  }
+</style>
+
+{/* WORKAROUND(astro): its CSS minifier, lightningcss 1.33.0, fails the build on `@container anchored()`, so this rule is in a style element that Astro does not process | upstream: https://github.com/parcel-bundler/lightningcss/issues/1176 | remove-when: Astro ships a lightningcss release that includes the fix */}
+<style is:inline>
+  /*
+   * When the card did not fit below the link, the browser put it above, so
+   * its slide starts lower down. The first class is doubled so that this rule
+   * outranks the default in the component's scoped styles.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    @container anchored(fallback: flip-block) or anchored(fallback: flip-block flip-inline) {
+      .peek-card .peek-card-surface.peek-card-surface {
+        --peek-slide-from: var(--size-8, 0.5rem);
+      }
+    }
+  }
+</style>
+
+<script>
+  /**
+   * The preview card. The browser opens and closes it, and this element fills
+   * it in for the link the reader showed interest in.
+   *
+   * The module that fetches and renders previews is only requested once the
+   * reader points at or focuses a link that has a preview, so a reader who
+   * never does that downloads neither it nor the preview data.
+   */
+  class PeekCard extends HTMLElement {
+    #listeners: AbortController | undefined;
+
+    connectedCallback() {
+      const supportsInterest = "interestForElement" in HTMLAnchorElement.prototype;
+
+      if (!supportsInterest) {
+        return;
+      }
+
+      this.#listeners = new AbortController();
+
+      const { signal } = this.#listeners;
+      const canHover = window.matchMedia("(hover: hover)").matches;
+
+      if (!canHover) {
+        // A long press shows interest on a touch screen, where the card would
+        // compete with the browser's own link menu.
+        this.addEventListener("interest", (event) => event.preventDefault(), { signal });
+        return;
+      }
+
+      document.addEventListener("pointerover", this.#warmUp, { passive: true, signal });
+      document.addEventListener("focusin", this.#warmUp, { signal });
+      this.addEventListener("interest", this.#showPreview, { signal });
+    }
+
+    disconnectedCallback() {
+      this.#listeners?.abort();
+    }
+
+    #loadModule() {
+      return import("../scripts/peek-card.ts");
+    }
+
+    /** Starts fetching the previews when the pointer or focus reaches a link, before the card opens. */
+    #warmUp = (event: Event) => {
+      const isPeekLink =
+        event.target instanceof Element &&
+        event.target.closest(`a[interestfor="${this.id}"]`) !== null;
+
+      if (isPeekLink) {
+        void this.#loadModule().then((module) => module.warmUp(this));
+      }
+    };
+
+    #showPreview = (event: Event) => {
+      const link = "source" in event ? event.source : undefined;
+
+      this.dataset.state = "loading";
+
+      if (link instanceof HTMLAnchorElement) {
+        void this.#loadModule().then((module) => module.showPreview(this, link));
+      }
+    };
+  }
+
+  customElements.define("peek-card", PeekCard);
+</script>

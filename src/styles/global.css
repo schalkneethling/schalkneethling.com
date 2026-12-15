@@ -12,7 +12,7 @@
     /* Winter theme */
     --theme-name: "Winter";
     --winter-day-sky: #f7fbfe;
-    --winter-day-snow: #ffffff;
+    --winter-day-snow: #fff;
     --winter-day-ice: #eaf7fc;
     --winter-day-drift: #d6edf6;
     --winter-day-line: #89c2d9;
@@ -71,14 +71,14 @@
     --color-footer-scene-landmark: light-dark(#61a5c2, #012a4a);
     --color-footer-scene-mountain-back: light-dark(#d6edf6, #013a63);
     --color-footer-scene-mountain-front: light-dark(#89c2d9, #01497c);
-    --color-footer-scene-mountain-cap: light-dark(#ffffff, #89c2d9);
+    --color-footer-scene-mountain-cap: light-dark(#fff, #89c2d9);
     --color-footer-scene-pine: light-dark(#2a6f97, #2a6f97);
-    --color-footer-scene-snow-cap: light-dark(#ffffff, #a9d6e5);
+    --color-footer-scene-snow-cap: light-dark(#fff, #a9d6e5);
     --color-footer-scene-snowflake: light-dark(#468faf, #a9d6e5);
     --color-footer-scene-celestial: light-dark(#2c7da0, #d6edf6);
     --color-footer-scene-aurora: light-dark(#89c2d9, #61a5c2);
     --color-footer-scene-window: light-dark(#eaf7fc, #d6edf6);
-    --color-footer-scene-path: light-dark(#ffffff, #2a6f97);
+    --color-footer-scene-path: light-dark(#fff, #2a6f97);
     --color-footer-scene-footprint: light-dark(#2a6f97, #89c2d9);
 
     /* Reduce mobile typescale from 1.25 (major third) to 1.2 (minor third) */
@@ -148,12 +148,12 @@
 
 /* Apply theme colors to body */
 body {
+    background-color: var(--color-background);
     background-image: linear-gradient(
         180deg,
         var(--color-background) 0%,
         var(--color-background-end) 100%
     );
-    background-color: var(--color-background);
     color: var(--color-text);
     overflow-wrap: anywhere;
 }
@@ -220,7 +220,7 @@ main.u-container {
     margin-block-end: var(--size-64);
 }
 
-@media (min-width: 48rem) {
+@media (width >= 48rem) {
     main.u-container {
         margin-block-end: var(--size-80);
     }

@@ -65,10 +65,11 @@ records how the site will generate and safely synchronize AT Protocol records.
 
 ### Publishing a new post
 
-Publishing to the website is unchanged unless a post opts into Standard.site.
-Write the post as a draft and publish it with the procedure in
-[Publishing a post](docs/publishing-posts.md), then allow the canonical page to
-deploy as before.
+Every new post records whether it goes to Standard.site, with
+`standardSite.publish` set to `true` or `false`, and `pnpm post:publish`
+refuses a draft without that decision. Write the post as a draft and publish
+it with the procedure in [Publishing a post](docs/publishing-posts.md), then
+allow the canonical page to deploy as before.
 
 To publish the post to Standard.site as well:
 

@@ -8,12 +8,34 @@ Before scoping an issue or task, starting a new piece of work, or expanding an
 implementation beyond its original acceptance criteria, read [PR.md](PR.md).
 Use it to keep changes coherent and comfortably reviewable.
 
+## Writing Posts
+
+Before you draft or revise a post, use the `schalk-tech-blog-writer` skill.
+It is the author's voice guide, and it tells you to read the author's two or
+three most recent posts and calibrate to them. Without the skill, read the
+two or three newest posts in `src/content/posts/` by `pubDate` before you
+write.
+
+The title and description belong to the author. Propose them, and do not
+commit your own without asking.
+
 ## Publishing Posts
 
 Drafts live in `src/content/drafts/` and are never built. When asked to
 publish a draft, follow [docs/publishing-posts.md](docs/publishing-posts.md)
 exactly: it defines the `pnpm post:publish` and `pnpm post:verify` commands
 and the guardrails for merging.
+
+Move a post to `src/content/posts/` only when every review round is finished
+and the owner says publish. A revert commit on a post PR means this rule was
+broken. Publish from a branch named `post-<slug>` unless the environment
+assigns a branch, as the publishing doc says.
+
+## Peek (link preview cards)
+
+Posts show a preview card when a reader hovers or focuses a link. Read
+[docs/peek.md](docs/peek.md) before changing the Peek plugin, the preview
+card, or the refresh script, and before answering why a link has no preview.
 
 ## Development Commands
 

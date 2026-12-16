@@ -6,6 +6,7 @@ author: Schalk Neethling
 tags: [ ai, tooling ]
 standardSite:
   publish: true
+  documentAtUri: at://did:plc:brimpw7k46xczmr4pqst45df/site.standard.document/3n4smzlkbqc2n
 ---
 
 In [A Whole Codebase in One Prompt](https://schalkneethling.com/posts/a-whole-codebase-in-one-prompt-with-subq-savant/), I put one of my projects into a single prompt for SubQ Savant and asked it 12 kinds of questions. I ended that post by saying what was missing: a comparison. I never gave the same questions to an agent with search tools on the same code, so I could not say whether Savant, a model with a 4-million-token context window, found anything such an agent would have missed.

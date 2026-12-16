@@ -62,7 +62,7 @@ Here is what the three sources returned for the same 12 passes on the same commi
 | Cost | $2.83 billed, plus failed attempts | $15.17 (estimate) | $11.90 (estimate) |
 | Request time | 577 minutes | 58 minutes | 128 minutes |
 
-These counts leave out the mutants pass, whose 101 predictions were tested against the project's tests instead; they have their own section below.
+The findings, verdict, and severity rows leave out the mutants pass, whose 101 predictions were tested against the project's tests instead; they have their own section below. The request, cost, and time rows cover every pass, including the mutants pass and, for Savant, the marker check.
 
 Savant reported the most findings and had the most confirmed, for about a fifth of what the Sonnet agent cost. It also took about ten times as long, and it is the only source with findings the reviewer rated wrong: six of them, where the code does not do what the finding says. I reviewed its findings in separate batches, so I cannot rule out that this affected the count.
 
@@ -101,15 +101,15 @@ This is the result I did not expect. You might assume, as I did, that three capa
 
 Only 24 of Savant's 117 findings were also reported by the Sonnet agent, and 24 by the Haiku agent. 32, a little over one in four, were reported by at least one of them. The two agents agree with each other more often than either agrees with Savant: about 43% of the time, against 21% to 28%.
 
-What does that mean for the question the first post could not answer? To put a number on it, I grouped the reports that the matching step judged to be the same defect, kept each group in which the reviewer confirmed at least one report, and counted which sources had a report in it.
+What does that mean for the question the first post could not answer? To put a number on it, I grouped the reports that the matching step judged to be the same defect. A source counts as having found a defect only when the reviewer confirmed its own report in that group.
 
 | Pair | Distinct confirmed defects | Found by the first | Found by the second | Found by both |
 | --- | --- | --- | --- | --- |
-| Savant and the Sonnet agent | 127 | 81 (64%) | 62 (49%) | 16 |
-| Savant and the Haiku agent | 138 | 83 (60%) | 72 (52%) | 17 |
-| The Sonnet agent and the Haiku agent | 105 | 61 (58%) | 70 (67%) | 26 |
+| Savant and the Sonnet agent | 127 | 81 (64%) | 57 (45%) | 11 |
+| Savant and the Haiku agent | 138 | 82 (59%) | 70 (51%) | 14 |
+| The Sonnet agent and the Haiku agent | 105 | 55 (52%) | 67 (64%) | 17 |
 
-So the large prompt did find things the agent missed: 65 confirmed defects that the Sonnet agent did not report. The agent also found 46 that Savant did not report. Only 16 were found by both, so running both found about 1.6 to 2 times as many confirmed defects as either one alone.
+So the large prompt did find things the agent missed: 70 defects where only Savant's report was confirmed. The Sonnet agent had 46 where only its report was confirmed. Just 11 had a confirmed report from both, so running both found about 1.6 to 2.2 times as many confirmed defects as either one alone.
 
 A likely reason is that both agents search, so they end up in the same files, while Savant reads everything at once. I have not tested that explanation, so treat it as a guess.
 
@@ -160,7 +160,7 @@ Haiku is the result that surprised me most. Its base price per token matches Sav
 
 One of the 12 passes asks for mutants: small changes to the code, such as flipping a comparison, that the model predicts no test would catch. The first post reported 35 such predictions and admitted that none had been tested. This time I tested every prediction from the new runs, 101 in all. The first post's 35 were made against older code, so I did not test them.
 
-For each prediction, the harness applies the change to a copy of the project at the pinned commit, runs the project's test suite, and restores the file. If the tests still pass, the mutant "survived": the prediction was right, and the gap in the tests is real. If a test fails, the mutant was "killed," and the prediction was wrong. The full run took 7.5 hours on my machine.
+For each prediction, the harness applies the change to a copy of the project at the pinned commit, runs the project's test suite, and restores the file. If the tests still pass, the mutant "survived": no test caught the change, so the prediction was right and the tests may have a gap. If a test fails, the mutant was "killed": either the prediction was wrong, or the change broke the code outright. The full run took 7.5 hours on my machine.
 
 |  | Savant | Sonnet 5.5 agent | Haiku 5.5 agent |
 | --- | --- | --- | --- |
@@ -219,9 +219,9 @@ Beyond those, the limits from the first post still apply, and there are new ones
 
 ## Wrapping Up
 
-On this codebase, the large prompt and the search-only agents found mostly different problems, with no clear overall winner. Savant found 65 confirmed defects that the Sonnet agent missed, while Sonnet found 46 that Savant missed. Savant did better on questions about where the code breaks its own conventions or rules. The agents did better at spotting mismatches between tests and the code's behavior. Results were closer on the other questions. This experiment cannot separate the effect of using different models from the effect of giving them different views of the code: Savant saw the whole codebase in one prompt, while the agents saw only what they found through search and file reads.
+On this codebase, the large prompt and the search-only agents found mostly different problems, with no clear overall winner. Savant found 70 confirmed defects that the Sonnet agent did not, and the agent found 46 that Savant did not. Savant did better on questions about where the code breaks its own conventions or rules. The agents did better at spotting mismatches between tests and the code's behavior. Results were closer on the other questions. This experiment cannot separate the effect of using different models from the effect of giving them different views of the code: Savant saw the whole codebase in one prompt, while the agents saw only what they found through search and file reads.
 
-Which one would I use? Because SubQ's service was under heavy load and cut off some attempts, I do not think this experiment supports a firm recommendation. What it does point to, though I have not tested it, is using Savant as a first run to give other agents direction, with guidance not to limit their exploration to what the Savant report covers. If a missed defect would cost you more than running both, use both. Each found confirmed defects the other did not, and only 16 were found by both. In every case, I would keep a review step that follows the code. In my manual check, I saw each finding with at most a few quoted lines, and four of the 20 looked right to me even though the code contradicts them.
+Which one would I use? Because SubQ's service was under heavy load and cut off some attempts, I do not think this experiment supports a firm recommendation. What it does point to, though I have not tested it, is using Savant as a first run to give other agents direction, with guidance not to limit their exploration to what the Savant report covers. If a missed defect would cost you more than running both, use both. Each found confirmed defects the other did not, and only 11 had a confirmed report from both. In every case, I would keep a review step that follows the code. In my manual check, I saw each finding with at most a few quoted lines, and four of the 20 looked right to me even though the code contradicts them.
 
 This run taught me three things. A lower price per token does not mean a lower bill for an agent, because the number of requests matters more. A service under load changes both the time and the cost of a run in ways the token counts do not show. And reviewing in separate batches leaves doubt that a single shuffled batch would not.
 

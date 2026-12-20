@@ -8,7 +8,7 @@ standardSite:
   publish: true
 ---
 
-If you write Playwright tests, there is a good chance you check a page with a handful of separate assertions: one for a heading, one for a button's state, one for the number of list items. Playwright has had another option since version 1.49, [`toMatchAriaSnapshot()`](https://playwright.dev/docs/aria-snapshots)and I do not think many people know about it. I like it because one readable assertion covers the accessibility tree, the order of elements in the DOM, their text content, and sometimes the item count as well. I used it throughout a recent study of camera and microphone APIs, and I hit five things worth knowing. This post covers each one.
+If you write Playwright tests, there is a good chance you check a page with a handful of separate assertions: one for a heading, one for a button's state, one for the number of list items. Playwright has had another option since version 1.49, [`toMatchAriaSnapshot()`](https://playwright.dev/docs/aria-snapshots), and I do not think many people know about it. I like it because one readable assertion covers the accessibility tree, the order of elements, their text content, and sometimes the item count as well. I used it throughout a recent study of camera and microphone APIs, and I hit five things worth knowing. This post covers each one.
 
 ## What a Snapshot Looks Like
 
@@ -27,7 +27,7 @@ await expect(page.getByRole('main')).toMatchAriaSnapshot(`
 `);
 ```
 
-In a few lines, that checks that both buttons are disabled, that the status message says the camera stopped, that the tracks list sits in a region named "Tracks", and that it holds two items describing ended tracks, in that order. The messages come from an importable constants module, so the test does not hard-code the wording.
+In a few lines, that checks that both buttons are disabled, that the status message says the camera stopped, that the tracks list sits in a region named "Tracks", and that it holds items describing ended tracks. The messages come from an importable constants module, so the test does not hard-code the wording.
 
 ## 1. Entries Listed Together Must Be Siblings in the Tree
 
@@ -43,7 +43,7 @@ Track labels differ between engines, so the list items use a regular expression.
 - listitem: /^video, ".*": live$/
 ```
 
-Playwright refused to parse it: "Nested mappings are not allowed in compact mappings." The template is YAML, and in YAML a colon followed by a space starts a key-value pair, even inside what looks like a regular expression. Replacing the space with `\s` keeps the pattern the same and the YAML valid:
+Playwright refused to parse it: "Nested mappings are not allowed in compact mappings." The template is YAML, and in YAML a colon followed by a space starts a key-value pair, even inside what looks like a regular expression. Replacing the space with `\s` keeps the pattern effectively the same and the YAML valid:
 
 ```js
 // \s stands in for the space after the colon, which YAML would read as a mapping.
@@ -54,7 +54,7 @@ const endedTrack = String.raw`/^(audio|video), ".*":\sended, enabled, not muted$
 
 ## 3. Regular Expressions Handle What Engines Do Differently
 
-That same pattern does a second job. `getTracks()` does not promise an order, so the audio track may come first in one engine and the video track first in another. `(audio|video)` accepts either, and because both items use the same pattern, the snapshot still checks that there are exactly two of them. The [regular expression section](https://playwright.dev/docs/aria-snapshots#matching-with-regular-expressions) of the documentation shows the same idea for a heading with a changing number.
+That same pattern does a second job. `getTracks()` does not promise an order, so the audio track may come first in one engine and the video track first in another. `(audio|video)` accepts either, so both items can use the same pattern. That pattern does not pin the count, though: matching is partial by default, so a list with a third matching item would still pass. To require exactly two, add `- /children: equal` under the list, as section 4 shows. The [regular expression section](https://playwright.dev/docs/aria-snapshots#matching-with-regular-expressions) of the documentation shows the same idea for a heading with a changing number.
 
 ## 4. An Empty List Needs `/children: equal`
 

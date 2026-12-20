@@ -54,7 +54,7 @@ const endedTrack = String.raw`/^(audio|video), ".*":\sended, enabled, not muted$
 
 ## 3. Regular Expressions Handle What Engines Do Differently
 
-That same pattern does a second job. `getTracks()` does not promise an order, so the audio track may come first in one engine and the video track first in another. `(audio|video)` accepts either, so both items can use the same pattern. That pattern does not pin the count, though: matching is partial by default, so a list with a third matching item would still pass. To require exactly two, add `- /children: equal` under the list, as section 4 shows. The [regular expression section](https://playwright.dev/docs/aria-snapshots#matching-with-regular-expressions) of the documentation shows the same idea for a heading with a changing number.
+That same pattern does a second job. `getTracks()` does not promise an order, so the audio track may come first in one engine and the video track first in another. `(audio|video)` accepts either, so both items can use the same pattern. That pattern does not pin the count, though: matching is partial by default, so a list with a third matching item would still pass. To require exactly two, add `- /children: equal` under the list, as section 4 shows. Even then, two audio tracks or two video tracks would also pass, so the snapshot checks for two tracks of either kind, not one of each. The [regular expression section](https://playwright.dev/docs/aria-snapshots#matching-with-regular-expressions) of the documentation shows the same idea for a heading with a changing number.
 
 ## 4. An Empty List Needs `/children: equal`
 

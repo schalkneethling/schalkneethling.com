@@ -6,6 +6,7 @@ author: "Schalk Neethling"
 tags: ["testing", "accessibility"]
 standardSite:
   publish: true
+  documentAtUri: at://did:plc:brimpw7k46xczmr4pqst45df/site.standard.document/3n54obeety22f
 ---
 
 If you write Playwright tests, there is a good chance you check a page with a handful of separate assertions: one for a heading, one for a button's state, one for the number of list items. Playwright has had another option since version 1.49, [`toMatchAriaSnapshot()`](https://playwright.dev/docs/aria-snapshots), and I do not think many people know about it. I like it because one readable assertion covers the accessibility tree, the order of elements, their text content, and sometimes the item count as well. I used it throughout a recent study of camera and microphone APIs, and I hit five things worth knowing. This post covers each one.

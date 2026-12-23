@@ -1,0 +1,140 @@
+---
+title: "A Study of the <usermedia> Element: What It Changes About Camera and Microphone Permissions"
+pubDate: 2026-12-23
+description: "The <usermedia> element replaces a getUserMedia() call with a button the browser paints and controls. This post shows how it behaves, what Chrome restricts, and where Firefox and Safari stand as of December 2026."
+author: "Schalk Neethling"
+tags: ["html", "javascript"]
+standardSite:
+  publish: true
+---
+
+import { BaselineStatus } from "astro-embed";
+import BcdCompatTable from "../../components/BcdCompatTable.astro";
+
+<BaselineStatus id="usermedia" />
+
+If you have built a video call page or a voice recorder, you have probably written a button whose click handler calls `navigator.mediaDevices.`[`getUserMedia()`](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia). It works until the person chooses Block. In Chrome, from then on, every call rejects with a `NotAllowedError`, and the page has no way to ask again. The only way back is for the person to find the site settings in their browser and change the permission themselves, and many people do not know where those settings are.
+
+Chrome 151 added an element for this: `<usermedia>`. It is a button the browser draws and controls, and pressing it prompts for camera and microphone access. I like watching the web platform change, and I had played with the [geolocation element](https://wicg.github.io/PEPC/geolocation-element.html) before, so I was curious how this one works. I spent a study session building with it, testing what CSS and script can and cannot do to it, and reading the specification. The three projects from that session are in [usermedia-study-along on GitHub](https://github.com/schalkneethling/usermedia-study-along), if you want to follow along or experiment. This post covers what the element gives developers, what it gives the people using the page, and where it stands in other browsers.
+
+> **Note**: A quick word on what I tested before going further. My results come from Chrome 159 and Microsoft Edge 159.0.4402.72 on macOS in December 2026. Claude ran the same styling tests in headless Chrome 158 through Playwright and got the same results. Firefox, Safari, and Ladybird 2026.51.1 do not support the element, so they show the fallback. The specification text is the [Media Capture and Streams Extensions editor's draft](https://w3c.github.io/mediacapture-extensions/#the-usermedia-html-element), read in December 2026.
+
+## One of a Few New Permission Elements
+
+`<usermedia>` is not alone. Chrome engineers have proposed a small family of elements for features that need a permission: a [geolocation element](https://wicg.github.io/PEPC/geolocation-element.html), and `<camera>` and `<microphone>` next to `<usermedia>`. They started as the [Page Embedded Permission Control (PEPC) proposal](https://github.com/WICG/PEPC/blob/main/explainer.md), and the requests for browser vendor positions now call them capability elements. A related element is `<install>`, which the Microsoft Edge team implemented in Chromium together with the Chrome team ([Chrome for Developers post](https://developer.chrome.com/blog/install-element-ot), published May 12, 2026). It renders a browser-controlled button that installs a web app. The three media elements are specified in [Media Capture and Streams Extensions](https://w3c.github.io/mediacapture-extensions/#the-usermedia-html-element), a W3C WebRTC Working Group document.
+
+They share that a declarative element replaces an imperative call. With `getUserMedia()`, your script decides when to ask. With `<usermedia>`, the page specifies the HTML, the browser paints it, and a person interacts with it. Because the browser painted the control and recorded the interaction, it can trust that interaction more than a script call.
+
+## What the Element Gives Developers
+
+Here is the markup from [the study project](https://github.com/schalkneethling/usermedia-study-along/tree/main/02-usermedia-element):
+
+```html
+<usermedia id="capture">
+  <button type="button" id="fallback">Start camera</button>
+</usermedia>
+```
+
+The content is a fallback. A browser that supports `<usermedia>` draws its own button with its own label. A browser that does not support it treats `<usermedia>` as an unknown element and shows the button inside it, which the script connects to `getUserMedia()`. This is a trimmed version of the script; the helper functions and messages are in the [full file](https://github.com/schalkneethling/usermedia-study-along/blob/main/02-usermedia-element/src/main.js) and the modules it imports:
+
+```js
+if ('HTMLUserMediaElement' in window) {
+  capture.setConstraints(constraints);
+
+  capture.addEventListener('stream', () => {
+    showStream(capture.stream);
+  });
+
+  capture.addEventListener('cancel', () => {
+    statusOutput.value = messages.cancelled;
+  });
+
+  capture.addEventListener('error', () => {
+    statusOutput.value = describeError(capture.error);
+  });
+} else {
+  fallbackButton.addEventListener('click', async () => {
+    try {
+      showStream(await navigator.mediaDevices.getUserMedia(constraints));
+    } catch (error) {
+      statusOutput.value = describeError(error);
+    }
+  });
+}
+```
+
+The element reports three outcomes as three events. `stream` fires when the person allowed access, and `capture.stream` holds the [`MediaStream`](https://developer.mozilla.org/en-US/docs/Web/API/MediaStream). `cancel` fires when the person closed or refused the prompt. `error` fires when something went wrong, and `capture.error` holds a `DOMException`. With `getUserMedia()`, every refusal or failure is a rejected promise, and the page has to read the error's name to work out what happened. Here, the event tells you.
+
+The second benefit is one of the things I like about this element and its goals. In Chrome and Edge, the prompt that `<usermedia>` opens has no Block option, and closing it fires `cancel`. I also noticed that the site settings only record an entry when the person allows access. A person who blocked the camera earlier, or changed their mind, can press the element and get a prompt again, without having to find the browser setting. The PEPC explainer reports that, in Chrome's origin trial for location, on Google Search, the [permission element increased the success rate for changing a location permission](https://github.com/WICG/PEPC/blob/main/explainer.md) by 17 percentage points on desktop and 36 on mobile.
+
+What it does not do is save code. In my project, the element path and the fallback path are about the same length. You still listen for events; you still connect the stream to a [`video`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/video) element (or split the audio into an [`audio`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/audio) element), and you still style the result. `setConstraints()` is also stricter than `getUserMedia()`. In the specification, it takes only [constraint sets](https://developer.mozilla.org/en-US/docs/Web/API/Media_Capture_and_Streams_API/Constraints) for `video` and `audio`, not a boolean such as `video: true`. The specification's constraint filter also removes required constraints such as `min`, `max`, and `exact` before it calls `getUserMedia()`, so only preferences such as `ideal` reach the device.
+
+## Intentional CSS Constraints
+
+Before testing, I predicted what Chrome would do with eleven styles on the element (the [styling project](https://github.com/schalkneethling/usermedia-study-along/tree/main/03-styling-rules) lets you try each one), and I got three right. Chrome sorts declarations into three groups: some it ignores or limits, some disable the element, and the rest apply as written. Chrome documents many of these rules, for the earlier `<permission>` element, in the [PEPC how-to guide](https://github.com/WICG/PEPC/blob/main/HOWTO.md#applying-style-to-the-pepc); the specification does not define them.
+
+| Declaration | What Chrome did |
+| --- | --- |
+| `opacity: 0.5` | Ignored: opacity stays 1 |
+| `transform: scale(0.5)` | Ignored: transform stays `none` |
+| `filter: blur(2px)` | Ignored: filter stays `none` |
+| `cursor: none` | Ignored: cursor stays `pointer` |
+| `letter-spacing: 1em` | Limited to 0.2em |
+| `block-size: 10px` | Raised to the minimum of 1em |
+| `font-size: 6px` | Element disabled |
+| `color: #777` on `background-color: #888` | Element disabled: contrast below 3:1 |
+| `background-color: transparent` | Element disabled |
+| `inline-size: 2000px` in a narrower viewport | Element disabled: part of it is outside the viewport |
+| `border-radius: 999px` | Applied |
+
+"Disabled" needs explaining, because nothing looks disabled. The element renders, but a press does not open a prompt. Instead, the element fires `error`, and `capture.error` is an `InvalidStateError` whose message names the reason, such as "invalid style". Nothing is thrown, so a `try...catch` around your code sees nothing; the `error` listener is the only place you find out.
+
+A lot of these limits could be seen as limiting design. I think they mostly guard against dark patterns. A control that is see-through, too small to read, the same color as its background, scaled down, or moved out of view miscommunicates its intent or deliberately tries to mislead a user. If you run into these limits while designing, it may be time to step back and ask whether the design respects the person's privacy and communicates your intent clearly.
+
+## Constraints on JavaScript Triggers
+
+You cannot press the element from script. Calling `capture.click()`, or dispatching a click event, does not open a prompt. In my project, I clicked a button, and its handler called `capture.click()`, where `capture` is a reference to the `<usermedia>` element. The page therefore had a user activation, yet Chrome still fired `error` with an `InvalidStateError` whose message says that activation "must be triggered by a user gesture". That matches the [activation behavior in the specification](https://w3c.github.io/mediacapture-extensions/#the-usermedia-html-element): an event that is not trusted queues an `error` event. Without any user activation at all, the specification returns before that check, so no event fires. I like this behavior, because a script cannot bypass the constraints described above by triggering the element from another button's click.
+
+## Three Things to Watch For
+
+**Pressing it a second time does nothing.** Once the element has a stream, the specification ignores every later press, and nothing resets it, even after you stop every track. Chrome 159 behaves the same way. The specification says in a note that "the behaviour for an element with a stream still needs to be determined", and [mediacapture-extensions issue #172](https://github.com/w3c/mediacapture-extensions/issues/172) is open on resetting the element after its tracks end. What a press should do while the stream is still live is in [pull request #177](https://github.com/w3c/mediacapture-extensions/pull/177), also open. Until both are resolved, plan for one stream per element per page load.
+
+**It is disabled briefly after it appears or moves.** A press right after the element is inserted, moved, or scrolled into view fires `error` with a message about the element being "recently attached to the layout tree" or its "intersection with viewport changed". The [PEPC explainer](https://github.com/WICG/PEPC/blob/main/explainer.md#annoyance-mitigation) gives 500 milliseconds as an example. You have to be quick to see it, but automated tests are quick, so they have to wait or retry.
+
+**Chrome allows three per page.** A fourth `<usermedia>` element on the same page fires `error` with "The permission element is not registered in the browser process". The PEPC explainer describes a limit of three elements per permission type, per page.
+
+If you test the element with Playwright, note that Playwright computes roles from the DOM, so `getByRole('button')` does not find `<usermedia>`. I wrote about that in [my post on Playwright ARIA snapshots](/posts/five-things-i-learned-writing-playwright-aria-snapshots/).
+
+## Where Other Browsers Stand
+
+As of December 20, 2026, `<usermedia>` ships in Chrome and Edge 151 and later, according to [browser-compat-data](https://github.com/mdn/browser-compat-data/blob/main/html/elements/usermedia.json). Firefox and Safari do not support it. Neither does [Ladybird](https://github.com/LadybirdBrowser/ladybird), an independent engine in alpha that I include in my testing even though Baseline does not count it: its source has no `HTMLUserMediaElement` as of December 21, 2026.
+
+<BcdCompatTable query="html.elements.usermedia">
+  <p>
+    <a href="https://github.com/mdn/browser-compat-data/blob/main/html/elements/usermedia.json">
+      Browser compatibility data for <code>&lt;usermedia&gt;</code> on GitHub
+    </a>
+  </p>
+</BcdCompatTable>
+
+Neither Mozilla nor WebKit has a position on `<usermedia>` itself: [mozilla/standards-positions issue #1392](https://github.com/mozilla/standards-positions/issues/1392) and [WebKit/standards-positions issue #651](https://github.com/WebKit/standards-positions/issues/651) are both open. Mozilla is [positive on `<camera>` and `<microphone>`](https://github.com/mozilla/standards-positions/issues/1461) (November 9, 2026). The issue also carries a label for concerns about the API design. In the discussion, [a comment by keithamus](https://github.com/mozilla/standards-positions/issues/1461#issuecomment-6175121287) supports the direction but raises concerns about both the UI and the API shape. In [a reply](https://github.com/mozilla/standards-positions/issues/1461#issuecomment-6181615289), Jan-Ivar Bruaroey says that two major websites already use `<usermedia>` in Chrome only to recreate priming prompts (the page's own explanation, shown before the browser's prompt). He does not name the two websites in that comment. He adds that `<camera>` and `<microphone>` are designed to fit into the meeting itself, which removes the need to ask for access before the meeting starts. I read this as the main argument for focusing on `<camera>` and `<microphone>` rather than keeping all three elements. In my opinion, the other two elements could serve those two websites just as well, and might even be a better fit. WebKit [opposed the original PEPC proposal](https://github.com/WebKit/standards-positions/issues/270) in April 2024, citing complexity, duplication with the existing API, and portability across devices.
+
+## Wrapping Up
+
+I started this study session out of curiosity, and it spread into more topics than I planned for. The element led me to the rules Chrome applies to its CSS, which keep a page from making the button hard to see, and to what the element changes for the people using the page and for the developers building with it. It also led to a larger question: whether `<usermedia>` will last, or whether `<camera>` and `<microphone>` are the two elements that will end up landing.
+
+Along the way I found what look like issues in how `getUserMedia()` behaves in Firefox and Chrome, and in the [web-platform-tests](https://web-platform-tests.org/), and I plan to file them against each project. This is what I enjoy about studying a new element: the curiosity about one thing spreads into the parts of the web platform around it, and at the end I understand the element better and have something to share.
+
+If you have used `<usermedia>` on a real site, I would like to know how people responded to it.
+
+**How this work was done:** I build and write in collaboration with AI, mostly Claude Code. So the work described and the post itself were made through this collaboration. I hope you find both the work and the words meaningful, or at least useful. Thank you.
+
+## Further Reading
+
+- [Media Capture and Streams Extensions, the usermedia element](https://w3c.github.io/mediacapture-extensions/#the-usermedia-html-element): the IDL, the events, the activation behavior, and the constraint filter.
+- [PEPC explainer](https://github.com/WICG/PEPC/blob/main/explainer.md): why permission elements exist, and the origin trial results.
+- [PEPC how-to guide, applying style](https://github.com/WICG/PEPC/blob/main/HOWTO.md#applying-style-to-the-pepc): Chrome's styling rules; the guide says `display` is forced to `inline-block`, but Chrome 158 kept `display: block`.
+- [mediacapture-extensions issue #172](https://github.com/w3c/mediacapture-extensions/issues/172): how the element should recover once its tracks end.
+- [mediacapture-extensions pull request #177](https://github.com/w3c/mediacapture-extensions/pull/177): what a press should do while the element has a live stream.
+- [mozilla/standards-positions issue #1461](https://github.com/mozilla/standards-positions/issues/1461): Mozilla's position on `<camera>` and `<microphone>`, with a comparison to `<usermedia>`.
+- [WebKit/standards-positions issue #270](https://github.com/WebKit/standards-positions/issues/270): WebKit's April 2024 position on the original proposal.

@@ -1,0 +1,363 @@
+---
+title: "Visualizers in Open Graph Cards Maker 0.4.0: Bring Your Own Card Design"
+pubDate: 2026-12-26
+description: "Open Graph Cards Maker 0.4.0 lets you plug in your own card design. This post covers how a visualizer works, and how API keys and AI subscriptions fit in when a visualizer uses AI."
+author: "Schalk Neethling"
+tags: ["javascript", "nodejs", "ai"]
+standardSite:
+  publish: true
+---
+
+import PostScreenshot from "../../components/PostScreenshot.astro";
+import plainCard from "../../assets/posts/visualizers-in-open-graph-cards-maker/plain.png";
+import posterCard from "../../assets/posts/visualizers-in-open-graph-cards-maker/poster.png";
+import papercraftCard from "../../assets/posts/visualizers-in-open-graph-cards-maker/papercraft.png";
+
+If you generate Open Graph cards for your site at build time, there is a good chance that every card looks the same: a title, a description, and your site name on a plain background. That is what the default card of my package, [Open Graph Cards Maker](https://github.com/schalkneethling/opengraph-cards-maker), looks like too. You can change colors and font sizes, or replace the HTML template, but the package itself decides how a card is made.
+
+[Version 0.4.0](https://github.com/schalkneethling/opengraph-cards-maker/releases/tag/v0.4.0), released on December 25, 2026, moves that decision into a plugin called a visualizer. The package collects your card data, runs the visualizer, and writes the files. What the card looks like depends on the visualizer you plug in. This post covers why I made that split, how to write a visualizer, and what you need in terms of API keys or an AI subscription if you want AI to help with the design.
+
+> **Note**: A quick word on what was tested before going further. Claude ran the examples in this post against the published 0.4.2 packages on December 26, 2026, on Linux with Node.js 24. Versions 0.4.1 and 0.4.2 came out that same day and accept Node.js 24 and later, while 0.4.0 accepted only Node.js 24. The example that calls an image model was tested with a stand-in function that returns a ready-made picture. I have not tried a visualizer with a real image model yet.
+
+## How One Papercraft Card Led to Plugins
+
+I did not start out wanting a plugin system. I had been meaning to improve the Open Graph cards on my blog, which use this card maker, and my most recent change to them was one I ended up not liking. Then I saw a card preview on [nerdy.dev](https://nerdy.dev), and it made me want to explore what is possible. So I started with a question for Claude: how do we take this card maker to the next level of what is creatively possible in the age of AI? I attached a picture of a papercraft card as a reference.
+
+Claude suggested using AI as an art director. An agent reads the post, finds a physical metaphor for its idea, and builds that metaphor as a scene in code. The first subject was Shared First, the CSS methodology I use. Claude wrote a [Three.js](https://threejs.org/) scene in which one roll of paper, the shared styles, runs through three framed boxes, the media queries. I thought it was the right direction.
+
+The next day I looked at that card again and noticed how closely it followed the style of my reference picture. That made sense, because it was the only reference Claude had. But not everybody who uses this package will want their cards to look like paper models, and we were about to build that one style into the package.
+
+So I started to think about the card maker in layers:
+
+1. **The data**: the title, description, and other fields that describe a card.
+2. **The machinery**: the code that processes the cards, runs a browser when needed, and writes the image files.
+3. **The visualizer**: the code that decides what the card looks like.
+
+The first two layers are the same for everyone. The third is a matter of taste, so that is the one you can replace. The plain card is still the default. If you upgrade and do not choose a visualizer, your cards should look the same as before: Claude compared all eight cards in the sample gallery before and after the change, and the files were identical, byte for byte.
+
+## One Card, Three Visualizers
+
+How different can the results be? Here is the same card, with the same title, description, and site name, drawn by three visualizers. The first is the plain visualizer, the default:
+
+<PostScreenshot src={plainCard} alt="Plain card with a blue bar along the top. Below it, on white: schalkneethling.com, the title Shared First, and the description." />
+
+The second is a typographic poster made with HTML and CSS. It started as the [example visualizer in the repository](https://github.com/schalkneethling/opengraph-cards-maker/blob/v0.4.0/examples/visualizers/poster.js) and is now a package of its own, added in version 0.4.2:
+
+<PostScreenshot src={posterCard} alt="Poster card with the title Shared First in very large black type on cream, and a pattern of orange dots on the right." />
+
+To use the poster for your own cards, install it next to the card maker:
+
+```bash
+pnpm add -D @schalkneethling/opengraph-cards-maker @schalkneethling/opengraph-cards-poster
+```
+
+It draws the title, the description, and the site name, which is the `eyebrow` field. The plain card uses the same fields, so all you need to change is the `visualizer`:
+
+```javascript
+import { generateOpenGraphCards } from "@schalkneethling/opengraph-cards-maker";
+import poster from "@schalkneethling/opengraph-cards-poster";
+
+await generateOpenGraphCards({
+  outputDir: "public/og",
+  visualizer: poster({ accent: "#0a7d5a" }),
+  cards: [
+    {
+      id: "shared-first",
+      eyebrow: "example.com",
+      title: "Shared First",
+      description: "Write the styles every width shares once.",
+    },
+  ],
+});
+```
+
+The package measures the title in Chromium and draws it at the largest size that fits. It also includes the Inter font, so your cards look the same on your computer and in CI. The [poster README](https://github.com/schalkneethling/opengraph-cards-maker/blob/main/packages/poster/README.md) lists the options for the colors, the font, and the language.
+
+The third is papercraft, the style that started all of this:
+
+<PostScreenshot src={papercraftCard} alt="Papercraft scene titled Shared First. One strip of paper, labeled shared, display: grid, unrolls through three framed boxes. The boxes arrange the same three cards in one, two, and three columns." />
+
+Papercraft is now its own optional package, [`@schalkneethling/opengraph-cards-papercraft`](https://www.npmjs.com/package/@schalkneethling/opengraph-cards-papercraft). It depends on Three.js, opentype.js, and two font packages, and you only install those if you want this style. It also needs one more thing from the card: the path to a scene file, in a field called `visual`. That field is for settings that only one visualizer understands. The package passes it along without reading it.
+
+To try papercraft, install it next to the card maker:
+
+```bash
+pnpm add -D @schalkneethling/opengraph-cards-maker @schalkneethling/opengraph-cards-papercraft
+```
+
+Then pass `papercraft()` as the `visualizer`, and give each card a `visual` field with the path to its scene file. A card without a scene falls back to the plain card, so one run can use both. In a JSON config, set `"visualizer"` to the package name instead.
+
+```javascript
+import { generateOpenGraphCards } from "@schalkneethling/opengraph-cards-maker";
+import papercraft from "@schalkneethling/opengraph-cards-papercraft";
+
+await generateOpenGraphCards({
+  outputDir: "public/og",
+  visualizer: papercraft(),
+  cards: [
+    { id: "hello", title: "Hello", visual: { scene: "scenes/hello.js" } },
+    { id: "about", title: "About", description: "This card has no scene." },
+  ],
+});
+```
+
+The scene file exports an `alt` text and a function that draws the paper. This is the smallest scene in the [papercraft README](https://github.com/schalkneethling/opengraph-cards-maker/blob/v0.4.0/packages/papercraft/README.md), which also lists the helpers for cutting, folding, and labeling paper:
+
+```javascript
+// scenes/hello.js
+export const alt = "The word Hello cut from cream paper, above a slip that reads a, b.";
+
+export default function hello({ kit }) {
+  kit.backdrop(kit.palette.blue);
+  kit.headline([{ text: "Hello", layer: kit.palette.red }]);
+  kit.label([{ text: "a", bold: true }, { text: "b" }], { x: 0, y: -1 });
+}
+```
+
+## What Does a Visualizer Look Like in Code?
+
+A visualizer is an object with a `name` and a `render()` function. The module exports a function that takes your options and returns that object. Here is a small but complete one that shows the title in large type:
+
+```js
+import { escapeHTML } from "@schalkneethling/opengraph-cards-maker";
+
+export default function headline({ color = "rebeccapurple" } = {}) {
+  return {
+    name: "headline",
+    render({ card, size }) {
+      const title = escapeHTML(card.title);
+
+      return {
+        alt: `The title ${card.title} in large type.`,
+        html: `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>${title}</title>
+    <style>
+      body {
+        align-items: center;
+        block-size: ${size.height}px;
+        box-sizing: border-box;
+        color: ${color};
+        display: grid;
+        font-family: system-ui, sans-serif;
+        margin: 0;
+        padding: 4rem;
+      }
+
+      h1 {
+        font-size: 8rem;
+        line-height: 1;
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>${title}</h1>
+  </body>
+</html>`,
+      };
+    },
+  };
+}
+```
+
+The package calls `render()` once for each card and passes it the card and its size, along with a few other values that the [visualizers guide](https://github.com/schalkneethling/opengraph-cards-maker/blob/v0.4.2/docs/visualizers.md#write-a-visualizer) lists. You return one of two things. With `html`, the package opens your document in Chromium and takes a screenshot of it. With `image`, you return the bytes of a finished PNG, and the package writes them to disk as they are. `render()` can be asynchronous, so it can wait for a file, a network request, or a model.
+
+The `alt` text is optional. When you return it, `generateOpenGraphCards()` includes it in its result, and you can use it for `og:image:alt` in your page. The more a card says with a picture, the more a person who cannot see that picture needs this text.
+
+To use the visualizer from JavaScript, call it with your options:
+
+```js
+import { generateOpenGraphCards } from "@schalkneethling/opengraph-cards-maker";
+import headline from "./visualizers/headline.js";
+
+await generateOpenGraphCards({
+  outputDir: "public/og",
+  visualizer: headline({ color: "#0a7d5a" }),
+  cards: [{ id: "hello-world", title: "Hello world" }],
+});
+```
+
+If you use the command line with a JSON config, name the file or an installed package there, followed by the options:
+
+```json
+{
+  "outputDir": "./public/og",
+  "visualizer": ["./visualizers/headline.js", { "color": "#0a7d5a" }],
+  "cards": [{ "id": "hello-world", "title": "Hello world" }]
+}
+```
+
+A visualizer is code that runs during your build, so only use ones that you trust. For the same reason, a page cannot choose a visualizer in its frontmatter. Only your options or your config file can.
+
+## Do You Need an API Key to Use AI?
+
+Not for the package itself. Neither Open Graph Cards Maker nor papercraft calls an AI service, and neither one asks for a key. AI comes in through the visualizer you choose or write, and there are two ways to do that. The difference between them is when the AI does its work.
+
+|                  | AI works before the build                                      | AI works during the build                          |
+| ---------------- | -------------------------------------------------------------- | -------------------------------------------------- |
+| What happens     | A coding agent writes a scene or a template, and you commit it | The visualizer calls a model when it draws a card  |
+| What you need    | A coding agent, which can run on your AI subscription          | An API key from the model provider                 |
+| What you pay for | Your subscription, or API usage if the agent uses a key        | Each call to the model                             |
+| What CI needs    | No key                                                         | The key, unless the artwork is already saved       |
+
+### Using Your AI Subscription Before the Build
+
+Papercraft works this way. The package includes an agent skill [`og-scene-director`](https://github.com/schalkneethling/opengraph-cards-maker/blob/v0.4.0/packages/papercraft/skills/og-scene-director/SKILL.md) that you copy or link into the skills directory of your coding agent. The skill tells the agent to read your post, propose three metaphors, and wait for you to pick one. Then it writes the scene as a JavaScript file. You review that file and commit it like any other code, and from then on the build only has to draw it.
+
+Because the agent does this work in your terminal or editor, you can use your existing subscription. Claude Code lets you [log in with a Claude Pro, Max, or Ultra subscription](https://code.claude.com/docs/en/authentication), or with a Team or Enterprise account. OpenAI's Codex lets you [sign in with ChatGPT](https://learn.chatgpt.com/docs/auth) for subscription access. You can also use an API key instead, and then pay for usage.
+
+> **Note**: Check your environment if you want Claude Code to use your subscription. When `ANTHROPIC_API_KEY` is set, Claude Code uses that key once you approve it, and in non-interactive mode (`claude -p`) it [always uses the key](https://code.claude.com/docs/en/authentication#authentication-precedence). You then pay for API usage.
+
+### Using an API Key During the Build
+
+A visualizer can also call a model itself, for example, to generate an illustration for each post. For this, you need an API key, and a chat subscription usually isn't a replacement. Anthropic says that [the Claude API is billed separately](https://support.claude.com/en/articles/9876003) from a paid plan (page dated October 30, 2026), although Max, Ultra, and Team plans [now include monthly API credits](https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans) (added October 7, 2026). You still need a key from the Claude Console to use those credits. OpenAI bills Codex usage with an API key [through your OpenAI Platform account](https://learn.chatgpt.com/docs/auth), not from the credits in a ChatGPT plan, although eligible Pro and Business plans [include API credits each month](https://learn.chatgpt.com/api/docs/guides/chatgpt-api-credits) for an API organization that you link to the plan.
+
+The package does not know about your key, so where it lives is up to the visualizer. Read it from an environment variable. Do not pass it as an option in the JSON config, because that file usually ends up in your repository. This is the part that talks to the provider:
+
+```js
+// generate-artwork.js
+export async function generateArtwork(prompt) {
+  const apiKey = process.env.IMAGE_API_KEY;
+
+  if (!apiKey) {
+    throw new Error("Set IMAGE_API_KEY to generate new artwork.");
+  }
+
+  // Call your image provider here, and return the bytes of a PNG.
+}
+```
+
+One thing to watch for: The package doesn't save generated artwork yet. A visualizer that calls a paid model calls it for every card in every build, and again each time you load the preview page. So the visualizer should save what it gets back, and only call the model when there is no saved picture:
+
+```javascript
+// illustrated.js
+import fs from "node:fs/promises";
+import path from "node:path";
+import { escapeHTML, fileToDataUrl } from "@schalkneethling/opengraph-cards-maker";
+import { generateArtwork } from "./generate-artwork.js";
+
+async function exists(file) {
+  try {
+    await fs.access(file);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export default function illustrated({ artworkDir = "artwork" } = {}) {
+  return {
+    name: "illustrated",
+    async render({ baseDir, card, size }) {
+      const file = path.resolve(baseDir, artworkDir, `${card.id}.png`);
+
+      if (!(await exists(file))) {
+        const artwork = await generateArtwork(card.visual.prompt);
+        const temporaryFile = `${file}.${process.pid}.tmp`;
+
+        await fs.mkdir(path.dirname(file), { recursive: true });
+
+        try {
+          await fs.writeFile(temporaryFile, artwork);
+          await fs.rename(temporaryFile, file);
+        } catch (error) {
+          await fs.rm(temporaryFile, { force: true });
+          throw error;
+        }
+      }
+
+      const title = escapeHTML(card.title);
+
+      return {
+        alt: card.visual.alt,
+        html: `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>${title}</title>
+    <style>
+      body {
+        block-size: ${size.height}px;
+        color: white;
+        display: grid;
+        font-family: system-ui, sans-serif;
+        margin: 0;
+      }
+
+      img,
+      h1 {
+        grid-area: 1 / 1;
+      }
+
+      img {
+        block-size: 100%;
+        inline-size: 100%;
+        min-block-size: 0;
+        object-fit: cover;
+      }
+
+      h1 {
+        align-self: end;
+        background-color: rgb(0 0 0 / 75%);
+        font-size: 5rem;
+        line-height: 1;
+        margin: 0;
+        padding: 2rem 4rem;
+      }
+    </style>
+  </head>
+  <body>
+    <img src="${await fileToDataUrl(file)}" alt="">
+    <h1>${title}</h1>
+  </body>
+</html>`,
+      };
+    },
+  };
+}
+```
+
+The visualizer writes each picture to a temporary file first and renames it once the write succeeds. If the write fails halfway, no partial picture is left behind for the next build to mistake for a finished one.
+
+Each card needs an `id`, and a `visual` field with a `prompt` and an `alt`. Run the build once on your own computer with the key set, look at the pictures, and commit the `artwork` folder. CI then finds a saved picture for every card and needs no key. If somebody adds a card without its artwork, the build stops with the error above. To get a new picture for a card, delete its file and rerun the build.
+
+The title stays in HTML on purpose. The model only generates the picture behind it, so it cannot misspell your post's title.
+
+### Can a Visualizer Use a Subscription Instead of a Key?
+
+A visualizer is ordinary Node.js code, so it could start a command such as `claude -p` on a computer where you are signed in. According to Anthropic, that usage [still draws from your subscription limits](https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan) (page dated October 30, 2026). For your own cards on your own computer, that is an option, although I have not tried it. That only holds when no other credential, such as `ANTHROPIC_API_KEY`, [takes precedence](https://code.claude.com/docs/en/authentication#authentication-precedence). As the Note in "Do You Need an API Key to Use AI?" says, `claude -p` always uses the key when that variable is set, so the run then bills API usage and does not draw from your subscription.
+
+For a visualizer you publish for others, always let people bring their own API key, and guide them to provide it securely. Anthropic [does not permit third-party developers](https://code.claude.com/docs/en/legal-and-compliance#authentication-and-credential-use) to offer Claude.ai login in their own applications, or to send requests through the plan credentials of their users. For CI, OpenAI calls API keys [the right default for automation](https://learn.chatgpt.com/docs/non-interactive-mode) with Codex. For GitHub Actions, Anthropic documents [workload identity federation](https://platform.claude.com/docs/en/manage-claude/workload-identity-federation): the job requests an OIDC token from GitHub, and Anthropic exchanges it for a short-lived access token, so the workflow does not need to store an API key. The [GitHub Actions guide](https://platform.claude.com/docs/en/manage-claude/wif-providers/github-actions) shows this with the Anthropic SDKs and does not mention Claude Code. Neither page shows a date. These rules have changed during 2026, and I checked them on December 26, 2026, so read the linked pages before you build on them.
+
+## What to Know Before You Use It
+
+Visualizers are experimental. The contract between the package and a visualizer may change in a minor release, so pin the version if you build on it. A run uses one visualizer for all of its cards, and you cannot choose a different one for each card yet. A visualizer also doesn't receive the text of your post, only the card's fields. If yours needs more, put it in the `visual` field.
+
+A papercraft scene takes longer to draw than a plain card. The Shared First scene took about 45 seconds on the machine Claude tested on, which has no GPU. The finished picture is then cached, and the next run took 10 milliseconds. By default, that cache is inside `node_modules`. To avoid drawing scenes in CI, set the [`cacheDir` option](https://github.com/schalkneethling/opengraph-cards-maker/blob/v0.4.0/packages/papercraft/README.md#render-time-and-cache) to a folder that you commit.
+
+## Wrapping Up
+
+I wanted better cards for my own blog, and what I ended up with is a plugin contract that lets you choose how yours are made. The papercraft card showed me what an agent can do with a good reference. It also showed me that my reference should not decide what your cards look like.
+
+One limit I haven't mentioned yet: the scene director skill hasn't been used on a real post. Next, I want to try a visualizer with a real image model, and I want the package to save generated artwork itself, so every visualizer doesn't have to do it.
+
+If you want to try it, install the package and start with the plain cards:
+
+```bash
+pnpm add -D @schalkneethling/opengraph-cards-maker
+```
+
+The [README](https://github.com/schalkneethling/opengraph-cards-maker#readme) covers how to install Chromium and set up your first cards. If you make a visualizer, I would love to see it, and if the contract gets in your way, please [open an issue](https://github.com/schalkneethling/opengraph-cards-maker/issues).
+
+**How this work was done:** I built and wrote this in collaboration with AI, mostly Claude Code. So the work described and the post itself were made through this collaboration. I hope you find both the work and the words meaningful, or at least useful. Thank you.
+
+## Further Reading
+
+- [Visualizers guide](https://github.com/schalkneethling/opengraph-cards-maker/blob/v0.4.2/docs/visualizers.md): everything a visualizer receives and returns, and how to publish one as a package.
+- [Papercraft README](https://github.com/schalkneethling/opengraph-cards-maker/blob/v0.4.0/packages/papercraft/README.md): how to write a scene, and the helpers for cutting, folding, and labeling paper.
+- [Claude Code authentication](https://code.claude.com/docs/en/authentication): how to sign in, and which credential to use when you have more than one.
+- [Codex authentication](https://learn.chatgpt.com/docs/auth): the difference between signing in with ChatGPT and using an API key.
+- [The Open Graph protocol](https://ogp.me/): the reference for `og:image`, `og:image:alt`, and the other properties.

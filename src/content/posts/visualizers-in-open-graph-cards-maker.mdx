@@ -256,8 +256,17 @@ export default function illustrated({ artworkDir = "artwork" } = {}) {
 
       if (!(await exists(file))) {
         const artwork = await generateArtwork(card.visual.prompt);
+        const temporaryFile = `${file}.${process.pid}.tmp`;
+
         await fs.mkdir(path.dirname(file), { recursive: true });
-        await fs.writeFile(file, artwork);
+
+        try {
+          await fs.writeFile(temporaryFile, artwork);
+          await fs.rename(temporaryFile, file);
+        } catch (error) {
+          await fs.rm(temporaryFile, { force: true });
+          throw error;
+        }
       }
 
       const title = escapeHTML(card.title);
@@ -310,6 +319,8 @@ export default function illustrated({ artworkDir = "artwork" } = {}) {
   };
 }
 ```
+
+The visualizer writes each picture to a temporary file first and renames it once the write succeeds. If the write fails halfway, no partial picture is left behind for the next build to mistake for a finished one.
 
 Each card needs an `id`, and a `visual` field with a `prompt` and an `alt`. Run the build once on your own computer with the key set, look at the pictures, and commit the `artwork` folder. CI then finds a saved picture for every card and needs no key. If somebody adds a card without its artwork, the build stops with the error above. To get a new picture for a card, delete its file and rerun the build.
 

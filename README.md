@@ -30,9 +30,11 @@ All commands are run from the root of the project, from a terminal:
 
 Blog post social cards are generated at build time with
 [`@schalkneethling/opengraph-cards-maker`](https://github.com/schalkneethling/opengraph-cards-maker).
+Each card shows the title of the post next to a cup of coffee, with a symbol for
+the topic of the post drawn in the milk.
 
 - Generator script: [`scripts/generate-og-cards.mjs`](scripts/generate-og-cards.mjs)
-- Card background artwork: [`src/assets/open-graph/post-card-template.png`](src/assets/open-graph/post-card-template.png)
+- Card design, as a visualizer for the card maker: [`scripts/latte-art/`](scripts/latte-art/)
 - Generated source output: `public/og/posts/`
 - Built output: `dist/og/posts/`
 - Metadata wiring:
@@ -42,14 +44,16 @@ Blog post social cards are generated at build time with
 
 `public/og/` is ignored because the cards are reproducible build output. Run
 `pnpm run generate:og` after changing post frontmatter, the generator script, or
-the card template. The full `pnpm run build` command runs this automatically.
+the card design. The full `pnpm run build` command runs this automatically.
 
-If the card design needs tuning, the current blog-specific layout is the
-`image-panel` layout in
-[`@schalkneethling/opengraph-cards-maker`](https://github.com/schalkneethling/opengraph-cards-maker/blob/main/docs/data-model.md#layout-image-panel).
-The generator uses `background.src` for the template image and
-`contentAlign: "align-end"` so the post text sits on the right while the
-background graphic remains on the left.
+The first tag of a post that has a drawing decides which cup it gets, and a post
+without such a tag gets a fern. The drawings and the tags that lead to them are
+in [`scripts/latte-art/symbols.ts`](scripts/latte-art/symbols.ts). To cover a new
+topic, add its tag to `symbolByTag` there.
+
+The title is set as large as fits next to the cup. The build stops and names the
+post when a title is too long. Add a shorter `ogCardText` to the frontmatter of
+that post, which replaces the title on the card only.
 
 ## Standard.site
 

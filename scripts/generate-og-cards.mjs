@@ -4,32 +4,23 @@ import {
   generateOpenGraphCards,
 } from "@schalkneethling/opengraph-cards-maker";
 
-const outputDir = path.resolve("public/og/posts");
-const background = path.resolve("src/assets/open-graph/post-card-template-2026.webp");
+import latteArt from "./latte-art/index.ts";
+import { getSymbolForTags } from "./latte-art/symbols.ts";
 
 const cards = await createCardsFromContentFiles({
   contentDir: "src/content/posts",
   extensions: [".md", ".mdx"],
   eyebrow: "Scripting on Caffeine",
-  mapCard: (card) => ({
+  mapCard: (card, { frontmatter }) => ({
     ...card,
-    background: {
-      src: background,
-    },
-    theme: {
-      // The default template uses the accent only for the bar along the top
-      // edge and the status label. Post cards have no status, so a transparent
-      // accent removes the bar, which would otherwise cover the lights.
-      accent: "transparent",
-      foreground: "#F7FBFE",
-      muted: "#EAF7FC",
-    },
+    visual: { symbol: getSymbolForTags(frontmatter.tags) },
   }),
 });
 
 await generateOpenGraphCards({
-  outputDir,
+  outputDir: path.resolve("public/og/posts"),
   cleanOutputDir: true,
+  visualizer: latteArt(),
   cards,
 });
 

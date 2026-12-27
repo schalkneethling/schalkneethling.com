@@ -81,6 +81,7 @@ test("the title uses the embedded font", async ({ browser, page }) => {
   );
 
   expect(loaded.join()).toContain("Barlow Condensed");
+  await expect(page.getByRole("heading")).toHaveCSS("font-family", /^"Barlow Condensed"/);
 });
 
 test("markup in a title is shown as text", async ({ browser, page }) => {

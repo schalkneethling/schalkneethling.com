@@ -54,6 +54,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
+    "@fontsource/barlow-condensed": "^5.3.1",
     "@playwright/test": "^1.65.1",
     "@schalkneethling/axe-aggregate-reporter": "0.6.2",
     "@schalkneethling/opengraph-cards-maker": "^0.4.2",

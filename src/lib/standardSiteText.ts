@@ -32,18 +32,21 @@ const blockNodeTypes = new Set([
   "list",
   "listItem",
   "mdxJsxFlowElement",
-  "table",
   "footnoteDefinition",
 ]);
 
 const tableCellSeparator = " · ";
 
-function tableRowText(row: MarkdownNode) {
-  const cells = row.children?.map(nodeText) ?? [];
+function tableText(table: MarkdownNode) {
+  const rows =
+    table.children?.map((row) => row.children?.map(nodeText) ?? []) ?? [];
+  const [header = [], ...bodyRows] = rows;
   // A comparison table often leaves its top-left header cell empty.
-  const startsWithEmptyCell = cells[0] === "";
-  const textCells = startsWithEmptyCell ? cells.slice(1) : cells;
-  return textCells.join(tableCellSeparator);
+  const startsWithEmptyCell = header[0] === "";
+  const headerCells = startsWithEmptyCell ? header.slice(1) : header;
+  return [headerCells, ...bodyRows]
+    .map((cells) => cells.join(tableCellSeparator))
+    .join("\n");
 }
 
 function nodeText(node: MarkdownNode): string {
@@ -59,8 +62,8 @@ function nodeText(node: MarkdownNode): string {
     return node.alt ?? "";
   }
 
-  if (node.type === "tableRow") {
-    return tableRowText(node);
+  if (node.type === "table") {
+    return tableText(node);
   }
 
   const separator = blockNodeTypes.has(node.type) ? "\n" : "";

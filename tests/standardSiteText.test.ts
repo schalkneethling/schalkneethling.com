@@ -73,10 +73,13 @@ After the table.`;
   it("keeps the column position of an empty table cell", () => {
     const markdown = `| Feature | Chrome | Firefox |
 | --- | --- | --- |
-| Anchors |  | Yes |`;
+| Anchors |  | Yes |
+|  | No | Yes |`;
 
     expect(extractStandardSiteText(markdown)).toBe(
-      ["Feature · Chrome · Firefox", "Anchors · · Yes"].join("\n"),
+      ["Feature · Chrome · Firefox", "Anchors · · Yes", "· No · Yes"].join(
+        "\n",
+      ),
     );
   });
 

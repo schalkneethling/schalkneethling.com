@@ -257,3 +257,16 @@ export function getSymbolForTags(tags: unknown): SymbolName {
 export function describeCard(title: string, symbol: SymbolName) {
   return `“${title}” next to a cup of coffee with ${symbols[symbol].description} drawn in the milk.`;
 }
+
+interface PostFrontmatter {
+  title: string;
+  ogCardText?: string;
+  tags: string[];
+}
+
+/** Describes the card of a post, which shows `ogCardText` in place of the title when it is set. */
+export function describePostCard({ title, ogCardText, tags }: PostFrontmatter) {
+  const cardText = ogCardText?.trim() || title;
+
+  return describeCard(cardText, getSymbolForTags(tags));
+}

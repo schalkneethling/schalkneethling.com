@@ -1,7 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 
 import latteArt from "../scripts/latte-art/index.ts";
-import { describeCard, getSymbolForTags, symbolNames, symbols } from "../scripts/latte-art/symbols.ts";
+import {
+  describeCard,
+  describePostCard,
+  getSymbolForTags,
+  symbolNames,
+  symbols,
+} from "../scripts/latte-art/symbols.ts";
+import { postSchema } from "../src/lib/postSchema.ts";
 
 const size = { width: 1200, height: 630 };
 
@@ -46,6 +53,28 @@ describe("describeCard", () => {
 
   it.each(symbolNames)("has a description of %s", (name) => {
     expect(symbols[name].description).not.toBe("");
+  });
+});
+
+describe("describePostCard", () => {
+  const frontmatter = {
+    title: "A Title That Is Too Long for Its Card",
+    pubDate: new Date("2026-12-27"),
+    description: "A post.",
+    author: "Schalk Neethling",
+    tags: ["css"],
+  };
+
+  it("names the shorter text when the post has one for its card", () => {
+    const post = postSchema.parse({ ...frontmatter, ogCardText: " A Shorter Title " });
+
+    expect(describePostCard(post)).toBe(describeCard("A Shorter Title", "css"));
+  });
+
+  it.each([undefined, "", " "])("names the title when ogCardText is %j", (ogCardText) => {
+    const post = postSchema.parse({ ...frontmatter, ogCardText });
+
+    expect(describePostCard(post)).toBe(describeCard(frontmatter.title, "css"));
   });
 });
 

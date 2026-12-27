@@ -14,6 +14,8 @@ export const postSchema = z.object({
   author: z.string(),
   tags: z.array(z.string()),
   canonical: z.string().optional(),
+  /** Replaces the title on the social card, for a title that is too long for it. */
+  ogCardText: z.string().optional(),
   layout: z.string().optional(),
   standardSite: postStandardSiteSchema.optional(),
 });

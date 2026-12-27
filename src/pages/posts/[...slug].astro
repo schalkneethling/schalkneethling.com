@@ -3,7 +3,7 @@ import { render } from "astro:content";
 import type { CollectionEntry } from "astro:content";
 import { hasMermaidFence } from "../../lib/mermaid";
 import { getPublishedPosts } from "../../lib/posts";
-import { describeCard, getSymbolForTags } from "../../../scripts/latte-art/symbols";
+import { describePostCard } from "../../../scripts/latte-art/symbols";
 import MermaidDiagrams from "../../components/MermaidDiagrams.astro";
 import PeekCard from "../../components/PeekCard.astro";
 import MarkdownPostLayout from "../../layouts/MarkdownPostLayout.astro";
@@ -33,7 +33,7 @@ const hasMermaidDiagrams = hasMermaidFence(post.body ?? "");
 const sourcePath = getPostSourcePath(post.filePath);
 const sourceEditUrl = `${REPO_EDIT_BASE_URL}${sourcePath}`;
 const socialImage = `/og/posts/${post.id}.png`;
-const socialImageAlt = describeCard(post.data.title, getSymbolForTags(post.data.tags));
+const socialImageAlt = describePostCard(post.data);
 ---
 
 <MarkdownPostLayout

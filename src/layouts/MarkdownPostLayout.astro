@@ -17,11 +17,17 @@ interface Props {
     title: string;
   };
   socialImage?: string;
+  socialImageAlt?: string;
   sourceEditUrl: string;
 }
 
-const { documentAtUri, frontmatter, socialImage, sourceEditUrl } =
-  Astro.props as Props;
+const {
+  documentAtUri,
+  frontmatter,
+  socialImage,
+  socialImageAlt,
+  sourceEditUrl,
+} = Astro.props as Props;
 const tags = frontmatter.tags;
 ---
 
@@ -31,6 +37,7 @@ const tags = frontmatter.tags;
   pageDescription={frontmatter.description}
   pageTitle={frontmatter.title}
   socialImage={socialImage}
+  socialImageAlt={socialImageAlt}
 >
   <main class="u-container" id="main-content">
     <header class="post-header">

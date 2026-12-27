@@ -17,6 +17,7 @@ const {
   pageDescription,
   pageTitle,
   socialImage,
+  socialImageAlt,
 } = Astro.props;
 const currentPageURL = new URL(Astro.url.pathname, Astro.site);
 const canonical = customCanonical || currentPageURL;
@@ -24,6 +25,7 @@ const fallbackSocialImage = new URL("/social-graph.png", Astro.site);
 const socialImageUrl = socialImage
   ? new URL(socialImage, Astro.site)
   : fallbackSocialImage;
+const hasSocialImageAlt = Boolean(socialImage && socialImageAlt);
 const publicationDiscoveryLink = getPublicationDiscoveryLink(
   standardSite.identity.publicationAtUri,
 );
@@ -92,6 +94,9 @@ const documentVerificationLink = getDocumentVerificationLink(documentAtUri);
       name="twitter:image"
       content={socialImageUrl}
     />
+    {hasSocialImageAlt && (
+      <meta name="twitter:image:alt" content={socialImageAlt} />
+    )}
 
     <meta property="og:locale" content="en_US" />
     <meta property="og:title" content={`${pageTitle}`} />
@@ -105,6 +110,9 @@ const documentVerificationLink = getDocumentVerificationLink(documentAtUri);
     />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    {hasSocialImageAlt && (
+      <meta property="og:image:alt" content={socialImageAlt} />
+    )}
 
     <meta name="fediverse:creator" content="@schalkneethling@hachyderm.io" />
     <link rel="alternate" type="application/rss+xml" href="/rss.xml" title="RSS feed" />

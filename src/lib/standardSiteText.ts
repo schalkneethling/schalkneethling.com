@@ -1,4 +1,5 @@
 import remarkFrontmatter from "remark-frontmatter";
+import remarkGfm from "remark-gfm";
 import remarkMdx from "remark-mdx";
 import remarkParse from "remark-parse";
 import { unified } from "unified";
@@ -12,6 +13,7 @@ interface MarkdownNode {
 
 const parser = unified()
   .use(remarkParse)
+  .use(remarkGfm)
   .use(remarkMdx)
   .use(remarkFrontmatter, ["yaml"]);
 
@@ -31,8 +33,18 @@ const blockNodeTypes = new Set([
   "listItem",
   "mdxJsxFlowElement",
   "table",
-  "tableRow",
+  "footnoteDefinition",
 ]);
+
+const tableCellSeparator = " · ";
+
+function tableRowText(row: MarkdownNode) {
+  const cells = row.children?.map(nodeText) ?? [];
+  // A comparison table often leaves its top-left header cell empty.
+  const startsWithEmptyCell = cells[0] === "";
+  const textCells = startsWithEmptyCell ? cells.slice(1) : cells;
+  return textCells.join(tableCellSeparator);
+}
 
 function nodeText(node: MarkdownNode): string {
   if (ignoredNodeTypes.has(node.type)) {
@@ -45,6 +57,10 @@ function nodeText(node: MarkdownNode): string {
 
   if (node.type === "image") {
     return node.alt ?? "";
+  }
+
+  if (node.type === "tableRow") {
+    return tableRowText(node);
   }
 
   const separator = blockNodeTypes.has(node.type) ? "\n" : "";

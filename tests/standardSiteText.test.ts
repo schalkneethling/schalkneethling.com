@@ -49,6 +49,68 @@ The final paragraph includes {dynamicValue} only as prose.`;
     );
   });
 
+  it("reads a table as one line per row with separated cells", () => {
+    const markdown = `Before the table.
+
+|                  | AI works before the build                                      | AI works during the build                          |
+| ---------------- | -------------------------------------------------------------- | -------------------------------------------------- |
+| What happens     | A coding agent writes a scene or a template, and you commit it | The visualizer calls a model when it draws a card  |
+| What CI needs    | No key                                                         | The key, unless the artwork is already saved       |
+
+After the table.`;
+
+    expect(extractStandardSiteText(markdown)).toBe(
+      [
+        "Before the table.",
+        "AI works before the build · AI works during the build",
+        "What happens · A coding agent writes a scene or a template, and you commit it · The visualizer calls a model when it draws a card",
+        "What CI needs · No key · The key, unless the artwork is already saved",
+        "After the table.",
+      ].join("\n"),
+    );
+  });
+
+  it("keeps the column position of an empty table cell", () => {
+    const markdown = `| Feature | Chrome | Firefox |
+| --- | --- | --- |
+| Anchors |  | Yes |`;
+
+    expect(extractStandardSiteText(markdown)).toBe(
+      ["Feature · Chrome · Firefox", "Anchors · · Yes"].join("\n"),
+    );
+  });
+
+  it("removes strikethrough, task list, and autolink syntax", () => {
+    const markdown = `A ~~two~~ five part series, see www.example.com.
+
+- [x] A finished task
+- [ ] An open task`;
+
+    expect(extractStandardSiteText(markdown)).toBe(
+      [
+        "A two five part series, see www.example.com.",
+        "A finished task",
+        "An open task",
+      ].join("\n"),
+    );
+  });
+
+  it("removes footnote markers and keeps the footnote text", () => {
+    const markdown = `A claim.[^source]
+
+[^source]: The first paragraph of the footnote.
+
+    The second paragraph of the footnote.`;
+
+    expect(extractStandardSiteText(markdown)).toBe(
+      [
+        "A claim.",
+        "The first paragraph of the footnote.",
+        "The second paragraph of the footnote.",
+      ].join("\n"),
+    );
+  });
+
   it("adds extracted text to a document payload", () => {
     const payload = createDocumentPayloads(
       [

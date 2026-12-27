@@ -56,7 +56,7 @@
     "@axe-core/playwright": "^4.14.0",
     "@playwright/test": "^1.65.1",
     "@schalkneethling/axe-aggregate-reporter": "0.6.2",
-    "@schalkneethling/opengraph-cards-maker": "^0.3.0",
+    "@schalkneethling/opengraph-cards-maker": "^0.4.2",
     "@schalkneethling/stylelint-plugin-css-property-type-validator": "0.1.0-beta.1",
     "@types/node": "^26.6.11",
     "@varlock/1password-plugin": "^2.0.5",

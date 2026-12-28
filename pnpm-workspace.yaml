@@ -19,6 +19,3 @@ minimumReleaseAge: 2880
 # two-factor authentication and carry npm provenance.
 minimumReleaseAgeExclude:
   - '@schalkneethling/bcd-embed'
-  # Only this version, which the Open Graph cards need. This line has no effect
-  # after 2026-12-28 21:33 UTC and can be removed then.
-  - '@schalkneethling/opengraph-cards-maker@0.4.2'

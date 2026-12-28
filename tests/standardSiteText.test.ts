@@ -114,6 +114,33 @@ After the table.`;
     );
   });
 
+  it("names the post when a pipe inside braces splits a table cell", () => {
+    const post = {
+      id: "pipe-in-braces",
+      body: "| a | b |\n| - | - |\n| x | {v | w} |",
+      data: {
+        title: "Example post",
+        description: "An example.",
+        pubDate: new Date("2026-07-01T00:00:00.000Z"),
+        tags: ["atproto"],
+        standardSite: { publish: true },
+      },
+    };
+
+    expect(() => createDocumentPayloads([post], standardSite)).toThrow(
+      /post "pipe-in-braces".*line 3, column 9.*`\{a \\\| b\}`/su,
+    );
+  });
+
+  it.each(["`{v \\| w}`", "\\{v \\| w\\}"])(
+    "reads the recommended table cell form %s",
+    (cell) => {
+      const markdown = `| a | b |\n| - | - |\n| x | ${cell} |`;
+
+      expect(extractStandardSiteText(markdown)).toBe("a · b\nx · {v | w}");
+    },
+  );
+
   it("adds extracted text to a document payload", () => {
     const payload = createDocumentPayloads(
       [

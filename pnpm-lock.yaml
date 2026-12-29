@@ -70,8 +70,8 @@ importers:
         specifier: 0.6.2
         version: 0.6.2
       '@schalkneethling/opengraph-cards-maker':
-        specifier: ^0.4.2
-        version: 0.4.2(@types/node@26.6.11)(esbuild@0.28.2)
+        specifier: ^0.5.0
+        version: 0.5.0(@types/node@26.6.11)(esbuild@0.28.2)(playwright@1.65.1)
       '@schalkneethling/stylelint-plugin-css-property-type-validator':
         specifier: 0.1.0-beta.1
         version: 0.1.0-beta.1(stylelint@18.1.0)
@@ -90,6 +90,9 @@ importers:
       linkedom:
         specifier: ^0.18.15
         version: 0.18.15
+      playwright:
+        specifier: ^1.65.1
+        version: 1.65.1
       remark-frontmatter:
         specifier: ^5.0.0
         version: 5.0.0
@@ -796,6 +799,9 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@fontsource-variable/inter@5.3.2':
+    resolution: {integrity: sha512-uCZvVMkXSHx/ZIfx4ahVFFH1iyI+Lm2utPI5X12NXXfoAjWBm50tC6N9clm5vBrAl0Fm0sa5Vrnr1qYGcEs67A==}
+
   '@fontsource/barlow-condensed@5.3.1':
     resolution: {integrity: sha512-SEowCWoitdlMlYn4zSME7DcmpLwU5KFOnoyetqwJ7FowreqvUlBVIF1vD4csKU8zEcRMOlcE8yBmf0nuJKXBrg==}
 
@@ -1167,10 +1173,12 @@ packages:
   '@schalkneethling/masonry-gridlanes-wc@0.1.0':
     resolution: {integrity: sha512-E5OZF8DORpsqZ7RWNxmnh0qIF/hgjsZOW5S6FkJuoem2J1onItVbpCWHboFlklu1RauNH3WMVUgRZCDkLqebvw==}
 
-  '@schalkneethling/opengraph-cards-maker@0.4.2':
-    resolution: {integrity: sha512-/ZFpyi5SvlSkY0j61v0VKTbe3ohm329fCCYPmnWQRmOFCVrIsNZHhaSl1MbEam88bXrzsyAbp3U0YxK+mXMdXA==}
+  '@schalkneethling/opengraph-cards-maker@0.5.0':
+    resolution: {integrity: sha512-o4sL2z7DApUnnIxr0UnkeR0BPLzg3nJxHalC/r6XCRQgd1cxBcZh8KJg8VomQF33Duzn5UaIz9OVU0rW/e4iNg==}
     engines: {node: '>=24'}
     hasBin: true
+    peerDependencies:
+      playwright: '>=1.50.0'
 
   '@schalkneethling/stylelint-plugin-css-property-type-validator@0.1.0-beta.1':
     resolution: {integrity: sha512-vq6lpdRfzykD52VMeAAMpwEhwdqaOItYZqjfCjTFtYAQVMYYJJiVPz5tq8wH1IwTmsmW84rLKC+WeptUcpg0WQ==}
@@ -4024,6 +4032,8 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
+  '@fontsource-variable/inter@5.3.2': {}
+
   '@fontsource/barlow-condensed@5.3.1': {}
 
   '@iconify/types@2.0.0': {}
@@ -4278,8 +4288,9 @@ snapshots:
     dependencies:
       '@chenglou/pretext': 0.0.4
 
-  '@schalkneethling/opengraph-cards-maker@0.4.2(@types/node@26.6.11)(esbuild@0.28.2)':
+  '@schalkneethling/opengraph-cards-maker@0.5.0(@types/node@26.6.11)(esbuild@0.28.2)(playwright@1.65.1)':
     dependencies:
+      '@fontsource-variable/inter': 5.3.2
       playwright: 1.65.1
       vite: 8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)
       yaml: 2.9.1

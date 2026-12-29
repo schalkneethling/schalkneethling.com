@@ -15,6 +15,12 @@ updates:
       atproto:
         patterns:
           - "@atproto/*"
+      # The Open Graph card generator and the browser tests share one Chromium,
+      # so these two packages must stay on the same version.
+      playwright:
+        patterns:
+          - "@playwright/test"
+          - "playwright"
 
   - package-ecosystem: "github-actions"
     directory: "/"

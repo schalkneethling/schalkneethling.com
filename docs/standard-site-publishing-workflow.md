@@ -164,12 +164,15 @@ verifies their ownership and Lexicon shape, and reports either their
 they are missing. It displays a prominent `DRY RUN` marker and never calls a
 create, put, or delete record endpoint.
 
+For each document record it also lists the fields that differ from the post, and
+the lines of text that an update would remove and add. Pass `--update <slug>`,
+once for each post, to compare only the named posts.
+
 A later implementation slice will inspect expected record keys from recovery
-state and show the exact reconciliations, field-level updates, unchanged
-records, and skips that write mode would perform. That slice must honor the
-`standardSite.publish` and `documentAtUri` state invariants in the
-[adoption policy](standard-site-adoption.md) without calling create, put, or
-delete record endpoints, changing frontmatter, or writing recovery state.
+state and show the exact reconciliations that write mode would perform. That
+slice must honor the `standardSite.publish` and `documentAtUri` state invariants
+in the [adoption policy](standard-site-adoption.md) without calling create, put,
+or delete record endpoints, changing frontmatter, or writing recovery state.
 
 ### Write mode
 
@@ -187,9 +190,17 @@ it may not have the third-party Standard.site Lexicons installed; explicitly
 requiring server-side validation would reject an otherwise valid record when
 the PDS cannot resolve that Lexicon.
 
-Publication and document updates remain deferred. If a publication AT-URI is
-already configured, write mode skips it. Pending publication and document
-recovery state is reconciled before any new creates.
+Publication updates remain deferred. If a publication AT-URI is already
+configured, write mode skips it. Pending publication and document recovery state
+is reconciled before any new creates.
+
+Document updates are explicit. `pnpm standard-site:sync --write --update <slug>`
+updates only the named posts, and creates nothing. Before the first write it
+checks that every named record exists and has the same `path` as its post, and
+it stops when a create is still pending. It replaces the fields in the table
+above, keeps every other field of the remote record, including `updatedAt`, and
+skips a record that is already current. Without `--update`, write mode never changes an existing
+record.
 
 The published `site.standard.publication` and `site.standard.document`
 Lexicons require

@@ -110,10 +110,23 @@ To publish the post to Standard.site as well:
 6. After the identifier pull request deploys, validate the production post with
    the [Standard.site Validator](https://site-validator.fly.dev/).
 
-The current workflow creates new document records but does not update an
-existing record after post content changes. Until document updates are
-implemented, edit the website normally and treat its canonical page as the
-authoritative version.
+### Updating a published post
+
+A document record does not follow later edits to its post by itself. After the
+edited post is live, preview the difference from an updated `main`, and then
+write it:
+
+```sh
+pnpm standard-site:sync --update <slug>
+pnpm standard-site:sync --write --update <slug>
+```
+
+The preview lists the fields that differ, and the lines of text that would be
+removed and added. Repeat `--update` to select more than one post. Only the
+named records are written: nothing is created, and no post file changes. An
+update keeps fields that do not come from the post, such as a cover image. It
+refuses a record whose `path` differs from the post, which the preview shows as
+`path mismatch`.
 
 ### Validation and inspection
 

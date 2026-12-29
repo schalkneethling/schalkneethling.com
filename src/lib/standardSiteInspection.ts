@@ -3,8 +3,7 @@ import { AtUri } from "@atproto/syntax";
 import { site } from "../lexicons/index.ts";
 
 type StandardSiteCollection =
-  | "site.standard.document"
-  | "site.standard.publication";
+  "site.standard.document" | "site.standard.publication";
 
 export type StandardSiteRecordReference = {
   readonly source: string;
@@ -35,7 +34,7 @@ function assertStandardSiteRecord(
   }
 }
 
-export async function inspectStandardSiteRecord(
+export async function readVerifiedStandardSiteRecord(
   reference: StandardSiteRecordReference,
   publisherDid: string,
   getRecord: GetStandardSiteRecord,
@@ -61,7 +60,7 @@ export async function inspectStandardSiteRecord(
   });
 
   if (!remote) {
-    return { ...reference, status: "missing" as const };
+    return undefined;
   }
 
   if (remote.uri !== reference.atUri || !remote.cid) {
@@ -71,5 +70,21 @@ export async function inspectStandardSiteRecord(
   }
 
   assertStandardSiteRecord(reference.collection, remote.value);
-  return { ...reference, status: "found" as const, cid: remote.cid };
+  return { uri: remote.uri, cid: remote.cid, value: remote.value };
+}
+
+export async function inspectStandardSiteRecord(
+  reference: StandardSiteRecordReference,
+  publisherDid: string,
+  getRecord: GetStandardSiteRecord,
+) {
+  const remote = await readVerifiedStandardSiteRecord(
+    reference,
+    publisherDid,
+    getRecord,
+  );
+
+  return remote
+    ? { ...reference, status: "found" as const, cid: remote.cid }
+    : { ...reference, status: "missing" as const };
 }

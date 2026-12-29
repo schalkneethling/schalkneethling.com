@@ -1,5 +1,6 @@
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { parseArgs } from "node:util";
 
 import {
   Client,
@@ -23,9 +24,12 @@ import {
   type StandardSiteDocumentSyncResult,
 } from "../src/lib/standardSiteDocumentSync.ts";
 import {
-  inspectStandardSiteRecord,
-  type StandardSiteRecordReference,
-} from "../src/lib/standardSiteInspection.ts";
+  previewStandardSiteDocumentUpdate,
+  selectStandardSiteDocumentUpdates,
+  syncStandardSiteDocumentUpdates,
+  type StandardSiteDocumentUpdateResult,
+} from "../src/lib/standardSiteDocumentUpdate.ts";
+import { inspectStandardSiteRecord } from "../src/lib/standardSiteInspection.ts";
 import { syncStandardSitePublication } from "../src/lib/standardSitePublicationSync.ts";
 import { readStandardSiteRecoveryJournal } from "../src/lib/standardSiteRecovery.ts";
 
@@ -60,17 +64,20 @@ export async function authenticateStandardSitePublisher() {
   return session;
 }
 
-function isWriteMode() {
-  const argumentsAfterScript = process.argv.slice(2);
+export function parseSyncOptions(args: string[]) {
+  const { values } = parseArgs({
+    args,
+    options: {
+      update: { type: "string", multiple: true, default: [] },
+      write: { type: "boolean", default: false },
+    },
+  });
 
-  if (
-    argumentsAfterScript.length === 0 ||
-    (argumentsAfterScript.length === 1 && argumentsAfterScript[0] === "--write")
-  ) {
-    return argumentsAfterScript[0] === "--write";
+  if (values.update.includes("")) {
+    throw new Error("--update needs the slug of a post");
   }
 
-  throw new Error(`Unsupported arguments: ${argumentsAfterScript.join(" ")}`);
+  return { write: values.write, updateIds: values.update };
 }
 
 function isRecordNotFoundError(error: unknown) {
@@ -105,7 +112,9 @@ function getCompletedDocumentResults(error: unknown) {
     "completedResults" in error &&
     Array.isArray(error.completedResults)
   ) {
-    return error.completedResults as StandardSiteDocumentSyncResult[];
+    return error.completedResults as (
+      StandardSiteDocumentSyncResult | StandardSiteDocumentUpdateResult
+    )[];
   }
 
   return [];
@@ -136,45 +145,109 @@ function createRecord<T extends RecordSchema<"tid">>(
   });
 }
 
+export function replaceStandardSiteDocument(
+  client: Client,
+  publisherDid: DidString,
+  record: unknown,
+  rkey: string,
+  currentCid: string,
+) {
+  const { $type: _type, ...input } = site.standard.document.$parse(record);
+
+  return client.put(site.standard.document, input, {
+    repo: publisherDid,
+    rkey,
+    swapRecord: currentCid,
+    validateRequest: true,
+  });
+}
+
 async function main() {
-  const write = isWriteMode();
+  const { write, updateIds } = parseSyncOptions(process.argv.slice(2));
+  const isUpdate = updateIds.length > 0;
   await using session = await authenticateStandardSitePublisher();
   const plan = await prepareStandardSitePlan();
-  const references: StandardSiteRecordReference[] = [];
-
-  if (plan.publication.publicationAtUri) {
-    references.push({
-      source: "publication configuration",
-      atUri: plan.publication.publicationAtUri,
-      collection: "site.standard.publication",
-    });
-  }
-
-  for (const plannedDocument of plan.documents) {
-    if (
-      "documentAtUri" in plannedDocument &&
-      typeof plannedDocument.documentAtUri === "string"
-    ) {
-      references.push({
-        source: plannedDocument.id,
-        atUri: plannedDocument.documentAtUri,
-        collection: "site.standard.document",
-      });
-    }
-  }
-
   const client = new Client(session);
   const readRecord = (params: Parameters<typeof readStandardSiteRecord>[1]) =>
     readStandardSiteRecord(client, params);
+
+  if (updateIds.length > 0) {
+    try {
+      const result = await syncStandardSiteDocumentUpdates(
+        plan.documents,
+        { write, updateIds },
+        session.did,
+        {
+          getRecord: readRecord,
+          putRecord: (record, rkey, currentCid) =>
+            replaceStandardSiteDocument(
+              client,
+              session.did,
+              record,
+              rkey,
+              currentCid,
+            ),
+        },
+      );
+
+      if (result.documents) {
+        const updated = result.documents.filter(
+          ({ action }) => action === "update",
+        );
+        writeStatus(
+          `WRITE: documents ${updated.length} updated, ${result.documents.length - updated.length} unchanged`,
+        );
+      } else {
+        writeStatus(
+          `DRY RUN: compared ${result.inspections.length} document records; no records were written`,
+        );
+      }
+
+      console.log(JSON.stringify(result, null, 2));
+    } catch (error) {
+      if (write) {
+        const completedDocuments = getCompletedDocumentResults(error);
+
+        console.error(
+          `WRITE STOPPED: ${completedDocuments.length} selected documents completed; rerun after resolving the reported error`,
+        );
+        console.log(JSON.stringify({ completedDocuments }, null, 2));
+      }
+      throw error;
+    }
+    return;
+  }
+
+  const documentsWithRecord = selectStandardSiteDocumentUpdates(
+    plan.documents,
+    plan.documents
+      .filter((document) => document.action === "update")
+      .map((document) => document.id),
+  );
   const inspections = [];
 
-  for (const reference of references) {
-    const inspection = await inspectStandardSiteRecord(
-      reference,
-      session.did,
-      readRecord,
+  if (plan.publication.publicationAtUri) {
+    inspections.push(
+      await inspectStandardSiteRecord(
+        {
+          source: "publication configuration",
+          atUri: plan.publication.publicationAtUri,
+          collection: "site.standard.publication",
+        },
+        session.did,
+        readRecord,
+      ),
     );
-    inspections.push(inspection);
+  }
+
+  for (const document of documentsWithRecord) {
+    inspections.push(
+      await previewStandardSiteDocumentUpdate(
+        document,
+        session.did,
+        readRecord,
+      ),
+    );
   }
 
   if (write) {

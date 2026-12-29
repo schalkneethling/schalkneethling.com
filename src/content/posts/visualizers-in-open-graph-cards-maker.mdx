@@ -49,10 +49,12 @@ The second is a typographic poster made with HTML and CSS. It started as the [ex
 To use the poster for your own cards, install it next to the card maker:
 
 ```bash
-pnpm add -D @schalkneethling/opengraph-cards-maker @schalkneethling/opengraph-cards-poster
+pnpm add -D @schalkneethling/opengraph-cards-maker playwright @schalkneethling/opengraph-cards-poster
 ```
 
-It draws the title, the description, and the site name, which is the `eyebrow` field. The plain card uses the same fields, so all you need to change is the `visualizer`:
+Since [version 0.5.0](https://github.com/schalkneethling/opengraph-cards-maker/releases/tag/v0.5.0), released on December 27, 2026, you install `playwright` yourself, so that the card maker uses the same copy as the rest of your project. If your project already uses `@playwright/test`, install the same version of `playwright`. The [upgrade guide](https://github.com/schalkneethling/opengraph-cards-maker/blob/main/docs/upgrading.md) covers the other changes, including the new look of the plain card.
+
+The poster draws the title, the description, and the site name, which is the `eyebrow` field. The plain card uses the same fields, so all you need to change is the `visualizer`:
 
 ```javascript
 import { generateOpenGraphCards } from "@schalkneethling/opengraph-cards-maker";
@@ -83,7 +85,7 @@ Papercraft is now its own optional package, [`@schalkneethling/opengraph-cards-p
 To try papercraft, install it next to the card maker:
 
 ```bash
-pnpm add -D @schalkneethling/opengraph-cards-maker @schalkneethling/opengraph-cards-papercraft
+pnpm add -D @schalkneethling/opengraph-cards-maker playwright @schalkneethling/opengraph-cards-papercraft
 ```
 
 Then pass `papercraft()` as the `visualizer`, and give each card a `visual` field with the path to its scene file. A card without a scene falls back to the plain card, so one run can use both. In a JSON config, set `"visualizer"` to the package name instead.
@@ -348,7 +350,7 @@ One limit I haven't mentioned yet: the scene director skill hasn't been used on 
 If you want to try it, install the package and start with the plain cards:
 
 ```bash
-pnpm add -D @schalkneethling/opengraph-cards-maker
+pnpm add -D @schalkneethling/opengraph-cards-maker playwright
 ```
 
 The [README](https://github.com/schalkneethling/opengraph-cards-maker#readme) covers how to install Chromium and set up your first cards. If you make a visualizer, I would love to see it, and if the contract gets in your way, please [open an issue](https://github.com/schalkneethling/opengraph-cards-maker/issues).

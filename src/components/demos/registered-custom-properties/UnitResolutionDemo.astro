@@ -48,13 +48,19 @@ const rule = `@property --demo-gap {
     data-default-section-font-size={DEFAULT_SECTION_FONT_SIZE}
     data-default-gap={DEFAULT_GAP_EM}
   >
+    {/*
+      Each label names its slider with `for`. Without it, a label that wraps both
+      an output and an input labels the output, the first of the two, and the
+      slider has no accessible name.
+    */}
     <div class="demo-controls" role="group" aria-label="Section settings">
-      <label class="demo-field">
+      <label class="demo-field" for="unit-resolution-section-size">
         <span class="demo-field-label">
           Section font size
-          <output data-section-size-output>{DEFAULT_SECTION_FONT_SIZE}px</output>
+          <output for="unit-resolution-section-size" data-section-size-output>{DEFAULT_SECTION_FONT_SIZE}px</output>
         </span>
         <input
+          id="unit-resolution-section-size"
           type="range"
           min="12"
           max="32"
@@ -64,12 +70,20 @@ const rule = `@property --demo-gap {
         />
       </label>
 
-      <label class="demo-field">
+      <label class="demo-field" for="unit-resolution-gap">
         <span class="demo-field-label">
           Gap value
-          <output data-gap-output>{DEFAULT_GAP_EM}em</output>
+          <output for="unit-resolution-gap" data-gap-output>{DEFAULT_GAP_EM}em</output>
         </span>
-        <input type="range" min="0.5" max="2.5" step="0.25" value={DEFAULT_GAP_EM} data-gap />
+        <input
+          id="unit-resolution-gap"
+          type="range"
+          min="0.5"
+          max="2.5"
+          step="0.25"
+          value={DEFAULT_GAP_EM}
+          data-gap
+        />
       </label>
 
       <button type="button" class="demo-button" data-reset>Reset</button>

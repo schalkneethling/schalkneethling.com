@@ -40,13 +40,19 @@ const rule = `@property --demo-angle {
   </p>
 
   <gradient-dial-demo>
+    {/*
+      Each label names its slider with `for`. Without it, a label that wraps both
+      an output and an input labels the output, the first of the two, and the
+      slider has no accessible name.
+    */}
     <div class="demo-controls" role="group" aria-label="Dial settings">
-      <label class="demo-field">
+      <label class="demo-field" for="gradient-dial-target">
         <span class="demo-field-label">
           Target angle
-          <output data-target-output>{DEFAULT_TARGET_DEGREES}deg</output>
+          <output for="gradient-dial-target" data-target-output>{DEFAULT_TARGET_DEGREES}deg</output>
         </span>
         <input
+          id="gradient-dial-target"
           type="range"
           min="45"
           max="360"
@@ -56,12 +62,13 @@ const rule = `@property --demo-angle {
         />
       </label>
 
-      <label class="demo-field">
+      <label class="demo-field" for="gradient-dial-duration">
         <span class="demo-field-label">
           Duration
-          <output data-duration-output>{DEFAULT_DURATION_SECONDS.toFixed(1)}s</output>
+          <output for="gradient-dial-duration" data-duration-output>{DEFAULT_DURATION_SECONDS.toFixed(1)}s</output>
         </span>
         <input
+          id="gradient-dial-duration"
           type="range"
           min="0.3"
           max="2"

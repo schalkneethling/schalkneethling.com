@@ -43,6 +43,29 @@ export function createPublicationPayload(
   return config.record;
 }
 
+function extractPostText(post: StandardSitePost) {
+  if (!post.body) {
+    return undefined;
+  }
+
+  try {
+    return extractStandardSiteText(post.body);
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    const { line, column } = error as { line?: number; column?: number };
+    const position =
+      line && column ? ` at line ${line}, column ${column} of its body` : "";
+
+    throw new Error(
+      `Could not extract text from post "${post.id}"${position}: ${reason}. ` +
+        "If that line is a table row, a pipe inside braces splits the cell. " +
+        "Write literal text as `\\{a \\| b\\}` or as `{a \\| b}` in backticks, " +
+        "and move a JavaScript expression that needs a pipe out of the table.",
+      { cause: error },
+    );
+  }
+}
+
 export function createDocumentPayloads(
   posts: readonly StandardSitePost[],
   config: StandardSitePublicationConfig,
@@ -63,9 +86,7 @@ export function createDocumentPayloads(
         return [];
       }
 
-      const textContent = post.body
-        ? extractStandardSiteText(post.body)
-        : undefined;
+      const textContent = extractPostText(post);
 
       return [
         {

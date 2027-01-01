@@ -1,5 +1,5 @@
 {
-  "refreshedAt": "2026-12-12T21:24:11.626Z",
+  "refreshedAt": "2027-01-01T12:46:31.802Z",
   "links": {
     "http://eckstein.rutgers.edu/mis/handouts/storage-calcs.pdf": {
       "status": "dead",
@@ -114,7 +114,7 @@
       "title": "Agent Skills Overview - Agent Skills",
       "description": "A standardized way to give AI agents new capabilities and expertise.",
       "siteName": "Agent Skills",
-      "imageUrl": "https://agent-skills.mintlify.site/_mintlify/api/og/v2?division=Documentation&title=Agent+Skills+Overview&description=A+standardized+way+to+give+AI+agents+new+capabilities+and+expertise.&theme=b9f8a0d87828be5d18fb4302&signature=d36ac12235ea94d0c632b57c9302d5de9a2f1d0b6ba1ff4ffd1fb312bb8cd568",
+      "imageUrl": "https://agent-skills.mintlify.site/_mintlify/api/og/v2?division=Documentation&title=Agent+Skills+Overview&description=A+standardized+way+to+give+AI+agents+new+capabilities+and+expertise.&theme=418e5077c032d93534cb15c0&signature=ccff40780ec3340e903d70170bda93f9b8261a43d6420099bb7ab3976ff431ba",
       "image": {
         "file": "0c00a3e5fbc4b2b4.avif",
         "width": 640,
@@ -292,7 +292,13 @@
       "httpStatus": 200,
       "title": "Types in JavaScript With Zod and JSDoc",
       "description": "There are cases where I like types in JavaScript. And I don’t mind Typescript, especially for bigger projects — as long as somebody more knowledgable than me…",
-      "siteName": "Jim Nielsen’s Blog"
+      "siteName": "Jim Nielsen’s Blog",
+      "imageUrl": "https://blog.jim-nielsen.com/og-image.png",
+      "image": {
+        "file": "70fb7001e681707f.avif",
+        "width": 640,
+        "height": 336
+      }
     },
     "https://blog.kizu.dev/four-tpac2026-csswg-resolutions/": {
       "status": "ok",
@@ -330,7 +336,8 @@
       "status": "ok",
       "httpStatus": 200,
       "title": "We Just Gave $500,000 to Open Source Maintainers",
-      "siteName": "Sentry Blog",
+      "description": "Want to hear more? Register for “The Future of Open Source: The State of Sustainability”, on October 26. --- Sentry is an Open Source-aligned company, and our…",
+      "siteName": "Sentry",
       "imageUrl": "https://blog.sentry.io/images/meta/we-just-gave-500-000-dollars-to-open-source-maintainers.jpg",
       "image": {
         "file": "c58d6a679e82a5ca.avif",
@@ -550,6 +557,45 @@
       "httpStatus": 200,
       "title": "TTF to WOFF2 | CloudConvert",
       "description": "TTF to WOFF2 Converter - CloudConvert is a free & fast online file conversion service."
+    },
+    "https://code.claude.com/docs/en/authentication": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "Authentication - Claude Code Docs",
+      "description": "Log in to Claude Code and configure authentication for individuals, teams, and organizations.",
+      "siteName": "Claude Code Docs",
+      "imageUrl": "https://claude-code.mintlify.site/docs/_mintlify/api/og/v2?division=Setup+and+access&title=Authentication&description=Log+in+to+Claude+Code+and+configure+authentication+for+individuals%2C+teams%2C+and+organizations.&theme=530a8be943feaed760f06a08&signature=264a81d26d9fd771d17b3f8d4afe348029ad4d94b5ec314d5ad050d652d8a0b1",
+      "image": {
+        "file": "711a079609c1d8c0.avif",
+        "width": 640,
+        "height": 336
+      }
+    },
+    "https://code.claude.com/docs/en/headless": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "Run Claude Code programmatically - Claude Code Docs",
+      "description": "Use the Agent SDK to run Claude Code programmatically from the CLI, Python, or TypeScript.",
+      "siteName": "Claude Code Docs",
+      "imageUrl": "https://claude-code.mintlify.site/docs/_mintlify/api/og/v2?division=Automation&title=Run+Claude+Code+programmatically&description=Use+the+Agent+SDK+to+run+Claude+Code+programmatically+from+the+CLI%2C+Python%2C+or+TypeScript.&theme=530a8be943feaed760f06a08&signature=2869d6897d0f66f42af813cb59d67427dbc1322d09793160f0ce458880700a7b",
+      "image": {
+        "file": "51ee0673b426947d.avif",
+        "width": 640,
+        "height": 336
+      }
+    },
+    "https://code.claude.com/docs/en/legal-and-compliance": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "Legal and compliance - Claude Code Docs",
+      "description": "Legal agreements, compliance certifications, and security information for Claude Code.",
+      "siteName": "Claude Code Docs",
+      "imageUrl": "https://claude-code.mintlify.site/docs/_mintlify/api/og/v2?division=Resources&title=Legal+and+compliance&description=Legal+agreements%2C+compliance+certifications%2C+and+security+information+for+Claude+Code.&theme=530a8be943feaed760f06a08&signature=cf38335248302149218a65556b4294012d645c7492440ff384caa6145d4c80df",
+      "image": {
+        "file": "fdfea4acf3f02351.avif",
+        "width": 640,
+        "height": 336
+      }
     },
     "https://code.visualstudio.com/": {
       "status": "ok",
@@ -924,7 +970,7 @@
       "title": "Use secret references with 1Password CLI - 1Password Developer",
       "description": "Learn how to replace plaintext secrets with secret references, then securely load your secrets from 1Password at runtime.",
       "siteName": "1Password Developer",
-      "imageUrl": "https://ab-634991b8.mintlify.site/_mintlify/api/og/v2?division=Load+secrets&title=Use+secret+references+with+1Password+CLI&description=Use+secret+references+to+point+to+secrets+stored+in+1Password+instead+of+putting+plaintext+values+in+your+code%2C+config+files%2C+and+scripts.&theme=4f276e23841331680610e0c6&signature=c9367bd372b03e4fac47b2045cf8adaae920de4ce041cab99f39ffbe36de5c33",
+      "imageUrl": "https://ab-634991b8.mintlify.site/_mintlify/api/og/v2?division=Load+secrets&title=Use+secret+references+with+1Password+CLI&description=Use+secret+references+to+point+to+secrets+stored+in+1Password+instead+of+putting+plaintext+values+in+your+code%2C+config+files%2C+and+scripts.&theme=7f746d8f814bc130146aa517&signature=180c2655542360af52d3ef31bbb028a756fecc480ebf42a58f26025b22bb603f",
       "image": {
         "file": "2b1ceed3b792a199.avif",
         "width": 640,
@@ -934,17 +980,30 @@
     "https://developer.chrome.com/blog/inside-the-container-query-polyfill": {
       "status": "ok",
       "httpStatus": 200,
-      "title": "Inside the container query polyfill | Blog | Chrome for Developers",
-      "description": "Learn how the container query polyfill brings container query support to older browsers.",
+      "title": "Kapsayıcı sorgusu polyfill içinde | Blog | Chrome for Developers",
+      "description": "Kapsayıcı sorgusu çoklu dolgusunun eski tarayıcılara kapsayıcı sorgusu desteğini nasıl sunduğunu öğrenin.",
       "siteName": "Chrome for Developers"
+    },
+    "https://developer.chrome.com/blog/install-element-ot": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "Install web apps with the new HTML install element | Blog | Chrome for Developers",
+      "description": "Test the proposed install element.",
+      "siteName": "Chrome for Developers",
+      "imageUrl": "https://developer.chrome.com/static/blog/install-element-ot/image/hero.png",
+      "image": {
+        "file": "83446321cc4df8fe.avif",
+        "width": 640,
+        "height": 360
+      }
     },
     "https://developer.chrome.com/blog/new-in-chrome-131": {
       "status": "ok",
       "httpStatus": 200,
-      "title": "New in Chrome 131 | Blog | Chrome for Developers",
-      "description": "Chrome 131 is rolling out now! More CSS styling for the details element, easier print layout with page margin boxes, and there is plenty more.",
+      "title": "Chrome 131 の新機能 | Blog | Chrome for Developers",
+      "description": "Chrome 131 のリリースが開始されました。詳細要素の CSS スタイル設定の追加、ページ マージン ボックスによる印刷レイアウトの簡素化など、さまざまな機能が追加されています。",
       "siteName": "Chrome for Developers",
-      "imageUrl": "https://developer.chrome.com/static/blog/new-in-chrome-131/image/thumb.png",
+      "imageUrl": "https://developer.chrome.com/static/blog/new-in-chrome-131/image/thumb.png?hl=ja",
       "image": {
         "file": "6f80c29dcdbb7b75.avif",
         "width": 640,
@@ -1359,6 +1418,45 @@
       "httpStatus": 200,
       "title": "Invoker Commands API - Web APIs | MDN",
       "description": "The Invoker Commands API provides a way to declaratively assign behaviors to buttons, allowing control of interactive elements when the button is enacted (clicked or invoked via a keypress, such as the spacebar or return key).",
+      "siteName": "MDN Web Docs",
+      "imageUrl": "https://developer.mozilla.org/mdn-social-image.46ac2375.png",
+      "image": {
+        "file": "d713074303b20cbd.avif",
+        "width": 640,
+        "height": 640
+      }
+    },
+    "https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "MediaDevices: getUserMedia() method - Web APIs | MDN",
+      "description": "The getUserMedia() method of the MediaDevices interface prompts the user for permission to use a media input which produces a MediaStream with tracks containing the requested types of media.",
+      "siteName": "MDN Web Docs",
+      "imageUrl": "https://developer.mozilla.org/mdn-social-image.46ac2375.png",
+      "image": {
+        "file": "d713074303b20cbd.avif",
+        "width": 640,
+        "height": 640
+      }
+    },
+    "https://developer.mozilla.org/en-US/docs/Web/API/MediaStream": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "MediaStream - Web APIs | MDN",
+      "description": "The MediaStream interface of the Media Capture and Streams API represents a stream of media content. A stream consists of several tracks, such as video or audio tracks. Each track is specified as an instance of MediaStreamTrack.",
+      "siteName": "MDN Web Docs",
+      "imageUrl": "https://developer.mozilla.org/mdn-social-image.46ac2375.png",
+      "image": {
+        "file": "d713074303b20cbd.avif",
+        "width": 640,
+        "height": 640
+      }
+    },
+    "https://developer.mozilla.org/en-US/docs/Web/API/Media_Capture_and_Streams_API/Constraints": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "Capabilities, constraints, and settings - Web APIs | MDN",
+      "description": "This article discusses the twin concepts of constraints and capabilities, as well as media settings, and includes an example we call the Constraint Exerciser. The Constraint Exerciser lets you experiment with the results of different const…",
       "siteName": "MDN Web Docs",
       "imageUrl": "https://developer.mozilla.org/mdn-social-image.46ac2375.png",
       "image": {
@@ -2701,6 +2799,19 @@
         "height": 640
       }
     },
+    "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/audio": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "<audio> HTML embed audio element - HTML | MDN",
+      "description": "The <audio> HTML element is used to embed sound content in documents. It may contain one or more audio sources, represented using the src attribute or the <source> element: the browser will choose the most suitable one. It can also be the…",
+      "siteName": "MDN Web Docs",
+      "imageUrl": "https://developer.mozilla.org/mdn-social-image.46ac2375.png",
+      "image": {
+        "file": "d713074303b20cbd.avif",
+        "width": 640,
+        "height": 640
+      }
+    },
     "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog": {
       "status": "ok",
       "httpStatus": 200,
@@ -2745,6 +2856,19 @@
       "httpStatus": 200,
       "title": "<output> HTML output element - HTML | MDN",
       "description": "The <output> HTML element is a container element into which a site or app can inject the results of a calculation or the outcome of a user action.",
+      "siteName": "MDN Web Docs",
+      "imageUrl": "https://developer.mozilla.org/mdn-social-image.46ac2375.png",
+      "image": {
+        "file": "d713074303b20cbd.avif",
+        "width": 640,
+        "height": 640
+      }
+    },
+    "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/video": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "<video> HTML video embed element - HTML | MDN",
+      "description": "The <video> HTML element embeds a media player which supports video playback into the document. You can use <video> for audio content as well, but the <audio> element may provide a more appropriate user experience.",
       "siteName": "MDN Web Docs",
       "imageUrl": "https://developer.mozilla.org/mdn-social-image.46ac2375.png",
       "image": {
@@ -3204,10 +3328,10 @@
     "https://developers.google.com/web/fundamentals/architecture/app-shell": {
       "status": "ok",
       "httpStatus": 200,
-      "title": "Architecture | web.dev",
-      "description": "You make some decisions when developing a PWA, such as whether to create a single page application or a multi-page application, and whether you will host it in the root of your domain or within a folder.",
+      "title": "Architettura | web.dev",
+      "description": "Durante lo sviluppo di una PWA, devi prendere alcune decisioni, ad esempio se creare un'applicazione a pagina singola o a più pagine e se vuoi ospitarla nella directory principale del tuo dominio o all'interno di una cartella.",
       "siteName": "web.dev",
-      "imageUrl": "https://web.dev/static/images/social-wide.jpg",
+      "imageUrl": "https://web.dev/static/images/social-wide.jpg?hl=it",
       "image": {
         "file": "3b36733949021940.avif",
         "width": 640,
@@ -3225,7 +3349,7 @@
       "status": "ok",
       "httpStatus": 200,
       "title": "Workbox | Chrome for Developers",
-      "description": "Tworzenie progresywnych aplikacji internetowych (PWA) za pomocą Workbox – biblioteki Service Worker od zespołu Chrome",
+      "description": "Build progressive web apps (PWAs) with Workbox - the Service Worker library from the Chrome team",
       "siteName": "Chrome for Developers"
     },
     "https://developers.google.com/web/tools/workbox/reference-docs/latest/module-workbox-webpack-plugin.InjectManifest": {
@@ -3285,7 +3409,7 @@
       "httpStatus": 200,
       "title": "One platform. Any community.",
       "description": "Discourse is the customizable, scalable community platform powering more than 22,000 communities that create knowledge through conversation.",
-      "siteName": "Discourse - Civilized Discussion",
+      "siteName": "Discourse",
       "imageUrl": "https://www.discourse.org/a/img/srcset/discourse-home.jpg",
       "image": {
         "file": "34421a8d17bb00d6.avif",
@@ -3331,7 +3455,7 @@
       "title": "Overview - Claude Code Docs",
       "description": "Claude Code is an agentic coding tool that reads your codebase, edits files, runs commands, and integrates with your development tools. Available in your terminal, IDE, desktop app, and browser.",
       "siteName": "Claude Code Docs",
-      "imageUrl": "https://claude-code.mintlify.site/docs/_mintlify/api/og/v2?division=Getting+started&title=Overview&description=Claude+Code+is+an+agentic+coding+tool+that+reads+your+codebase%2C+edits+files%2C+runs+commands%2C+and+integrates+with+your+development+tools.+Available+in+your+termin&theme=e2d30309a4005a9870b526a1&signature=9fc1f5490837ef57d6afa7ac8a2d34d3eab43a058bd46143c97c569c1e79c305",
+      "imageUrl": "https://claude-code.mintlify.site/docs/_mintlify/api/og/v2?division=Getting+started&title=Overview&description=Claude+Code+is+an+agentic+coding+tool+that+reads+your+codebase%2C+edits+files%2C+runs+commands%2C+and+integrates+with+your+development+tools.+Available+in+your+termin&theme=530a8be943feaed760f06a08&signature=68ebed07800324744be5fc07a6596873fc80f6fcfb2e9902ac70884c1d1d4413",
       "image": {
         "file": "e439497af788dde2.avif",
         "width": 640,
@@ -3357,7 +3481,7 @@
       "title": "Overview - Claude Code Docs",
       "description": "Claude Code is an agentic coding tool that reads your codebase, edits files, runs commands, and integrates with your development tools. Available in your terminal, IDE, desktop app, and browser.",
       "siteName": "Claude Code Docs",
-      "imageUrl": "https://claude-code.mintlify.site/docs/_mintlify/api/og/v2?division=Getting+started&title=Overview&description=Claude+Code+is+an+agentic+coding+tool+that+reads+your+codebase%2C+edits+files%2C+runs+commands%2C+and+integrates+with+your+development+tools.+Available+in+your+termin&theme=e2d30309a4005a9870b526a1&signature=9fc1f5490837ef57d6afa7ac8a2d34d3eab43a058bd46143c97c569c1e79c305",
+      "imageUrl": "https://claude-code.mintlify.site/docs/_mintlify/api/og/v2?division=Getting+started&title=Overview&description=Claude+Code+is+an+agentic+coding+tool+that+reads+your+codebase%2C+edits+files%2C+runs+commands%2C+and+integrates+with+your+development+tools.+Available+in+your+termin&theme=530a8be943feaed760f06a08&signature=68ebed07800324744be5fc07a6596873fc80f6fcfb2e9902ac70884c1d1d4413",
       "image": {
         "file": "e439497af788dde2.avif",
         "width": 640,
@@ -3370,7 +3494,7 @@
       "title": "Hooks reference - Claude Code Docs",
       "description": "Reference for Claude Code hook events, configuration schema, JSON input/output formats, exit codes, async hooks, HTTP hooks, prompt hooks, and MCP tool hooks.",
       "siteName": "Claude Code Docs",
-      "imageUrl": "https://claude-code.mintlify.site/docs/_mintlify/api/og/v2?division=Reference&title=Hooks+reference&description=Reference+for+Claude+Code+hook+events%2C+configuration+schema%2C+JSON+input%2Foutput+formats%2C+exit+codes%2C+async+hooks%2C+HTTP+hooks%2C+prompt+hooks%2C+and+MCP+tool+hooks.&theme=e2d30309a4005a9870b526a1&signature=3ee00bf3e4235b01a55a6134f08d95c0015c42b7debbe57ef63d20ddb71729bb",
+      "imageUrl": "https://claude-code.mintlify.site/docs/_mintlify/api/og/v2?division=Reference&title=Hooks+reference&description=Reference+for+Claude+Code+hook+events%2C+configuration+schema%2C+JSON+input%2Foutput+formats%2C+exit+codes%2C+async+hooks%2C+HTTP+hooks%2C+prompt+hooks%2C+and+MCP+tool+hooks.&theme=530a8be943feaed760f06a08&signature=3648941fe39db91f18ad1f3cef72192182e7e0a12ce9f7e8a3250f58c0f8048e",
       "image": {
         "file": "a76f79caadf7e612.avif",
         "width": 640,
@@ -3424,7 +3548,7 @@
       "title": "How Claude remembers your project - Claude Code Docs",
       "description": "Give Claude persistent instructions with CLAUDE.md or AGENTS.md files, and let Claude accumulate learnings automatically with auto memory.",
       "siteName": "Claude Code Docs",
-      "imageUrl": "https://claude-code.mintlify.site/docs/_mintlify/api/og/v2?division=Use+Claude+Code&title=How+Claude+remembers+your+project&description=Give+Claude+persistent+instructions+with+CLAUDE.md+or+AGENTS.md+files%2C+and+let+Claude+accumulate+learnings+automatically+with+auto+memory.&theme=e2d30309a4005a9870b526a1&signature=5c568207d3acf0adfd11ec0db3a7e9ad27b563111753f18a35a30643f84188d8",
+      "imageUrl": "https://claude-code.mintlify.site/docs/_mintlify/api/og/v2?division=Use+Claude+Code&title=How+Claude+remembers+your+project&description=Give+Claude+persistent+instructions+with+CLAUDE.md+or+AGENTS.md+files%2C+and+let+Claude+accumulate+learnings+automatically+with+auto+memory.&theme=530a8be943feaed760f06a08&signature=b2e26812f41f0c13134045223827cb6536e1879144e0a2e929c42db6ae1c80f3",
       "image": {
         "file": "751c3acf34e01d46.avif",
         "width": 640,
@@ -3776,7 +3900,7 @@
       "httpStatus": 200,
       "title": "Sentry Docs | Application Performance Monitoring & Error Tracking Software",
       "description": "Self-hosted and cloud-based application performance monitoring & error tracking that helps software teams see clearer, solve quicker, and learn continuously.",
-      "imageUrl": "https://sentry-docs-2gj5gdyyt.sentry.dev/og.png",
+      "imageUrl": "https://sentry-docs-c7sq7j5gm.sentry.dev/og.png",
       "image": {
         "file": "1e97b6a9fdac9b20.avif",
         "width": 640,
@@ -3807,7 +3931,7 @@
       "title": "Introduction - TypeSafe",
       "description": "Jev is TypeSafe's flagship model and the first System One model. Send state and typed questions; get structured answers your code can use directly.",
       "siteName": "TypeSafe",
-      "imageUrl": "https://ts-docs.mintlify.site/_mintlify/api/og/v2?division=Get+started&title=Introduction&description=Jev+is+TypeSafe%27s+flagship+model+and+the+first+System+One+model.+Send+state+and+typed+questions%3B+get+structured+answers+your+code+can+use+directly.&theme=4048c8d36d59e46e6e58172d&signature=45d49cefd858baf84795e5f5bf51743ac1f8fb89febd20bc80dc711affce149e",
+      "imageUrl": "https://ts-docs.mintlify.site/_mintlify/api/og/v2?division=Get+started&title=Introduction&description=Jev+is+TypeSafe%27s+flagship+model+and+the+first+System+One+model.+Send+state+and+typed+questions%3B+get+structured+answers+your+code+can+use+directly.&theme=3793fcedf2abf97b7b11c008&signature=7eae93b261a422091f7c888a73b9e8a18175f4c9a806e65cfe6d2d5875f8e027",
       "image": {
         "file": "296fba0e5fc5f580.avif",
         "width": 640,
@@ -3824,7 +3948,7 @@
       "title": "Introduction - TypeSafe",
       "description": "Jev is TypeSafe's flagship model and the first System One model. Send state and typed questions; get structured answers your code can use directly.",
       "siteName": "TypeSafe",
-      "imageUrl": "https://ts-docs.mintlify.site/_mintlify/api/og/v2?division=Get+started&title=Introduction&description=Jev+is+TypeSafe%27s+flagship+model+and+the+first+System+One+model.+Send+state+and+typed+questions%3B+get+structured+answers+your+code+can+use+directly.&theme=4048c8d36d59e46e6e58172d&signature=45d49cefd858baf84795e5f5bf51743ac1f8fb89febd20bc80dc711affce149e",
+      "imageUrl": "https://ts-docs.mintlify.site/_mintlify/api/og/v2?division=Get+started&title=Introduction&description=Jev+is+TypeSafe%27s+flagship+model+and+the+first+System+One+model.+Send+state+and+typed+questions%3B+get+structured+answers+your+code+can+use+directly.&theme=3793fcedf2abf97b7b11c008&signature=7eae93b261a422091f7c888a73b9e8a18175f4c9a806e65cfe6d2d5875f8e027",
       "image": {
         "file": "296fba0e5fc5f580.avif",
         "width": 640,
@@ -4164,7 +4288,13 @@
     "https://en.wikipedia.org/wiki/Reverse_video": {
       "status": "ok",
       "httpStatus": 200,
-      "title": "Reverse video - Wikipedia"
+      "title": "Reverse video - Wikipedia",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/7/7a/Visicalc.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail_unscaled",
+      "image": {
+        "file": "8c4ad45145894dd8.avif",
+        "width": 560,
+        "height": 384
+      }
     },
     "https://en.wikipedia.org/wiki/Richard_Stallman": {
       "status": "ok",
@@ -4424,8 +4554,9 @@
     "https://frontendmasters.com/courses/typescript-v4/": {
       "status": "ok",
       "httpStatus": 200,
-      "title": "Learn the Fundamentals of TypeScript From Basic Typing to Advanced – Type Aliases, Union/Intersection Types, and Generi…",
+      "title": "TypeScript 5+ Fundamentals, v4",
       "description": "TypeScript adds a powerful type system to JavaScript, adding type aliases, union/intersection types, and generics. Migrate to TypeScript, enhancing code reliability and error detection in your codebase.",
+      "siteName": "Master.dev",
       "imageUrl": "https://cdn.master.dev/assets/courses/2023-12-04-typescript-v4/posterframe.jpg",
       "image": {
         "file": "abe3714ff53d5101.avif",
@@ -4560,7 +4691,7 @@
       "title": "GitHub - GoogleChrome/web-vitals: Essential metrics for a healthy site.",
       "description": "Essential metrics for a healthy site. Contribute to GoogleChrome/web-vitals development by creating an account on GitHub.",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/3434ba65aa80fa6affa139c5508d1e05b897415c5d745c1aaf1d807272a4789e/GoogleChrome/web-vitals",
+      "imageUrl": "https://opengraph.githubassets.com/a6bfc1378b7c35e2e863fcb41dfc76736a5e3b41e856a705a664069ccce1648a/GoogleChrome/web-vitals",
       "image": {
         "file": "1577e4dfb41f7d07.avif",
         "width": 640,
@@ -4573,7 +4704,7 @@
       "title": "css-web-ui-demos/html-in-canvas/awesome-html-in-canvas.md at main · GoogleChromeLabs/css-web-ui-demos",
       "description": "Collection of demos from the CSS and Web UI Chrome DevRel team. - GoogleChromeLabs/css-web-ui-demos",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/9bb897eb8f38370a94ed728e66dff5c715b81996825b5a5468778c8c2f9dbb27/GoogleChromeLabs/css-web-ui-demos",
+      "imageUrl": "https://opengraph.githubassets.com/44fc97a1a8c38df14e51b85555d4e4cf978e0727fa0b5bbe4ce04cb11cb8a996/GoogleChromeLabs/css-web-ui-demos",
       "image": {
         "file": "94877b92273b0254.avif",
         "width": 640,
@@ -4586,9 +4717,22 @@
       "title": "GitHub - GoogleChromeLabs/pwacompat: PWACompat to bring Web App Manifest to older browsers",
       "description": "PWACompat to bring Web App Manifest to older browsers - GoogleChromeLabs/pwacompat",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/9eac1fa2e6b08edd12f3100f156f2cb50fedfa768ce87a16b131aaad69aaec23/GoogleChromeLabs/pwacompat",
+      "imageUrl": "https://opengraph.githubassets.com/dacac020bb395a09a8c743463c080349a33816b725b3f4679621866692c7f708/GoogleChromeLabs/pwacompat",
       "image": {
         "file": "3f366b5e59839772.avif",
+        "width": 640,
+        "height": 320
+      }
+    },
+    "https://github.com/LadybirdBrowser/ladybird": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "GitHub - LadybirdBrowser/ladybird: Truly independent web browser",
+      "description": "Truly independent web browser. Contribute to LadybirdBrowser/ladybird development by creating an account on GitHub.",
+      "siteName": "GitHub",
+      "imageUrl": "https://opengraph.githubassets.com/131c97397243d3f495e117b910197a7900e31e6e1750ae0690c0251e4c127713/LadybirdBrowser/ladybird",
+      "image": {
+        "file": "b9e955393b73fc15.avif",
         "width": 640,
         "height": 320
       }
@@ -4612,7 +4756,7 @@
       "title": "GitHub - NVIDIA/SkillSpector: Security scanner for AI agent skills. Detect vulnerabilities, malicious patterns, securit…",
       "description": "Security scanner for AI agent skills. Detect vulnerabilities, malicious patterns, security risks, prompt injection, data exfiltration, and supply-chain risks in Claude Code, Codex, and MCP skills b...",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/2ef665911e3e83d77a491b1c541a8da469e59fce33d56c83280dae6a3de1233f/NVIDIA/SkillSpector",
+      "imageUrl": "https://opengraph.githubassets.com/ae1830d277331aa3db2a00bb151c4f5403f4eb0f49ab0fbc4d4d36454cdc15cd/NVIDIA/SkillSpector",
       "image": {
         "file": "a4b65af8a21d681c.avif",
         "width": 640,
@@ -4645,15 +4789,67 @@
         "height": 280
       }
     },
+    "https://github.com/WICG/PEPC/blob/main/HOWTO.md": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "PEPC/HOWTO.md at main · WICG/PEPC",
+      "description": "Explainer for the PEPC feature. Contribute to WICG/PEPC development by creating an account on GitHub.",
+      "siteName": "GitHub",
+      "imageUrl": "https://opengraph.githubassets.com/55ffb4d2d4508c96c9bbf3573ec257e3bb15617524b444e4ea01ea13db87ac81/WICG/PEPC",
+      "image": {
+        "file": "68561f4bca0817f5.avif",
+        "width": 640,
+        "height": 320
+      }
+    },
+    "https://github.com/WICG/PEPC/blob/main/explainer.md": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "PEPC/explainer.md at main · WICG/PEPC",
+      "description": "Explainer for the PEPC feature. Contribute to WICG/PEPC development by creating an account on GitHub.",
+      "siteName": "GitHub",
+      "imageUrl": "https://opengraph.githubassets.com/55ffb4d2d4508c96c9bbf3573ec257e3bb15617524b444e4ea01ea13db87ac81/WICG/PEPC",
+      "image": {
+        "file": "68561f4bca0817f5.avif",
+        "width": 640,
+        "height": 320
+      }
+    },
     "https://github.com/WICG/html-in-canvas": {
       "status": "ok",
       "httpStatus": 200,
       "title": "GitHub - WICG/html-in-canvas",
       "description": "Contribute to WICG/html-in-canvas development by creating an account on GitHub.",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/977f4c68106990a1bfa016c87220e6a5ee6332f1e454014918df97955139a97a/WICG/html-in-canvas",
+      "imageUrl": "https://opengraph.githubassets.com/28356df8f35719a2d310dcabf88957a3b3506e6212e238c66c3062bfed28b350/WICG/html-in-canvas",
       "image": {
         "file": "7151807f1113d302.avif",
+        "width": 640,
+        "height": 320
+      }
+    },
+    "https://github.com/WebKit/standards-positions/issues/270": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "Page Embedded Permission Control (PEPC) · Issue #270 · WebKit/standards-positions",
+      "description": "WebKittens @marcoscaceres Title of the spec Page Embedded Permission Control URL to the spec No response URL to the spec's repository https://github.com/WICG/PEPC Issue Tracker URL No response Expl...",
+      "siteName": "GitHub",
+      "imageUrl": "https://opengraph.githubassets.com/22decef0077d6ba5ebc33f6517f6389dcd4f5c20c8edf3c4b2c5705632a3932c/WebKit/standards-positions/issues/270",
+      "image": {
+        "file": "7ab6445f3dc6fd80.avif",
+        "width": 640,
+        "height": 320
+      }
+    },
+    "https://github.com/WebKit/standards-positions/issues/651": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "Capability Element - <usermedia> (former PEPC) · Issue #651 · WebKit/standards-positions",
+      "description": "WebKittens No response Title of the proposal Media Capture Elements URL to the spec w3c/mediacapture-extensions#168 URL to the spec's repository https://github.com/w3c/mediacapture-extensions/ Issu...",
+      "siteName": "GitHub",
+      "imageUrl": "https://opengraph.githubassets.com/c0ebb8c1e560e2eab8ddef22b64acf86077b99f1b1ba2d055338b9dfabc33880/WebKit/standards-positions/issues/651",
+      "image": {
+        "file": "01f79f3a9f082b05.avif",
         "width": 640,
         "height": 320
       }
@@ -4664,7 +4860,7 @@
       "title": "GitHub - actions/setup-node: Set up your GitHub Actions workflow with a specific version of node.js",
       "description": "Set up your GitHub Actions workflow with a specific version of node.js - actions/setup-node",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/90ac573a7136c1c389c3b6e5cdabaed21fe0e9447e2afda65811ce2670e2ad97/actions/setup-node",
+      "imageUrl": "https://opengraph.githubassets.com/175337542f946c92132b9d71c7e28fbc91d341d40878e32ebe2f123ee9d7ae8e/actions/setup-node",
       "image": {
         "file": "3baa6a1769eebace.avif",
         "width": 640,
@@ -4677,7 +4873,7 @@
       "title": "GitHub - antithesishq/bombadil: Property-based testing for web and terminal UIs",
       "description": "Property-based testing for web and terminal UIs. Contribute to antithesishq/bombadil development by creating an account on GitHub.",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/5deb4f9048c9525b85dfb4c380c84a1f0011fcafac9e4a042c8d7a2bbe3c6a9c/antithesishq/bombadil",
+      "imageUrl": "https://opengraph.githubassets.com/8d0c8065aca3e21fa6b1b3aca14a0b06cbc90a40a81a08df1392907b4cd8d830/antithesishq/bombadil",
       "image": {
         "file": "87c7a0555ff0b7b7.avif",
         "width": 640,
@@ -4690,7 +4886,7 @@
       "title": "GitHub - aws/aws-sdk-js-v3: Modularized AWS SDK for JavaScript.",
       "description": "Modularized AWS SDK for JavaScript. Contribute to aws/aws-sdk-js-v3 development by creating an account on GitHub.",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/e81d280c55ca17a07f5b69081f7cb0b92fb4891d524ea691dccca51c6917c646/aws/aws-sdk-js-v3",
+      "imageUrl": "https://opengraph.githubassets.com/7c8cee98c6d28c3e93ae90845d9ebf931e4267031066e8620f53b0c281e1f011/aws/aws-sdk-js-v3",
       "image": {
         "file": "1a9005da5e253370.avif",
         "width": 640,
@@ -4703,7 +4899,7 @@
       "title": "GitHub - blues/canimcp: caniuse-style MCP client compatibility matrix",
       "description": "caniuse-style MCP client compatibility matrix. Contribute to blues/canimcp development by creating an account on GitHub.",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/f8a9061d39c819b4bd3a44b9f952c49692c972f6a65ea9f7b4fe4d1e846455c0/blues/canimcp",
+      "imageUrl": "https://opengraph.githubassets.com/8b8fc1e4abb9c1993e06293d1e043061bbdf71e0039018e3e21c7059f3b97be1/blues/canimcp",
       "image": {
         "file": "74eaaf34c081fce4.avif",
         "width": 640,
@@ -4716,7 +4912,7 @@
       "title": "GitHub - bombshell-dev/clack: Effortlessly build beautiful command-line apps",
       "description": "Effortlessly build beautiful command-line apps. Contribute to bombshell-dev/clack development by creating an account on GitHub.",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/a02ba251aa3e2716aa9970afe07bb7a66dd08d20a4250bc37aafb0d62e2d8c96/bombshell-dev/clack",
+      "imageUrl": "https://opengraph.githubassets.com/642465e6b4729f2fb3fecc5facd14c448abcbceb8de1b63c4f60a8836e40bae9/bombshell-dev/clack",
       "image": {
         "file": "efb10633963ae33a.avif",
         "width": 640,
@@ -4742,7 +4938,7 @@
       "title": "GitHub - chenglou/pretext: Fast, accurate & comprehensive text measurement & layout",
       "description": "Fast, accurate & comprehensive text measurement & layout - chenglou/pretext",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/718f886f3ebe98239356a75ac516725edbb50fcb7a81f44cfea9c31928e157a5/chenglou/pretext",
+      "imageUrl": "https://opengraph.githubassets.com/1437606fdc5ab9322e07770166553674f450f14cabae94e3f75a361b1003804f/chenglou/pretext",
       "image": {
         "file": "80fc59627d6411e1.avif",
         "width": 640,
@@ -4755,7 +4951,7 @@
       "title": "GitHub - citusdata/pg_cron: Run periodic jobs in PostgreSQL",
       "description": "Run periodic jobs in PostgreSQL. Contribute to citusdata/pg_cron development by creating an account on GitHub.",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/ab0fc3d8abeeb662948820ebaec021dd3293cef51014236b69c77ed0fd605429/citusdata/pg_cron",
+      "imageUrl": "https://opengraph.githubassets.com/cac376f3c11bb97607e6399a56b4a7271ece639dc568ade4d79869f13829119b/citusdata/pg_cron",
       "image": {
         "file": "5521da1cd9171a72.avif",
         "width": 640,
@@ -4807,7 +5003,7 @@
       "title": "GitHub - csstree/csstree: A tool set for CSS including fast detailed parser, walker, generator and lexer based on W3C s…",
       "description": "A tool set for CSS including fast detailed parser, walker, generator and lexer based on W3C specs and browser implementations - csstree/csstree",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/14a64d5e5164e16cff414d5f845cdd748409a229745a38e71e39bd69e5723edc/csstree/csstree",
+      "imageUrl": "https://opengraph.githubassets.com/8556cf36334b2d9361c3a5d16f6c076e979305866aab9581ff0393cc2c732db6/csstree/csstree",
       "image": {
         "file": "e0fffb2ee70d5ac0.avif",
         "width": 640,
@@ -4820,7 +5016,7 @@
       "title": "GitHub - csstree/csstree: A tool set for CSS including fast detailed parser, walker, generator and lexer based on W3C s…",
       "description": "A tool set for CSS including fast detailed parser, walker, generator and lexer based on W3C specs and browser implementations - csstree/csstree",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/14a64d5e5164e16cff414d5f845cdd748409a229745a38e71e39bd69e5723edc/csstree/csstree",
+      "imageUrl": "https://opengraph.githubassets.com/8556cf36334b2d9361c3a5d16f6c076e979305866aab9581ff0393cc2c732db6/csstree/csstree",
       "image": {
         "file": "e0fffb2ee70d5ac0.avif",
         "width": 640,
@@ -4833,7 +5029,7 @@
       "title": "GitHub - csstree/stylelint-validator: Stylelint plugin to validate CSS syntax",
       "description": "Stylelint plugin to validate CSS syntax. Contribute to csstree/stylelint-validator development by creating an account on GitHub.",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/3d33bc9ef9cf6f83ab9652ce8b3b8f23bb48d0dfaacdc4abfee1d320b2a9c2b6/csstree/stylelint-validator",
+      "imageUrl": "https://opengraph.githubassets.com/7603ffce5fe45475a6253dff93151c27ee05bc4a6b054df87c9dac46420bbe7a/csstree/stylelint-validator",
       "image": {
         "file": "b716279df5463484.avif",
         "width": 640,
@@ -4846,7 +5042,7 @@
       "title": "GitHub - dequelabs/axe-core: Accessibility engine for automated Web UI testing",
       "description": "Accessibility engine for automated Web UI testing. Contribute to dequelabs/axe-core development by creating an account on GitHub.",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/cb5fd5bb327f9315644376597829a44022f8b2995762ac889aed7adf5fde3586/dequelabs/axe-core",
+      "imageUrl": "https://opengraph.githubassets.com/5896df036f6f67a4ffd0f6de391fe0bb19afcea3afa43750e0c6a0816d3ac21b/dequelabs/axe-core",
       "image": {
         "file": "8a8feae0c0ce3690.avif",
         "width": 640,
@@ -4859,7 +5055,7 @@
       "title": "GitHub - dequelabs/axe-core-npm",
       "description": "Contribute to dequelabs/axe-core-npm development by creating an account on GitHub.",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/59cb23a7eb7b74c45ffefab75545cae6f700e1eacd6df1d83a24790adf764538/dequelabs/axe-core-npm",
+      "imageUrl": "https://opengraph.githubassets.com/51f707d8cbb3e6485c9f8bd5c0cb6e3424fb49ebd2313b433c5b8e57385e2738/dequelabs/axe-core-npm",
       "image": {
         "file": "c546ebf19dafb8ef.avif",
         "width": 640,
@@ -4872,7 +5068,7 @@
       "title": "axe-core-npm/packages/playwright at develop · dequelabs/axe-core-npm",
       "description": "Contribute to dequelabs/axe-core-npm development by creating an account on GitHub.",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/59cb23a7eb7b74c45ffefab75545cae6f700e1eacd6df1d83a24790adf764538/dequelabs/axe-core-npm",
+      "imageUrl": "https://opengraph.githubassets.com/51f707d8cbb3e6485c9f8bd5c0cb6e3424fb49ebd2313b433c5b8e57385e2738/dequelabs/axe-core-npm",
       "image": {
         "file": "c546ebf19dafb8ef.avif",
         "width": 640,
@@ -4885,7 +5081,7 @@
       "title": "GitHub - dmno-dev/fledgling: 🐣 Create and set up new npm packages w/ trusted (OIDC) publishing - for one package or a w…",
       "description": "🐣 Create and set up new npm packages w/ trusted (OIDC) publishing - for one package or a whole monorepo - dmno-dev/fledgling",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/9f63766f889913b5eb43c93f6ea0196a2c75d0da273db8aa525bb085a1b4eec4/dmno-dev/fledgling",
+      "imageUrl": "https://opengraph.githubassets.com/db84d79d2a40a8ae514ddfe1369538fc5a43702a209f9534539a7b32a262f1fb/dmno-dev/fledgling",
       "image": {
         "file": "8db3e841cce2c34a.avif",
         "width": 640,
@@ -4961,7 +5157,7 @@
       "status": "ok",
       "httpStatus": 200,
       "title": "freeCodeCamp.org",
-      "description": "Learn to code for free with millions of other people around the world - freeCodeCamp.org",
+      "description": "Build Your Skills for Free. freeCodeCamp.org has 246 repositories available. Follow their code on GitHub.",
       "siteName": "GitHub",
       "imageUrl": "https://avatars.githubusercontent.com/u/9892522?s=280&v=4",
       "image": {
@@ -4989,7 +5185,7 @@
       "title": "You-Dont-Know-JS/up & going/ch2.md at 59d33b0c47c214270b87e7afd5670ad864d8a465 · getify/You-Dont-Know-JS",
       "description": "A book series (2 published editions) on the JS language. - getify/You-Dont-Know-JS",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/0f2416a10cab6de04c86783a141afb65d1186d573d84fa122be8c357a7f6a75b/getify/You-Dont-Know-JS",
+      "imageUrl": "https://opengraph.githubassets.com/e23f438d98b88eb528f0e4f87ddf6ce315cfef1a8b569e6ecfef54fafe5d1068/getify/You-Dont-Know-JS",
       "image": {
         "file": "87d17b6d68bd0da2.avif",
         "width": 640,
@@ -5002,7 +5198,7 @@
       "title": "GitHub - github/codeql: CodeQL: the libraries and queries that power security researchers around the world, as well as…",
       "description": "CodeQL: the libraries and queries that power security researchers around the world, as well as code scanning in GitHub Advanced Security - github/codeql",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/7e934df1360a3f7316bbc1834a515433f393e1520572b14f0febb02eb3106d2d/github/codeql",
+      "imageUrl": "https://opengraph.githubassets.com/566d93920aa85204078357e9c7934b12ecfdd25e2e26b7ad808d026a94887af5/github/codeql",
       "image": {
         "file": "09ddcd777c6fc4e4.avif",
         "width": 640,
@@ -5015,7 +5211,7 @@
       "title": "GitHub - github/codeql-action: Actions for running CodeQL analysis",
       "description": "Actions for running CodeQL analysis. Contribute to github/codeql-action development by creating an account on GitHub.",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/4390fa49feeec01352ef27f61deeb252f55278bc3ab3a9ca1b79a547af2db9a9/github/codeql-action",
+      "imageUrl": "https://opengraph.githubassets.com/a80924e751967dbea740cc387fb4297634d2853f4d90f8aa614c9b2f5b64081e/github/codeql-action",
       "image": {
         "file": "1f979a31d7d04488.avif",
         "width": 640,
@@ -5041,7 +5237,7 @@
       "title": "github-ospo/policies/release-policy.md at main · github/github-ospo",
       "description": "Helping open source program offices get started. Contribute to github/github-ospo development by creating an account on GitHub.",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/89bbf0dc3bd73e5aa1e39f3a3b896c04a75f2d2d94fa0b479e6d668794858cff/github/github-ospo",
+      "imageUrl": "https://opengraph.githubassets.com/b8be665ddf96497bc602645b1c17d46e132ce7263f45f2b21cefc384e809541b/github/github-ospo",
       "image": {
         "file": "15e22268b93ae917.avif",
         "width": 640,
@@ -5054,7 +5250,7 @@
       "title": "github-ospo/policies/releasing.md at main · github/github-ospo",
       "description": "Helping open source program offices get started. Contribute to github/github-ospo development by creating an account on GitHub.",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/89bbf0dc3bd73e5aa1e39f3a3b896c04a75f2d2d94fa0b479e6d668794858cff/github/github-ospo",
+      "imageUrl": "https://opengraph.githubassets.com/b8be665ddf96497bc602645b1c17d46e132ce7263f45f2b21cefc384e809541b/github/github-ospo",
       "image": {
         "file": "15e22268b93ae917.avif",
         "width": 640,
@@ -5067,7 +5263,7 @@
       "title": "github-ospo/policies at main · github/github-ospo",
       "description": "Helping open source program offices get started. Contribute to github/github-ospo development by creating an account on GitHub.",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/89bbf0dc3bd73e5aa1e39f3a3b896c04a75f2d2d94fa0b479e6d668794858cff/github/github-ospo",
+      "imageUrl": "https://opengraph.githubassets.com/b8be665ddf96497bc602645b1c17d46e132ce7263f45f2b21cefc384e809541b/github/github-ospo",
       "image": {
         "file": "15e22268b93ae917.avif",
         "width": 640,
@@ -5108,7 +5304,7 @@
       "status": "ok",
       "httpStatus": 200,
       "title": "jakearchibald - Overview",
-      "description": "jakearchibald has 279 repositories available. Follow their code on GitHub.",
+      "description": "jakearchibald has 280 repositories available. Follow their code on GitHub.",
       "siteName": "GitHub",
       "imageUrl": "https://avatars.githubusercontent.com/u/93594?v=4?s=400",
       "image": {
@@ -5123,7 +5319,7 @@
       "title": "GitHub - jasongin/nvs: Node Version Switcher - A cross-platform tool for switching between versions and forks of Node.js",
       "description": "Node Version Switcher - A cross-platform tool for switching between versions and forks of Node.js - jasongin/nvs",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/8b1261cbe37ad3bbd954386308697a62fc2902a00b61708d69f81b8d23b8d35c/jasongin/nvs",
+      "imageUrl": "https://opengraph.githubassets.com/8485992ca387d66f48da33028d4c4c3c80cdb415b148c79df0de642472dadae2/jasongin/nvs",
       "image": {
         "file": "021751574d2eac96.avif",
         "width": 640,
@@ -5133,10 +5329,10 @@
     "https://github.com/jsdom/jsdom": {
       "status": "ok",
       "httpStatus": 200,
-      "title": "GitHub - jsdom/jsdom: A JavaScript implementation of various web standards, for use with Node.js",
-      "description": "A JavaScript implementation of various web standards, for use with Node.js - jsdom/jsdom",
+      "title": "GitHub - jsdom/jsdom: A JavaScript implementation of many parts of a web browser engine, for use with Node.js",
+      "description": "A JavaScript implementation of many parts of a web browser engine, for use with Node.js - jsdom/jsdom",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/91a35fe4b6f4c5f3e8ff009191f8cbefbcb00ca3bb408b0b584595765b5bab11/jsdom/jsdom",
+      "imageUrl": "https://opengraph.githubassets.com/e28f0a43256aadcf75dbd722e78a2f033e4856636c9ee8399c3bf1b4127ed280/jsdom/jsdom",
       "image": {
         "file": "684d8c875b324bac.avif",
         "width": 640,
@@ -5149,7 +5345,7 @@
       "title": "GitHub - karpathy/autoresearch: AI agents running research on single-GPU nanochat training automatically",
       "description": "AI agents running research on single-GPU nanochat training automatically - karpathy/autoresearch",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/76d8d437b569395bab629403d5d27b8f550000a26f86ce7d5e14f35118179bdf/karpathy/autoresearch",
+      "imageUrl": "https://opengraph.githubassets.com/7835da01ef62f791e347f6008fb533f2b0d1a9115016d7fda00e4ae2eeaac89d/karpathy/autoresearch",
       "image": {
         "file": "c2a911af2118e6a7.avif",
         "width": 640,
@@ -5188,7 +5384,7 @@
       "title": "GitHub - nodists/nodist: Natural node.js and npm version manager for windows.",
       "description": "Natural node.js and npm version manager for windows. - nodists/nodist",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/249f8dc8a7ef83c119bb8b1f5026e1a149ba33fad3f6b136013a4abe426e6378/nodists/nodist",
+      "imageUrl": "https://opengraph.githubassets.com/517da490c4df755e6764210a752455034413a5037db6251952505441a97898ba/nodists/nodist",
       "image": {
         "file": "ff86f0969270b940.avif",
         "width": 640,
@@ -5212,6 +5408,19 @@
       "status": "ok",
       "httpStatus": 200,
       "title": "browser-compat-data/GOVERNANCE.md at main · mdn/browser-compat-data",
+      "description": "Browser compatibility data for Web technologies as displayed on MDN - mdn/browser-compat-data",
+      "siteName": "GitHub",
+      "imageUrl": "https://repository-images.githubusercontent.com/55001853/9320df00-b6f1-11ea-8655-8bbd5c4cff09",
+      "image": {
+        "file": "1b87d0322934d8a0.avif",
+        "width": 640,
+        "height": 320
+      }
+    },
+    "https://github.com/mdn/browser-compat-data/blob/main/html/elements/usermedia.json": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "browser-compat-data/html/elements/usermedia.json at main · mdn/browser-compat-data",
       "description": "Browser compatibility data for Web technologies as displayed on MDN - mdn/browser-compat-data",
       "siteName": "GitHub",
       "imageUrl": "https://repository-images.githubusercontent.com/55001853/9320df00-b6f1-11ea-8655-8bbd5c4cff09",
@@ -5266,7 +5475,7 @@
       "title": "GitHub - mermaid-js/mermaid: Generation of diagrams like flowcharts or sequence diagrams from text in a similar manner…",
       "description": "Generation of diagrams like flowcharts or sequence diagrams from text in a similar manner as markdown - mermaid-js/mermaid",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/6dbd9536104e5614066bc88784ebd15b767861c8b7417dfd6e5dfa888da8ce43/mermaid-js/mermaid",
+      "imageUrl": "https://opengraph.githubassets.com/4610e0071bcd16f9921ecc68558df26d7dd50a7f7671f0cf3ecc5429a08a510f/mermaid-js/mermaid",
       "image": {
         "file": "35b99364f471b3ea.avif",
         "width": 640,
@@ -5312,13 +5521,26 @@
         "height": 320
       }
     },
+    "https://github.com/microsoft/playwright/blob/main/packages/injected/src/roleUtils.ts": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "playwright/packages/injected/src/roleUtils.ts at main · microsoft/playwright",
+      "description": "Playwright is a framework for Web Testing and Automation. It allows testing Chromium, Firefox and WebKit with a single API. - microsoft/playwright",
+      "siteName": "GitHub",
+      "imageUrl": "https://repository-images.githubusercontent.com/221981891/8c5c6942-c91f-4df1-825f-4cf474056bd7",
+      "image": {
+        "file": "2346853264fc60ac.avif",
+        "width": 640,
+        "height": 320
+      }
+    },
     "https://github.com/microsoft/vscode/wiki/How-to-Contribute": {
       "status": "ok",
       "httpStatus": 200,
       "title": "How to Contribute",
       "description": "Visual Studio Code. Contribute to microsoft/vscode development by creating an account on GitHub.",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/e89de80eefd1958dc553b019d7100db885a439d7feb35662a901facfcf8c7a33/microsoft/vscode",
+      "imageUrl": "https://opengraph.githubassets.com/1f4ab9fb503d5300fe3562534cc961edde9b0e0cefb188b117807961b7762570/microsoft/vscode",
       "image": {
         "file": "f48fa92a99d9e5b1.avif",
         "width": 640,
@@ -5331,9 +5553,35 @@
       "title": "SEP-1814: Caniuse-style Compatibility Matrix for MCP Clients (canimcp) · Issue #1814 · modelcontextprotocol/modelcontex…",
       "description": "Authors: Adam Jones (@domdomegg) Sponsor: TBD Type: Process Created: 2025-11-14 Abstract This SEP proposes creating a comprehensive, publicly accessible compatibility matrix for MCP client implemen...",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/c7ec8451f77ae09ea7bad0f2b519eb355f58217ee62589b9a0d2bba77dd4489b/modelcontextprotocol/modelcontextprotocol/issues/1814",
+      "imageUrl": "https://opengraph.githubassets.com/3e75534b0a032cc4d6def99a7375be6eb30c54de8ef27360f14f65f0b5da4fe4/modelcontextprotocol/modelcontextprotocol/issues/1814",
       "image": {
         "file": "329ee7386f3f48f7.avif",
+        "width": 640,
+        "height": 320
+      }
+    },
+    "https://github.com/mozilla/standards-positions/issues/1392": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "Capability Element - <usermedia> (former PEPC) · Issue #1392 · mozilla/standards-positions",
+      "description": "Specification title Media Capture Elements Specification or proposal URL (if available) w3c/mediacapture-extensions#168 Explainer URL (if available) w3c/mediacapture-extensions#168 Proposal author(...",
+      "siteName": "GitHub",
+      "imageUrl": "https://opengraph.githubassets.com/858d97b86774c856d6eeca9f0e2b67e58c4929dfad5ce874f85e89a391cd2d5f/mozilla/standards-positions/issues/1392",
+      "image": {
+        "file": "aa6720c34df44a59.avif",
+        "width": 640,
+        "height": 320
+      }
+    },
+    "https://github.com/mozilla/standards-positions/issues/1461": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "Capability Element - <camera> and <microphone> · Issue #1461 · mozilla/standards-positions",
+      "description": "Specification title Media Capture and Streams Extensions Specification or proposal URL (if available) https://w3c.github.io/mediacapture-extensions/#media-capture-html-elements Explainer URL (if av...",
+      "siteName": "GitHub",
+      "imageUrl": "https://opengraph.githubassets.com/d86fa12784c70882df17de6a144474d9e119228b826962a950a9f12c77ddaedf/mozilla/standards-positions/issues/1461",
+      "image": {
+        "file": "5fa5a7c6bdfa3fc4.avif",
         "width": 640,
         "height": 320
       }
@@ -5417,7 +5665,7 @@
       "title": "GitHub - openai/whisper: Robust Speech Recognition via Large-Scale Weak Supervision",
       "description": "Robust Speech Recognition via Large-Scale Weak Supervision - openai/whisper",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/fe2b544d174efacbf9a0321a96ead037f81cae2fa9e493752bdf759c4d9d28ba/openai/whisper",
+      "imageUrl": "https://opengraph.githubassets.com/a391e858d6c20f03067cfd35b923efad8ed076120a5f3c813724cf93d747458f/openai/whisper",
       "image": {
         "file": "b8fdc245d0ea7054.avif",
         "width": 640,
@@ -5495,7 +5743,7 @@
       "title": "GitHub - repository-settings/app: Pull Requests for GitHub repository settings",
       "description": "Pull Requests for GitHub repository settings. Contribute to repository-settings/app development by creating an account on GitHub.",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/a73568b9a7e930f13c4f7e20aebbfdfdef83b97a686f861dd91a64bbfc692c17/repository-settings/app",
+      "imageUrl": "https://opengraph.githubassets.com/924e6f9fe4cd3d84f513c6d4c168e46dc07a3f3bba939abbc92245aa962d538b/repository-settings/app",
       "image": {
         "file": "42b939c1adf1acf3.avif",
         "width": 640,
@@ -5508,7 +5756,7 @@
       "title": "app/docs/configuration.md at master · repository-settings/app",
       "description": "Pull Requests for GitHub repository settings. Contribute to repository-settings/app development by creating an account on GitHub.",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/a73568b9a7e930f13c4f7e20aebbfdfdef83b97a686f861dd91a64bbfc692c17/repository-settings/app",
+      "imageUrl": "https://opengraph.githubassets.com/924e6f9fe4cd3d84f513c6d4c168e46dc07a3f3bba939abbc92245aa962d538b/repository-settings/app",
       "image": {
         "file": "42b939c1adf1acf3.avif",
         "width": 640,
@@ -5521,7 +5769,7 @@
       "title": "GitHub - repository-settings/app: Pull Requests for GitHub repository settings",
       "description": "Pull Requests for GitHub repository settings. Contribute to repository-settings/app development by creating an account on GitHub.",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/a73568b9a7e930f13c4f7e20aebbfdfdef83b97a686f861dd91a64bbfc692c17/repository-settings/app",
+      "imageUrl": "https://opengraph.githubassets.com/924e6f9fe4cd3d84f513c6d4c168e46dc07a3f3bba939abbc92245aa962d538b/repository-settings/app",
       "image": {
         "file": "42b939c1adf1acf3.avif",
         "width": 640,
@@ -5788,7 +6036,7 @@
       "title": "Composer: Download and Save fail silently with an uncaught error when the repository controls value is invalid · Issue…",
       "description": "Identifier None (backlog bug found by the Bombadil spike, #1486) Primary review question Does the Composer tell the user why Download and Save did nothing when the recipe is invalid, instead of thr...",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/d2a46af530a6ec2533ced2ecc6431dd26edd4d8e39541382249c011a2ed52787/schalkneethling/create-project-calavera/issues/1487",
+      "imageUrl": "https://opengraph.githubassets.com/69c16353508428ae8d45abf7d4afa4b4c94c982c90187fe158ebb9dc80379a75/schalkneethling/create-project-calavera/issues/1487",
       "image": {
         "file": "471cc8345bc659b8.avif",
         "width": 640,
@@ -5801,7 +6049,7 @@
       "title": "Bun runtime: a project .env launcher variable escapes detection when Bun leaves an escape unchanged · Issue #1500 · sch…",
       "description": "Identifier None (backlog bug found by the fast-check spike, #1489) Primary review question Under the Bun runtime, does Calavera ignore every launcher variable that a project .env file defines, what...",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/fb007768dbe560e0310acf6871183dfdccfa6d9665b5945dad30b135b24cf36e/schalkneethling/create-project-calavera/issues/1500",
+      "imageUrl": "https://opengraph.githubassets.com/3390a7baf692f80b7c03d3511cc96dd3ae5a8cb8d9ccabd37f9b60588f431268/schalkneethling/create-project-calavera/issues/1500",
       "image": {
         "file": "331d8d8d5ae59a2e.avif",
         "width": 640,
@@ -5814,7 +6062,7 @@
       "title": "Decision: should Calavera offer fast-check property-based testing as an integration? · Issue #1501 · schalkneethling/cr…",
       "description": "Identifier None yet (backlog decision; not in docs/evolution-brief.md) Primary review question Do these terms let Calavera offer fast-check property-based testing without competing with Vite+? Scop...",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/994006a9620075a383fd4ae122f7c78532ab2aab6f5fed442f09a9aa45e5a250/schalkneethling/create-project-calavera/issues/1501",
+      "imageUrl": "https://opengraph.githubassets.com/ca8538c7e784b4b3ad89e26674a470b3cee3864d901a1f03e85d19042590b247/schalkneethling/create-project-calavera/issues/1501",
       "image": {
         "file": "32132289a85f6944.avif",
         "width": 640,
@@ -6111,9 +6359,9 @@
       "status": "ok",
       "httpStatus": 200,
       "title": "Track feedback for generated @property declarations · Issue #98 · schalkneethling/css-property-type-validator",
-      "description": "Summary Explore generating CSS @Property declarations from existing custom property usage as an adoption aid for CSS Property Type Validator. The proposed prototype would infer conservative @Proper...",
+      "description": "Standalone tooling for validating CSS custom property registrations declared with `@property` - Track feedback for generated @property declarations · Issue #98 · schalkneethling/css-property-type-v...",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/406a57a5d480e88736af01aaa6f7913c1d51aa588a1becf4fd799673df8297d8/schalkneethling/css-property-type-validator/issues/98",
+      "imageUrl": "https://repository-images.githubusercontent.com/1198765576/0966a7fe-ab8b-4e6d-997e-5dbb136ff80d",
       "image": {
         "file": "a396912236626edd.avif",
         "width": 640,
@@ -6367,6 +6615,136 @@
       "imageUrl": "https://opengraph.githubassets.com/bdba9055ab4ce11f1e8ddc74d198229fee327f62e1e1fb369dc8ee53fbacbf84/schalkneethling/minimalist",
       "image": {
         "file": "059db3e6900fed15.avif",
+        "width": 640,
+        "height": 320
+      }
+    },
+    "https://github.com/schalkneethling/opengraph-cards-maker": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "GitHub - schalkneethling/opengraph-cards-maker: Generate unique custom Open Graph cards for each page of your website",
+      "description": "Generate unique custom Open Graph cards for each page of your website - schalkneethling/opengraph-cards-maker",
+      "siteName": "GitHub",
+      "imageUrl": "https://repository-images.githubusercontent.com/1242685516/6e5f8431-4f4b-4931-a725-b6c645e9d150",
+      "image": {
+        "file": "45cc76c2023668e6.avif",
+        "width": 640,
+        "height": 336
+      }
+    },
+    "https://github.com/schalkneethling/opengraph-cards-maker/blob/main/docs/upgrading.md": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "opengraph-cards-maker/docs/upgrading.md at main · schalkneethling/opengraph-cards-maker",
+      "description": "Generate unique custom Open Graph cards for each page of your website - schalkneethling/opengraph-cards-maker",
+      "siteName": "GitHub",
+      "imageUrl": "https://repository-images.githubusercontent.com/1242685516/6e5f8431-4f4b-4931-a725-b6c645e9d150",
+      "image": {
+        "file": "45cc76c2023668e6.avif",
+        "width": 640,
+        "height": 336
+      }
+    },
+    "https://github.com/schalkneethling/opengraph-cards-maker/blob/main/packages/poster/README.md": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "opengraph-cards-maker/packages/poster/README.md at main · schalkneethling/opengraph-cards-maker",
+      "description": "Generate unique custom Open Graph cards for each page of your website - schalkneethling/opengraph-cards-maker",
+      "siteName": "GitHub",
+      "imageUrl": "https://repository-images.githubusercontent.com/1242685516/6e5f8431-4f4b-4931-a725-b6c645e9d150",
+      "image": {
+        "file": "45cc76c2023668e6.avif",
+        "width": 640,
+        "height": 336
+      }
+    },
+    "https://github.com/schalkneethling/opengraph-cards-maker/blob/v0.4.0/examples/visualizers/poster.js": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "opengraph-cards-maker/examples/visualizers/poster.js at v0.4.0 · schalkneethling/opengraph-cards-maker",
+      "description": "Generate unique custom Open Graph cards for each page of your website - schalkneethling/opengraph-cards-maker",
+      "siteName": "GitHub",
+      "imageUrl": "https://repository-images.githubusercontent.com/1242685516/6e5f8431-4f4b-4931-a725-b6c645e9d150",
+      "image": {
+        "file": "45cc76c2023668e6.avif",
+        "width": 640,
+        "height": 336
+      }
+    },
+    "https://github.com/schalkneethling/opengraph-cards-maker/blob/v0.4.0/packages/papercraft/README.md": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "opengraph-cards-maker/packages/papercraft/README.md at v0.4.0 · schalkneethling/opengraph-cards-maker",
+      "description": "Generate unique custom Open Graph cards for each page of your website - schalkneethling/opengraph-cards-maker",
+      "siteName": "GitHub",
+      "imageUrl": "https://repository-images.githubusercontent.com/1242685516/6e5f8431-4f4b-4931-a725-b6c645e9d150",
+      "image": {
+        "file": "45cc76c2023668e6.avif",
+        "width": 640,
+        "height": 336
+      }
+    },
+    "https://github.com/schalkneethling/opengraph-cards-maker/blob/v0.4.0/packages/papercraft/skills/og-scene-director/SKILL.md": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "opengraph-cards-maker/packages/papercraft/skills/og-scene-director/SKILL.md at v0.4.0 · schalkneethling/opengraph-cards…",
+      "description": "Generate unique custom Open Graph cards for each page of your website - schalkneethling/opengraph-cards-maker",
+      "siteName": "GitHub",
+      "imageUrl": "https://repository-images.githubusercontent.com/1242685516/6e5f8431-4f4b-4931-a725-b6c645e9d150",
+      "image": {
+        "file": "45cc76c2023668e6.avif",
+        "width": 640,
+        "height": 336
+      }
+    },
+    "https://github.com/schalkneethling/opengraph-cards-maker/blob/v0.4.2/docs/visualizers.md": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "opengraph-cards-maker/docs/visualizers.md at v0.4.2 · schalkneethling/opengraph-cards-maker",
+      "description": "Generate unique custom Open Graph cards for each page of your website - schalkneethling/opengraph-cards-maker",
+      "siteName": "GitHub",
+      "imageUrl": "https://repository-images.githubusercontent.com/1242685516/6e5f8431-4f4b-4931-a725-b6c645e9d150",
+      "image": {
+        "file": "45cc76c2023668e6.avif",
+        "width": 640,
+        "height": 336
+      }
+    },
+    "https://github.com/schalkneethling/opengraph-cards-maker/issues": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "Issues · schalkneethling/opengraph-cards-maker",
+      "description": "Generate unique custom Open Graph cards for each page of your website - Issues · schalkneethling/opengraph-cards-maker",
+      "siteName": "GitHub",
+      "imageUrl": "https://repository-images.githubusercontent.com/1242685516/6e5f8431-4f4b-4931-a725-b6c645e9d150",
+      "image": {
+        "file": "45cc76c2023668e6.avif",
+        "width": 640,
+        "height": 336
+      }
+    },
+    "https://github.com/schalkneethling/opengraph-cards-maker/releases/tag/v0.4.0": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "Release v0.4.0 · schalkneethling/opengraph-cards-maker",
+      "description": "What's Changed build(deps-dev): bump oxfmt from 0.51.0 to 0.52.0 by @dependabot[bot] in #19 build(deps): bump vite from 8.0.14 to 8.0.16 by @dependabot[bot] in #20 build(deps-dev): bump vitest fro...",
+      "siteName": "GitHub",
+      "imageUrl": "https://opengraph.githubassets.com/9a926e1f66a4e3634b599e04f6700f2c5e2e4fc6e4a6dd0c42a7f4da9e967155/schalkneethling/opengraph-cards-maker/releases/tag/v0.4.0",
+      "image": {
+        "file": "704d7640121c6204.avif",
+        "width": 640,
+        "height": 320
+      }
+    },
+    "https://github.com/schalkneethling/opengraph-cards-maker/releases/tag/v0.5.0": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "Release v0.5.0 · schalkneethling/opengraph-cards-maker",
+      "description": "This release gives the default card a new look, and makes Playwright a peer dependency. Both are breaking changes. The upgrade guide explains what to do, including how to keep the old sizes and pos...",
+      "siteName": "GitHub",
+      "imageUrl": "https://opengraph.githubassets.com/687bf3c2d893ee12fb8cc76c78f2abad856449c73ea34494a395345c1342b129/schalkneethling/opengraph-cards-maker/releases/tag/v0.5.0",
+      "image": {
+        "file": "3a21f98f7fda2330.avif",
         "width": 640,
         "height": 320
       }
@@ -6804,6 +7182,58 @@
         "height": 320
       }
     },
+    "https://github.com/schalkneethling/usermedia-study-along": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "GitHub - schalkneethling/usermedia-study-along: Code that accompany the blog post on the HTML usermedia element",
+      "description": "Code that accompany the blog post on the HTML usermedia element - schalkneethling/usermedia-study-along",
+      "siteName": "GitHub",
+      "imageUrl": "https://opengraph.githubassets.com/44a750bd7a90d51413dcd1caf7d15cffe9360b2f2e5dde97d53872960197adc1/schalkneethling/usermedia-study-along",
+      "image": {
+        "file": "39fbad6a14585e0f.avif",
+        "width": 640,
+        "height": 320
+      }
+    },
+    "https://github.com/schalkneethling/usermedia-study-along/blob/main/02-usermedia-element/src/main.js": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "usermedia-study-along/02-usermedia-element/src/main.js at main · schalkneethling/usermedia-study-along",
+      "description": "Code that accompany the blog post on the HTML usermedia element - schalkneethling/usermedia-study-along",
+      "siteName": "GitHub",
+      "imageUrl": "https://opengraph.githubassets.com/44a750bd7a90d51413dcd1caf7d15cffe9360b2f2e5dde97d53872960197adc1/schalkneethling/usermedia-study-along",
+      "image": {
+        "file": "39fbad6a14585e0f.avif",
+        "width": 640,
+        "height": 320
+      }
+    },
+    "https://github.com/schalkneethling/usermedia-study-along/tree/main/02-usermedia-element": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "usermedia-study-along/02-usermedia-element at main · schalkneethling/usermedia-study-along",
+      "description": "Code that accompany the blog post on the HTML usermedia element - schalkneethling/usermedia-study-along",
+      "siteName": "GitHub",
+      "imageUrl": "https://opengraph.githubassets.com/44a750bd7a90d51413dcd1caf7d15cffe9360b2f2e5dde97d53872960197adc1/schalkneethling/usermedia-study-along",
+      "image": {
+        "file": "39fbad6a14585e0f.avif",
+        "width": 640,
+        "height": 320
+      }
+    },
+    "https://github.com/schalkneethling/usermedia-study-along/tree/main/03-styling-rules": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "usermedia-study-along/03-styling-rules at main · schalkneethling/usermedia-study-along",
+      "description": "Code that accompany the blog post on the HTML usermedia element - schalkneethling/usermedia-study-along",
+      "siteName": "GitHub",
+      "imageUrl": "https://opengraph.githubassets.com/44a750bd7a90d51413dcd1caf7d15cffe9360b2f2e5dde97d53872960197adc1/schalkneethling/usermedia-study-along",
+      "image": {
+        "file": "39fbad6a14585e0f.avif",
+        "width": 640,
+        "height": 320
+      }
+    },
     "https://github.com/schalkneethling/webdev-agent-skills": {
       "status": "ok",
       "httpStatus": 200,
@@ -6879,7 +7309,7 @@
       "title": "GitHub - tc39/proposal-explicit-resource-management: ECMAScript Explicit Resource Management",
       "description": "ECMAScript Explicit Resource Management. Contribute to tc39/proposal-explicit-resource-management development by creating an account on GitHub.",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/0d571089b24a04098d4146d8f3e2cea3581e2925ef16c40788f5818d757e35ff/tc39/proposal-explicit-resource-management",
+      "imageUrl": "https://opengraph.githubassets.com/f85a7a812716229107fb81bc5b5b683f71b8d4a67f7da8700e9c93ed0414b3d8/tc39/proposal-explicit-resource-management",
       "image": {
         "file": "e7bdc0da3b6cbf2f.avif",
         "width": 640,
@@ -6918,7 +7348,7 @@
       "title": "GitHub - tc39/proposal-set-methods: Proposal for new Set methods in JS",
       "description": "Proposal for new Set methods in JS. Contribute to tc39/proposal-set-methods development by creating an account on GitHub.",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/af04a24b3e0c0875d8143bf65c24bf0b82ebc815b81ef75127147efbdad0b976/tc39/proposal-set-methods",
+      "imageUrl": "https://opengraph.githubassets.com/99139a5051a416a6646e96f388fff0a6cb4c85d50b6b590314d92e8b6467c758/tc39/proposal-set-methods",
       "image": {
         "file": "069b2aa06f3bd027.avif",
         "width": 640,
@@ -6944,7 +7374,7 @@
       "title": "GitHub - tj/commander.js: node.js command-line interfaces made easy",
       "description": "node.js command-line interfaces made easy. Contribute to tj/commander.js development by creating an account on GitHub.",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/2daf94d50b5c52304208b6d7ded565c9e62d3b32d76cba419e2b3e31d8b168e0/tj/commander.js",
+      "imageUrl": "https://opengraph.githubassets.com/10653735b144c304737e00e8792b7ab2f0e1885acf92f70c0f859ac6b7c664bf/tj/commander.js",
       "image": {
         "file": "39eb05db992087ca.avif",
         "width": 640,
@@ -6957,7 +7387,7 @@
       "title": "Markup » Void elements",
       "description": "The Nu Html Checker (vnu). Contribute to validator/validator development by creating an account on GitHub.",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/a561bbd438e1ed0ec42f54fac760e2bc676b8d00c33b8ebab66ee75bfb37a2e3/validator/validator",
+      "imageUrl": "https://opengraph.githubassets.com/c45211267c15f5b9a9d6452342d5780e77d5ff91d10fed997997a158f4ed4dc6/validator/validator",
       "image": {
         "file": "bca44361d56a65ef.avif",
         "width": 640,
@@ -6970,7 +7400,7 @@
       "title": "GitHub - vitejs/vite: Next generation frontend tooling. It's fast!",
       "description": "Next generation frontend tooling. It's fast! Contribute to vitejs/vite development by creating an account on GitHub.",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/84e3ec55c51d5d9fdf82ca3f45c3cef6a47fc25a2e75449450f0b9bacb2a7234/vitejs/vite",
+      "imageUrl": "https://opengraph.githubassets.com/33b92b6f559692d9f658317995a5e7f915ffd6036b5497ca0434bd38e228723e/vitejs/vite",
       "image": {
         "file": "935cdbfafd675968.avif",
         "width": 640,
@@ -6983,7 +7413,7 @@
       "title": "vite-plugin-vue/packages/plugin-vue at main · vitejs/vite-plugin-vue",
       "description": "Vite Vue Plugins. Contribute to vitejs/vite-plugin-vue development by creating an account on GitHub.",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/a4e6afac073ab23b8195ea482f02d61b2e10c616178b19aa8b580d37b3663f8f/vitejs/vite-plugin-vue",
+      "imageUrl": "https://opengraph.githubassets.com/bd9315ac555844629ef3165a5e57e0196a6af213a6221335e1e940c357fe0f93/vitejs/vite-plugin-vue",
       "image": {
         "file": "55ed50bed71eb00a.avif",
         "width": 640,
@@ -7107,13 +7537,39 @@
         "height": 320
       }
     },
+    "https://github.com/w3c/mediacapture-extensions/issues/172": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "[Media Capture Elements] Track Monitoring: State recovery and click behavior upon track termination · Issue #172 · w3c/…",
+      "description": "Description Sometimes a camera or microphone stops working from the outside—for example, the user unplugs their USB webcam, or the website's code calls track.stop() . When this happens, the capture...",
+      "siteName": "GitHub",
+      "imageUrl": "https://opengraph.githubassets.com/5a658508a9f8dbb1419513043d100310703bda1a9ae874913cc82406ddef630e/w3c/mediacapture-extensions/issues/172",
+      "image": {
+        "file": "bc22913cc97aed4e.avif",
+        "width": 640,
+        "height": 320
+      }
+    },
+    "https://github.com/w3c/mediacapture-extensions/pull/177": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "Specify HTML media capture elements' \"toggle\" functionality by otherdaniel · Pull Request #177 · w3c/mediacapture-exten…",
+      "description": "Proposal for the &quot;toggle&quot; functionality for HTML media capture elements. Since we weren&#39;t quite sure how to implement &quot;clones&quot;, we also added &quot;source&quot; as an altern...",
+      "siteName": "GitHub",
+      "imageUrl": "https://opengraph.githubassets.com/fc0f00f055f7877c339d189b0361ace7c9d8c7c0f8ef43cf40625e7fecb6df29/w3c/mediacapture-extensions/pull/177",
+      "image": {
+        "file": "217736435a76973e.avif",
+        "width": 640,
+        "height": 320
+      }
+    },
     "https://github.com/web-platform-dx/baseline-status": {
       "status": "ok",
       "httpStatus": 200,
       "title": "GitHub - web-platform-dx/baseline-status: A Web Component widget displaying Baseline status of a web feature",
       "description": "A Web Component widget displaying Baseline status of a web feature - web-platform-dx/baseline-status",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/d3090552706acd68e8262267d6fef4a70fb794593e4491145c8813254bd76ddf/web-platform-dx/baseline-status",
+      "imageUrl": "https://opengraph.githubassets.com/2d5a6e4c028e80cdec0a0a105f184983f50843e97f455c920bb19eac468bd631/web-platform-dx/baseline-status",
       "image": {
         "file": "93ee74397958303c.avif",
         "width": 640,
@@ -7126,7 +7582,7 @@
       "title": "GitHub - web-platform-dx/web-features: Exploring how to present Web platform features adoptability",
       "description": "Exploring how to present Web platform features adoptability - web-platform-dx/web-features",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/0dce15b19c808149dbba40f58ec7e9624a748790460941cf1c3b0160d10c03e3/web-platform-dx/web-features",
+      "imageUrl": "https://opengraph.githubassets.com/e0899f92d07885c87d6e56af16e7eb9c8faa1ab6a75d0a7a57c268f57b7c8c04/web-platform-dx/web-features",
       "image": {
         "file": "817e6ea80996695b.avif",
         "width": 640,
@@ -7139,7 +7595,7 @@
       "title": "GitHub - webdiscus/ansis: CJS/ESM ANSI color library for terminals, CI and Chromium-based browser consoles. Compatible…",
       "description": "CJS/ESM ANSI color library for terminals, CI and Chromium-based browser consoles. Compatible with Bun, Deno, Next.JS. - webdiscus/ansis",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/ceaffa6a3287718664a075d2d15ad9f46e2259e9258b7c04b0600a2b19a969e4/webdiscus/ansis",
+      "imageUrl": "https://opengraph.githubassets.com/94f44e7fb79814cb1f5422eed717346cce6218b783213c015baecd9f9321fe90/webdiscus/ansis",
       "image": {
         "file": "ed5bffbc80532b5d.avif",
         "width": 640,
@@ -7152,7 +7608,7 @@
       "title": "ansis/docs/benchmarks.md at master · webdiscus/ansis",
       "description": "CJS/ESM ANSI color library for terminals, CI and Chromium-based browser consoles. Compatible with Bun, Deno, Next.JS. - webdiscus/ansis",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/ceaffa6a3287718664a075d2d15ad9f46e2259e9258b7c04b0600a2b19a969e4/webdiscus/ansis",
+      "imageUrl": "https://opengraph.githubassets.com/94f44e7fb79814cb1f5422eed717346cce6218b783213c015baecd9f9321fe90/webdiscus/ansis",
       "image": {
         "file": "ed5bffbc80532b5d.avif",
         "width": 640,
@@ -7204,7 +7660,7 @@
       "title": "GitHub - yargs/yargs: yargs the modern, pirate-themed successor to optimist.",
       "description": "yargs the modern, pirate-themed successor to optimist. - yargs/yargs",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/15d034704d5127e9f679c24b25d6ef901f51d2a5113412afb6b231c2ee155910/yargs/yargs",
+      "imageUrl": "https://opengraph.githubassets.com/4ebedd6cab9f4f2d795646a78657e5dd711e554789d2b7e76f610d3ea5d83db7/yargs/yargs",
       "image": {
         "file": "c278ce47f73d0aeb.avif",
         "width": 640,
@@ -7217,7 +7673,7 @@
       "title": "GitHub - yui/yui3: A library for building richly interactive web applications.",
       "description": "A library for building richly interactive web applications. - yui/yui3",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/c99c87e58c7250d0b954978d896696a947e9a2e6fb016b41a1cdf12b83ca955e/yui/yui3",
+      "imageUrl": "https://opengraph.githubassets.com/9cdbe74c50114d6dbe6414c7faade7eb4967bb8286f7b58fa8c8fdcf2ac3e813/yui/yui3",
       "image": {
         "file": "4392a7b29fef9159.avif",
         "width": 640,
@@ -7243,7 +7699,7 @@
       "title": "GitHub - yzhang-gh/vscode-markdown: Markdown All in One",
       "description": "Markdown All in One. Contribute to yzhang-gh/vscode-markdown development by creating an account on GitHub.",
       "siteName": "GitHub",
-      "imageUrl": "https://opengraph.githubassets.com/ed3349a0f39cbbfa0df9c1b397c944cfe08c85768c81fe15a9e68e0ab9ec10a0/yzhang-gh/vscode-markdown",
+      "imageUrl": "https://opengraph.githubassets.com/3adbd6bef1fdb4f15a21f850a6165b95f995a90f9bddf751e31b2ee9a3991b82/yzhang-gh/vscode-markdown",
       "image": {
         "file": "e2b04814e7e60064.avif",
         "width": 640,
@@ -7254,7 +7710,7 @@
       "status": "ok",
       "httpStatus": 200,
       "title": "zkoppert - Overview",
-      "description": "Senior Engineering Manager, @github. zkoppert has 140 repositories available. Follow their code on GitHub.",
+      "description": "Senior Engineering Manager, @github. zkoppert has 141 repositories available. Follow their code on GitHub.",
       "siteName": "GitHub",
       "imageUrl": "https://avatars.githubusercontent.com/u/6935431?v=4?s=400",
       "image": {
@@ -7376,7 +7832,7 @@
       "status": "ok",
       "httpStatus": 200,
       "title": "Schalk Neethling (@schalkneethling@hachyderm.io)",
-      "description": "3.3K Posts, 290 Following, 173 Followers · Frontend Engineer, passionate about the open web, accessibility, and Ethical Source. As a kind-hearted individual, I strongly believe in the power of kindness and advocate passionately for mental…",
+      "description": "3.3K Posts, 290 Following, 172 Followers · Frontend Engineer, passionate about the open web, accessibility, and Ethical Source. As a kind-hearted individual, I strongly believe in the power of kindness and advocate passionately for mental…",
       "siteName": "Hachyderm.io",
       "imageUrl": "https://media.hachyderm.io/accounts/avatars/110/741/979/702/349/224/original/911086dfc3948932.jpeg",
       "image": {
@@ -7465,7 +7921,7 @@
       "status": "ok",
       "httpStatus": 200,
       "title": "Whisper Large V3 - a Hugging Face Space by hf-audio",
-      "description": "This app lets you turn spoken words into written text. Upload an audio file, record with your microphone, or paste a YouTube link, then choose whether you want a same‑language transcription or an E...",
+      "description": "This app lets you record, upload, or paste a YouTube link and get a written version of the spoken content. Choose whether you want a same‑language transcription or an English translation, and the r...",
       "imageUrl": "https://cdn-thumbnails.huggingface.co/social-thumbnails/spaces/hf-audio/whisper-large-v3.png",
       "image": {
         "file": "2506d4683a9bb2bb.avif",
@@ -7620,6 +8076,45 @@
       "title": "Documentation - Leaflet",
       "description": "Leaflet is a modern, lightweight open-source JavaScript library for building powerful interactive maps."
     },
+    "https://learn.chatgpt.com/api/docs/guides/chatgpt-api-credits": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "API credits for ChatGPT subscribers",
+      "description": "Learn how eligible ChatGPT Pro and Business subscribers can claim free API credits, what the credits cover, and how to keep using the API after they run out.",
+      "siteName": "OpenAI Developers",
+      "imageUrl": "https://developers.openai.com/og/api/docs/guides/chatgpt-api-credits.png",
+      "image": {
+        "file": "87b5b7f22f94a38e.avif",
+        "width": 640,
+        "height": 336
+      }
+    },
+    "https://learn.chatgpt.com/docs/auth": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "Authentication | ChatGPT Learn",
+      "description": "Sign-in methods for ChatGPT web and Codex clients",
+      "siteName": "ChatGPT Learn",
+      "imageUrl": "https://learn.chatgpt.com/og/docs/auth.png",
+      "image": {
+        "file": "15faeabb2fb44d71.avif",
+        "width": 640,
+        "height": 336
+      }
+    },
+    "https://learn.chatgpt.com/docs/non-interactive-mode": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "Non-interactive mode | ChatGPT Learn",
+      "description": "Use `codex exec` to run Codex in scripts and CI",
+      "siteName": "ChatGPT Learn",
+      "imageUrl": "https://learn.chatgpt.com/og/docs/non-interactive-mode.png",
+      "image": {
+        "file": "3b9556dbf88e2626.avif",
+        "width": 640,
+        "height": 336
+      }
+    },
     "https://learn.microsoft.com/en-us/powershell/": {
       "status": "ok",
       "httpStatus": 200,
@@ -7675,7 +8170,16 @@
     },
     "https://llis.nasa.gov/llis_lib/pdf/1009464main1_0641-mr.pdf": {
       "status": "ok",
-      "httpStatus": 200
+      "httpStatus": 200,
+      "title": "NASA LLIS Public Lessons Learned System - NASA",
+      "description": "The NASA Lessons Learned Information System (LLIS) provides access to official, reviewed lessons learned from NASA programs and projects. These lessons have",
+      "siteName": "NASA",
+      "imageUrl": "https://www.nasa.gov/wp-content/uploads/2023/05/nasa-insignia-rgb-2026.jpg",
+      "image": {
+        "file": "359a6171dce02454.avif",
+        "width": 640,
+        "height": 640
+      }
     },
     "https://localfirstweb.dev/": {
       "status": "ok",
@@ -7705,7 +8209,7 @@
       "httpStatus": 200,
       "title": "Vue (Official) - Visual Studio Marketplace",
       "description": "Extension for Visual Studio Code - Language Support for Vue",
-      "imageUrl": "https://vue.gallerycdn.vsassets.io/extensions/vue/volar/3.4.1/1796604518238/Microsoft.VisualStudio.Services.Icons.Default",
+      "imageUrl": "https://vue.gallerycdn.vsassets.io/extensions/vue/volar/3.4.5/1798275695657/Microsoft.VisualStudio.Services.Icons.Default",
       "image": {
         "file": "aa4312f4c8fb7c4b.avif",
         "width": 400,
@@ -7797,7 +8301,7 @@
       "status": "ok",
       "httpStatus": 200,
       "title": "Mermaid",
-      "description": "Mermaid is a JavaScript diagramming and charting tool that renders Markdown-inspired text definitions into flowcharts, sequence diagrams, Gantt charts and more.",
+      "description": "Text to SVG or ASCII diagrams — in Markdown, browsers, Node.js, web workers, and terminals.",
       "imageUrl": "https://mermaid.js.org/mermaid-logo-horizontal.png",
       "image": {
         "file": "2920f46d87122289.avif",
@@ -7870,7 +8374,21 @@
       }
     },
     "https://nadiaeghbal.com/workinpublic": {
-      "status": "unreachable"
+      "status": "dead",
+      "httpStatus": 404
+    },
+    "https://nerdy.dev/": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "Adam Argyle",
+      "description": "Website for Adam Argyle: Teacher, Speaker, CSSWG member, and creator of Open Props and VisBug.",
+      "siteName": "nerdy.dev",
+      "imageUrl": "https://nerdy.dev/media/skull-card.png",
+      "image": {
+        "file": "e16da537bea19143.avif",
+        "width": 640,
+        "height": 360
+      }
     },
     "https://nesbitt.io/2026/03/04/package-managers-need-to-cool-down.html": {
       "status": "ok",
@@ -7900,38 +8418,38 @@
     "https://nodejs.org/api/events.html": {
       "status": "ok",
       "httpStatus": 200,
-      "title": "Events | Node.js v26.15.0 Documentation"
+      "title": "Events | Node.js v26.15.1 Documentation"
     },
     "https://nodejs.org/api/fs.html": {
       "status": "ok",
       "httpStatus": 200,
-      "title": "File system | Node.js v26.15.0 Documentation"
+      "title": "File system | Node.js v26.15.1 Documentation"
     },
     "https://nodejs.org/api/os.html": {
       "status": "ok",
       "httpStatus": 200,
-      "title": "OS | Node.js v26.15.0 Documentation"
+      "title": "OS | Node.js v26.15.1 Documentation"
     },
     "https://nodejs.org/api/typescript.html": {
       "status": "ok",
       "httpStatus": 200,
-      "title": "Modules: TypeScript | Node.js v26.15.0 Documentation"
+      "title": "Modules: TypeScript | Node.js v26.15.1 Documentation"
     },
     "https://nodejs.org/api/util.html": {
       "status": "ok",
       "httpStatus": 200,
-      "title": "Util | Node.js v26.15.0 Documentation"
+      "title": "Util | Node.js v26.15.1 Documentation"
     },
     "https://nodejs.org/docs/latest/api/util.html": {
       "status": "ok",
       "httpStatus": 200,
-      "title": "Util | Node.js v26.15.0 Documentation"
+      "title": "Util | Node.js v26.15.1 Documentation"
     },
     "https://nodejs.org/en/about/releases/": {
       "status": "ok",
       "httpStatus": 200,
       "title": "Node.js — Node.js Releases",
-      "description": "Node.js® is a free, open-source, cross-platform JavaScript runtime environment that lets developers create servers, web apps, command line tools and scripts.",
+      "description": "Browse current, LTS, and previous releases of Node.js, including the release schedule and the support status of each version.",
       "imageUrl": "https://nodejs.org/en/next-data/og/announcement/Node.js%20%E2%80%94%20Node.js%20Releases",
       "image": {
         "file": "426b464ac2c88116.avif",
@@ -8127,6 +8645,45 @@
       "title": "The Dark Side of Polyfilling CSS",
       "description": "Earlier this year I wrote an article for Smashing Magazine about Houdini, and I called it the “most exciting development in CSS you’ve never heard of”. In the article I argue that Houdini APIs will (among other things) make it possible to…"
     },
+    "https://platform.claude.com/docs/en/about-claude/pricing": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "Pricing",
+      "description": "Learn about Anthropic's pricing structure for models and features",
+      "siteName": "Claude Platform Docs",
+      "imageUrl": "https://platform.claude.com/web-api/og/docs/en/about-claude/pricing?design-rev=5",
+      "image": {
+        "file": "3b5cef2f94b10d97.avif",
+        "width": 640,
+        "height": 336
+      }
+    },
+    "https://platform.claude.com/docs/en/manage-claude/wif-providers/github-actions": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "Use WIF with GitHub Actions",
+      "description": "Authenticate GitHub Actions workflows to the Claude API with short-lived identity tokens instead of long-lived API keys.",
+      "siteName": "Claude Platform Docs",
+      "imageUrl": "https://platform.claude.com/web-api/og/docs/en/manage-claude/wif-providers/github-actions?design-rev=5",
+      "image": {
+        "file": "49bcb3ce23a827fa.avif",
+        "width": 640,
+        "height": 336
+      }
+    },
+    "https://platform.claude.com/docs/en/manage-claude/workload-identity-federation": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "Workload Identity Federation",
+      "description": "Authenticate workloads to the Claude API with short-lived identity tokens from your own identity provider instead of long-lived static API keys.",
+      "siteName": "Claude Platform Docs",
+      "imageUrl": "https://platform.claude.com/web-api/og/docs/en/manage-claude/workload-identity-federation?design-rev=5",
+      "image": {
+        "file": "3997728c289ee53e.avif",
+        "width": 640,
+        "height": 336
+      }
+    },
     "https://playwright.dev/": {
       "status": "ok",
       "httpStatus": 200,
@@ -8151,11 +8708,35 @@
         "height": 320
       }
     },
+    "https://playwright.dev/docs/aria-snapshots": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "Snapshot testing | Playwright",
+      "description": "Overview",
+      "imageUrl": "https://repository-images.githubusercontent.com/221981891/8c5c6942-c91f-4df1-825f-4cf474056bd7",
+      "image": {
+        "file": "2346853264fc60ac.avif",
+        "width": 640,
+        "height": 320
+      }
+    },
     "https://playwright.dev/docs/intro": {
       "status": "ok",
       "httpStatus": 200,
       "title": "Installation | Playwright",
       "description": "Introduction",
+      "imageUrl": "https://repository-images.githubusercontent.com/221981891/8c5c6942-c91f-4df1-825f-4cf474056bd7",
+      "image": {
+        "file": "2346853264fc60ac.avif",
+        "width": 640,
+        "height": 320
+      }
+    },
+    "https://playwright.dev/docs/release-notes": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "Release notes | Playwright",
+      "description": "Version 1.66",
       "imageUrl": "https://repository-images.githubusercontent.com/221981891/8c5c6942-c91f-4df1-825f-4cf474056bd7",
       "image": {
         "file": "2346853264fc60ac.avif",
@@ -8178,7 +8759,15 @@
     "https://pmc.ncbi.nlm.nih.gov/articles/PMC8784251": {
       "status": "ok",
       "httpStatus": 200,
-      "title": "Checking your browser - reCAPTCHA"
+      "title": "Refutation Text Facilitates Learning: a Meta-Analysis of Between-Subjects Experiments",
+      "description": "Scientific misconceptions are ubiquitous, and in our era of near-instant information exchange, this can be problematic for both public health and the public understanding of scientific topics. Refutation text is one instructional tool for…",
+      "siteName": "PubMed Central (PMC)",
+      "imageUrl": "https://cdn.ncbi.nlm.nih.gov/pmc/cms/images/pmc-card-share.jpg?_=0",
+      "image": {
+        "file": "78531af95d6e2adf.avif",
+        "width": 640,
+        "height": 334
+      }
     },
     "https://pnpm.io/": {
       "status": "ok",
@@ -8437,9 +9026,15 @@
     "https://signals.sh/": {
       "status": "ok",
       "httpStatus": 200,
-      "title": "Get your brand out there | Signals",
-      "description": "Blog mentions, sponsored articles, creator posts, newsletters and listings. Buy a placement and track delivery.",
-      "siteName": "Signals"
+      "title": "Signals: get into AI’s sources",
+      "description": "Type your site. Signals finds the guides, threads and videos AI reads before it answers, and gets your brand into them openly: live in 30 days, or your money back.",
+      "siteName": "Signals",
+      "imageUrl": "https://signals.sh/opengraph-image?8075abba817b14aa",
+      "image": {
+        "file": "60aaddbcffcd049b.avif",
+        "width": 640,
+        "height": 336
+      }
     },
     "https://simonwillison.net/2025/Mar/11/using-llms-for-code/": {
       "status": "ok",
@@ -8643,6 +9238,39 @@
       "description": "On your Mac, Terminal provides a command-line interface to macOS.",
       "siteName": "Apple Support"
     },
+    "https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "Use the Claude Agent SDK with your Claude plan | Claude Help Center",
+      "imageUrl": "https://downloads.intercomcdn.com/i/o/lupk8zyo/792494/717b10d3ebd874823db64841659b/76f3062d78ebbb04863fb1de3ef9cca0.png",
+      "image": {
+        "file": "134f9bf4ea3571f2.avif",
+        "width": 640,
+        "height": 336
+      }
+    },
+    "https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "Monthly API credits for Max, Ultra, and Team plans | Claude Help Center",
+      "imageUrl": "https://downloads.intercomcdn.com/i/o/lupk8zyo/792494/717b10d3ebd874823db64841659b/76f3062d78ebbb04863fb1de3ef9cca0.png",
+      "image": {
+        "file": "134f9bf4ea3571f2.avif",
+        "width": 640,
+        "height": 336
+      }
+    },
+    "https://support.claude.com/en/articles/9876003": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "Why is Claude API usage billed separately from my paid Claude plan? | Claude Help Center",
+      "imageUrl": "https://downloads.intercomcdn.com/i/o/lupk8zyo/792494/717b10d3ebd874823db64841659b/76f3062d78ebbb04863fb1de3ef9cca0.png",
+      "image": {
+        "file": "134f9bf4ea3571f2.avif",
+        "width": 640,
+        "height": 336
+      }
+    },
     "https://svelte.dev/": {
       "status": "ok",
       "httpStatus": 200,
@@ -8735,7 +9363,7 @@
       "httpStatus": 200,
       "title": "Hugo Themes",
       "description": "The world’s fastest framework for building websites",
-      "imageUrl": "https://themes.gohugo.io/opengraph/gohugoio-card-base-1_hu_1a0c17c0c7266b37.png",
+      "imageUrl": "https://themes.gohugo.io/opengraph/gohugoio-card-base-1_hu_a906e600c7662b78.png",
       "image": {
         "file": "9095e767f9e70869.avif",
         "width": 640,
@@ -8794,8 +9422,9 @@
       "description": "The TypeScript SDK implementation of the Model Context Protocol specification."
     },
     "https://twitter.com/triblondon/status/1761852117579427975": {
-      "status": "dead",
-      "httpStatus": 404
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "X"
     },
     "https://typedcss-validator.schalkneethling.com/": {
       "status": "ok",
@@ -9190,6 +9819,11 @@
       "httpStatus": 200,
       "title": "ARIA in HTML"
     },
+    "https://w3c.github.io/mediacapture-extensions/": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "Media Capture and Streams Extensions"
+    },
     "https://w3c.github.io/wcag/guidelines/22/": {
       "status": "ok",
       "httpStatus": 200,
@@ -9221,10 +9855,10 @@
     "https://web.dev/articles/avoid-large-complex-layouts-and-layout-thrashing": {
       "status": "ok",
       "httpStatus": 200,
-      "title": "Avoid large, complex layouts and layout thrashing | web.dev",
-      "description": "Layout is where the browser figures out the geometric information for elements - their size and location in the page. Each element will have explicit or implicit sizing information based on the CSS that was used, the contents of the elemen…",
+      "title": "बड़े, जटिल लेआउट और लेआउट थ्रेशिंग से बचें | web.dev",
+      "description": "लेआउट वह जगह है जहां ब्राउज़र, एलिमेंट के लिए ज्यामितीय जानकारी खोजता है. जैसे, पेज में उनका साइज़ और जगह. हर एलिमेंट के साइज़ के बारे में साफ़ तौर पर या किसी दूसरे तरीके से जानकारी दी जाएगी. यह जानकारी, इस्तेमाल किए गए सीएसएस, एलिमेंट के…",
       "siteName": "web.dev",
-      "imageUrl": "https://web.dev/static/articles/avoid-large-complex-layouts-and-layout-thrashing/image/thumb.png",
+      "imageUrl": "https://web.dev/static/articles/avoid-large-complex-layouts-and-layout-thrashing/image/thumb.png?hl=hi",
       "image": {
         "file": "f45d0f38e7e50dd9.avif",
         "width": 640,
@@ -9247,8 +9881,8 @@
     "https://web.dev/articles/cls": {
       "status": "ok",
       "httpStatus": 200,
-      "title": "Cumulative Layout Shift (CLS) | Articles | web.dev",
-      "description": "In diesem Beitrag wird der Messwert für Cumulative Layout Shift (CLS) vorgestellt und erläutert, wie er gemessen wird.",
+      "title": "Điểm số tổng hợp về mức thay đổi bố cục (CLS) | Articles | web.dev",
+      "description": "Bài đăng này giới thiệu chỉ số Điểm số tổng hợp về mức thay đổi bố cục (CLS) và giải thích cách đo lường chỉ số này.",
       "siteName": "web.dev"
     },
     "https://web.dev/articles/css-subgrid": {
@@ -9280,9 +9914,9 @@
     "https://web.dev/baseline": {
       "status": "ok",
       "httpStatus": 200,
-      "title": "Baseline | web.dev",
+      "title": "Đường cơ sở | web.dev",
       "siteName": "web.dev",
-      "imageUrl": "https://web.dev/static/images/social-wide.jpg",
+      "imageUrl": "https://web.dev/static/images/social-wide.jpg?hl=vi",
       "image": {
         "file": "3b36733949021940.avif",
         "width": 640,
@@ -9292,10 +9926,10 @@
     "https://web.dev/blog/at-property-baseline": {
       "status": "ok",
       "httpStatus": 200,
-      "title": "@property: متغیرهای CSS نسل بعدی اکنون با پشتیبانی از مرورگر جهانی | Blog | web.dev",
-      "description": "ویژگی های سفارشی معنایی با @property به تازگی در دسترس است.",
+      "title": "@property: variabili CSS di nuova generazione ora con supporto universale del browser | Blog | web.dev",
+      "description": "Le proprietà semantiche personalizzate con @property hanno appena raggiunto la base di riferimento appena disponibile.",
       "siteName": "web.dev",
-      "imageUrl": "https://web.dev/static/blog/at-property-baseline/image/thumb.png?hl=fa",
+      "imageUrl": "https://web.dev/static/blog/at-property-baseline/image/hero.jpg?hl=it",
       "image": {
         "file": "f59b1c3e9b5fb3a0.avif",
         "width": 640,
@@ -9318,10 +9952,10 @@
     "https://web.dev/blog/set-methods": {
       "status": "ok",
       "httpStatus": 200,
-      "title": "Metody JavaScript Set są teraz częścią modelu Baseline | Blog | web.dev",
-      "description": "Metody ustawione w JavaScripcie, takie jak suma i część wspólna, są teraz współdziałające, co ułatwia wykonywanie operacji na ustawianiu.",
+      "title": "The JavaScript Set methods are now part of Baseline | Blog | web.dev",
+      "description": "JavaScript set methods like union and intersection are now interoperable, making set operations easier.",
       "siteName": "web.dev",
-      "imageUrl": "https://web.dev/static/blog/set-methods/image/hero.jpg?hl=pl",
+      "imageUrl": "https://web.dev/static/blog/set-methods/image/hero.jpg",
       "image": {
         "file": "0307be6de29af6f6.avif",
         "width": 640,
@@ -9331,10 +9965,10 @@
     "https://web.dev/learn/javascript/objects/property-descriptors": {
       "status": "ok",
       "httpStatus": 200,
-      "title": "Property descriptors | web.dev",
-      "description": "Use property descriptors to configure your JavaScript objects.",
+      "title": "সম্পত্তি বর্ণনাকারী | web.dev",
+      "description": "আপনার জাভাস্ক্রিপ্ট অবজেক্ট কনফিগার করতে সম্পত্তি বর্ণনাকারী ব্যবহার করুন।",
       "siteName": "web.dev",
-      "imageUrl": "https://web.dev/static/images/social-wide.jpg",
+      "imageUrl": "https://web.dev/static/images/social-wide.jpg?hl=bn",
       "image": {
         "file": "3b36733949021940.avif",
         "width": 640,
@@ -9344,10 +9978,10 @@
     "https://web.dev/stale-while-revalidate/": {
       "status": "ok",
       "httpStatus": 200,
-      "title": "Google 如何利用“在重新验证时过时”功能提升广告效果 | web.dev",
-      "description": "本案例研究介绍了 Google 如何利用“同时重新验证”机制来优化第三方广告脚本的效果，从而提高关键广告业务指标。",
+      "title": "How Google improved ads performance with stale-while-revalidate | web.dev",
+      "description": "This case study explains how Google increased key ads business metrics by optimizing the performance of their third-party ads script with stale-while-revalidate.",
       "siteName": "web.dev",
-      "imageUrl": "https://web.dev/static/case-studies/ads-case-study-stale-while-revalidate/image/thumbnail.png?hl=zh-cn",
+      "imageUrl": "https://web.dev/static/case-studies/ads-case-study-stale-while-revalidate/image/thumbnail.png",
       "image": {
         "file": "7c74befbf47e547c.avif",
         "width": 640,
@@ -9409,6 +10043,11 @@
       "status": "ok",
       "httpStatus": 200,
       "title": "Web Platform Status"
+    },
+    "https://wicg.github.io/PEPC/geolocation-element.html": {
+      "status": "ok",
+      "httpStatus": 200,
+      "title": "The HTML Geolocation Element"
     },
     "https://wicg.github.io/html-in-canvas/": {
       "status": "ok",
@@ -9485,7 +10124,7 @@
       "httpStatus": 200,
       "title": "11 Tips For AI Coding With Ralph Wiggum",
       "description": "Run AI coding tools in autonomous loops with Ralph Wiggum. 11 tips for AFK coding: scope, progress tracking, feedback loops, and shipping code while you…",
-      "imageUrl": "https://www.aihero.dev/api/og?resource=tips-for-ai-coding-with-ralph-wiggum&updatedAt=2026-01-08T12:25:29.414Z",
+      "imageUrl": "https://www.aihero.dev/api/og?resource=tips-for-ai-coding-with-ralph-wiggum&updatedAt=2026-12-21T16:08:42.799Z",
       "image": {
         "file": "6ea118593cd003b8.avif",
         "width": 640,
@@ -9498,7 +10137,7 @@
       "title": "Browse for records - Algolia",
       "description": "Retrieves records from an index, up to 1,000 per request.",
       "siteName": "Algolia",
-      "imageUrl": "https://algolia.mintlify.site/_mintlify/api/og/v2?division=Search&title=Browse+for+records&description=Retrieves+records+from+an+index%2C+up+to+1%2C000+per+request.&theme=7b696fa6ef3d890ba8a17746&signature=27a08e79aec099aa877eae1361599162786ef3c331807fa43b79e87175b7797b",
+      "imageUrl": "https://algolia.mintlify.site/_mintlify/api/og/v2?division=Search&title=Browse+for+records&description=Retrieves+records+from+an+index%2C+up+to+1%2C000+per+request.&theme=e966e0a0c06d93da7783cfef&signature=82ed47778df54d5e644d0e2088da9126fbf4fbc0cc333c3d857438655307d864",
       "image": {
         "file": "2d507d6a67056577.avif",
         "width": 640,
@@ -9511,7 +10150,7 @@
       "title": "Authenticate CLI commands - Algolia",
       "description": "Sign in to the Algolia CLI with OAuth, or provide your application ID and API key with environment variables or command-line flags.",
       "siteName": "Algolia",
-      "imageUrl": "https://algolia.mintlify.site/_mintlify/api/og/v2?division=Usage&title=Authenticate+CLI+commands&description=Sign+in+to+the+Algolia+CLI+with+OAuth%2C+or+provide+your+application+ID+and+API+key+with+environment+variables+or+command-line+flags.&theme=7b696fa6ef3d890ba8a17746&signature=5136ddd469d707467c39d41fc9002fc7bcaa87dbe1e172de5d683b2b2184f09f",
+      "imageUrl": "https://algolia.mintlify.site/_mintlify/api/og/v2?division=Usage&title=Authenticate+CLI+commands&description=Sign+in+to+the+Algolia+CLI+with+OAuth%2C+or+provide+your+application+ID+and+API+key+with+environment+variables+or+command-line+flags.&theme=e966e0a0c06d93da7783cfef&signature=0f7d24830208e7781c49f43a84c54adebe32f7d00d792abf709d5f2dabcaa4b5",
       "image": {
         "file": "4f6373b2b1f0bc9f.avif",
         "width": 640,
@@ -9524,7 +10163,7 @@
       "title": "algolia objects browse - Algolia",
       "description": "Browse records in an index.",
       "siteName": "Algolia",
-      "imageUrl": "https://algolia.mintlify.site/_mintlify/api/og/v2?division=algolia+objects&title=algolia+objects+browse&description=Browse+records+in+an+index.&theme=7b696fa6ef3d890ba8a17746&signature=afeccf5ebaf16371bf831acbd96ec206bf7178983707370b2170fb60cfb0ecb3",
+      "imageUrl": "https://algolia.mintlify.site/_mintlify/api/og/v2?division=algolia+objects&title=algolia+objects+browse&description=Browse+records+in+an+index.&theme=e966e0a0c06d93da7783cfef&signature=12f6b117b15a0b86fd6c31eeda4639e5534db1ed82355976ac4f5c7f61825948",
       "image": {
         "file": "f8bbe2916f877d85.avif",
         "width": 640,
@@ -9537,7 +10176,7 @@
       "title": "Get started with the Algolia CLI - Algolia",
       "description": "Manage your Algolia resources directly from the command line.",
       "siteName": "Algolia",
-      "imageUrl": "https://algolia.mintlify.site/_mintlify/api/og/v2?division=Usage&title=Get+started+with+the+Algolia+CLI&description=Manage+your+Algolia+resources+directly+from+the+command+line.&theme=7b696fa6ef3d890ba8a17746&signature=da24bd37b5e9fb4006d333dbf4fd58ef9b4325ad412041a36d107b6419e14a80",
+      "imageUrl": "https://algolia.mintlify.site/_mintlify/api/og/v2?division=Usage&title=Get+started+with+the+Algolia+CLI&description=Manage+your+Algolia+resources+directly+from+the+command+line.&theme=e966e0a0c06d93da7783cfef&signature=248cf2dc77d6fc086c702c1f7e22de849fbbd8d8c35d9c59a410b4d79cfd4956",
       "image": {
         "file": "e20ad3d9ba36ddbe.avif",
         "width": 640,
@@ -9603,9 +10242,9 @@
       "status": "ok",
       "httpStatus": 200,
       "title": "Home - Carbon Brief",
-      "description": "CB CONNECT – join the conversation Go to CB Connect Short straw: picking the next UN boss against a ticking…",
+      "description": "Join the conversation Discuss the latest climate developments with Carbon Brief journalists, experts and fellow members. Explore CB Connect Join…",
       "siteName": "Carbon Brief",
-      "imageUrl": "https://canada1.discourse-cdn.com/flex008/uploads/carbonbrief/optimized/1X/8a65eefc51b49bc5c0e9fec235beb23682978493_2_1380x918.jpeg",
+      "imageUrl": "https://www.carbonbrief.org/wp-content/uploads/2026/12/Asset-1@2x.png",
       "image": {
         "file": "6749a27b7a4e4414.avif",
         "width": 640,
@@ -9797,7 +10436,7 @@
     "https://www.mongodb.com/": {
       "status": "ok",
       "httpStatus": 200,
-      "title": "MongoDB | The Intelligent Data Platform for the AI Era",
+      "title": "The Intelligent Data Platform & Database for the AI Era",
       "description": "MongoDB is the intelligent data platform for the AI era. Get your ideas to market faster with flexible, real-time data that scales across any cloud.",
       "siteName": "MongoDB",
       "imageUrl": "https://images.contentstack.io/v3/assets/blt7151619cb9560896/bltfe3bee7877352896/Meta_Generic.png",
@@ -9811,8 +10450,13 @@
       "status": "ok",
       "httpStatus": 200,
       "title": "Query an Array - Database Manual - MongoDB Docs",
-      "description": "Learn how to run various examples of query operations on array fields using MongoDB drivers.",
-      "imageUrl": "https://www.mongodb.com/docs/assets/meta_generic.png"
+      "description": "Query array fields in MongoDB with examples that match arrays, match elements, and specify conditions on elements using query operators.",
+      "imageUrl": "https://www.mongodb.com/docs/icons/icon-512x512.png",
+      "image": {
+        "file": "37f158b2701d0c1e.avif",
+        "width": 512,
+        "height": 512
+      }
     },
     "https://www.mongodb.com/products/compass": {
       "status": "ok",
@@ -9881,6 +10525,10 @@
       "httpStatus": 403
     },
     "https://www.npmjs.com/package/@schalkneethling/css-property-type-validator-core": {
+      "status": "blocked",
+      "httpStatus": 403
+    },
+    "https://www.npmjs.com/package/@schalkneethling/opengraph-cards-papercraft": {
       "status": "blocked",
       "httpStatus": 403
     },
@@ -10467,7 +11115,7 @@
       "title": "Zach Leatherman—zachleat.com",
       "description": "A web development blog written by @zachleat.",
       "siteName": "Zach Leatherman",
-      "imageUrl": "https://screenshot.11ty.app/https%3A%2F%2Fwww.zachleat.com%2Fopengraph%2F%3Fpage%3D%252F%26cache%3D_p1797109427723/opengraph/",
+      "imageUrl": "https://screenshot.11ty.app/https%3A%2F%2Fwww.zachleat.com%2Fopengraph%2F%3Fpage%3D%252F%26cache%3D_p1798804891264/opengraph/",
       "image": {
         "file": "cea65615edff638b.avif",
         "width": 640,
@@ -10477,15 +11125,7 @@
     "https://x.com/jaffathecake/status/1405437361643790337": {
       "status": "ok",
       "httpStatus": 200,
-      "title": "Jake Archibald (@jaffathecake) on X",
-      "description": "TIL ResizeObserver & IntersectionObserver need to be manually disconnected, else they leak memory through their callback. This happens in all browsers. MutationObserver and event listeners don't have this issue. Make sure you manually disc…",
-      "siteName": "X (formerly Twitter)",
-      "imageUrl": "https://pbs.twimg.com/media/E4Ec5mrWUAMunoS?format=webp&name=large",
-      "image": {
-        "file": "1d84346dd31d785d.avif",
-        "width": 640,
-        "height": 1025
-      }
+      "title": "X"
     },
     "https://xstate.js.org/docs/": {
       "status": "ok",
@@ -10509,9 +11149,10 @@
     "https://yarnpkg.com/": {
       "status": "ok",
       "httpStatus": 200,
-      "title": "Home page | Yarn",
-      "description": "Yarn, the modern JavaScript package manager",
-      "imageUrl": "https://yarnpkg.com/img/social-preview.png",
+      "title": "Yarn — the modern JavaScript package manager",
+      "description": "Fast, reliable, and secure JavaScript package manager. Install dependencies in seconds with deterministic installs, workspaces, and plug-and-play support.",
+      "siteName": "Yarn",
+      "imageUrl": "https://v6.yarnpkg.com/og/index.png",
       "image": {
         "file": "46987bfe723983f6.avif",
         "width": 640,
